@@ -27,7 +27,8 @@ export interface EngagementPlan {
   name: string;
   badge?: string;
   featured?: boolean;
-  headlineLabel: string;
+  priceAlgeria: string;
+  priceInternational: string;
   summary: string;
   features: string[];
   ctaLabel: string;
@@ -122,10 +123,16 @@ export interface SiteDictionary {
     headingStart: string;
     headingEmphasis: string;
     note: string;
+    marketLabel: string;
+    algeriaLabel: string;
+    internationalLabel: string;
     plans: EngagementPlan[];
     optionsTitle: string;
-    options: { term: string; value: string }[];
+    options: { term: string; valueAlgeria: string; valueInternational: string }[];
     termsNote: string;
+    paymentTermsAlgeria: string;
+    paymentTermsInternational: string;
+    thirdPartyNote: string;
     principlesTitle: string;
     principles: { title: string; description: string }[];
   };
@@ -390,69 +397,82 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       ],
     },
     engagement: {
-      label: 'Engagement',
-      headingStart: 'Clear models,',
-      headingEmphasis: 'built to fit.',
-      note: 'Every project has its own technical scope and operational priorities. Choose an engagement model below and request a tailored proposal—no arbitrary rates or inflated promises.',
+      label: 'Pricing',
+      headingStart: 'Straightforward packages,',
+      headingEmphasis: 'built around your goals.',
+      note: 'Choose a starting point for your website. Every package is scoped clearly, with the deliverables and timeline agreed before work begins.',
+      marketLabel: 'View pricing for',
+      algeriaLabel: 'Algeria · DZD',
+      internationalLabel: 'International · USD',
       plans: [
         {
           key: 'focused',
-          category: 'Targeted scope',
-          name: 'Focused Project',
-          headlineLabel: 'Request a proposal',
-          summary: 'Scoped delivery for a defined platform, storefront, or integration',
+          category: 'Landing page',
+          name: 'Essential',
+          priceAlgeria: 'From 45,000 DZD',
+          priceInternational: 'From $450',
+          summary: 'Delivered in 7 days',
           features: [
-            'Clear technical specification and milestone plan',
-            'Custom interface design and responsive front-end engineering',
-            'API, workflow, or AI capability integration',
-            'Production deployment and structured handover',
-            'Direct communication from kickoff to launch',
+            'Custom one-page design',
+            'Built for phone, tablet and computer',
+            'Smooth animations',
+            'WhatsApp button and contact form',
+            'Launch included',
+            '2 rounds of changes',
           ],
-          ctaLabel: 'Start a focused project',
+          ctaLabel: 'Choose Essential',
         },
         {
           key: 'product',
-          category: 'End-to-end build',
-          name: 'Product Development',
-          badge: 'Full lifecycle',
+          category: 'Business website',
+          name: 'Signature',
+          badge: 'Recommended',
           featured: true,
-          headlineLabel: 'Request a proposal',
-          summary: 'Complete architecture and engineering for SaaS, media, or commerce',
+          priceAlgeria: 'From 95,000 DZD',
+          priceInternational: 'From $950',
+          summary: 'Delivered in 2 to 3 weeks',
           features: [
-            'Product discovery, data modeling, and system architecture',
-            'Full-stack web application and administrative dashboards',
-            'E-commerce, editorial publishing, or intelligent agent systems',
-            'Iterative staging previews throughout development',
-            'Performance, security, and maintainability built in',
+            'Up to 6 pages',
+            'Premium custom design',
+            'Advanced animations',
+            'Basic Google search setup',
+            'Contact form and WhatsApp',
+            'Visitor statistics',
+            '3 rounds of changes',
           ],
-          ctaLabel: 'Start product build',
+          ctaLabel: 'Choose Signature',
         },
         {
           key: 'ongoing',
-          category: 'Technical partnership',
-          name: 'Ongoing Engineering',
-          headlineLabel: 'Request a proposal',
-          summary: 'Continuous product evolution, automation, and engineering support',
+          category: '3D experience',
+          name: 'Immersive',
+          priceAlgeria: 'From 180,000 DZD',
+          priceInternational: 'From $1,800',
+          summary: 'Delivered in 3 to 5 weeks',
           features: [
-            'Feature iteration and roadmap execution',
-            'Workflow automation and internal tooling expansion',
-            'AI model updates, evaluation, and pipeline maintenance',
-            'Codebase optimization, refactoring, and reliability care',
-            'Dedicated technical alignment with your team',
+            'Custom 3D scene or particles',
+            'Scroll-driven animation',
+            'Reacts to cursor and touch',
+            'Optimised for phones',
+            'Everything in Signature',
           ],
-          ctaLabel: 'Discuss ongoing support',
+          ctaLabel: 'Choose Immersive',
         },
       ],
-      optionsTitle: 'Scope & Capabilities',
+      optionsTitle: 'Options & add-ons',
       options: [
-        { term: 'Architecture & technical audit', value: 'Request a proposal' },
-        { term: 'AI agent & workflow integration', value: 'Request a proposal' },
-        { term: 'Custom e-commerce storefront', value: 'Request a proposal' },
-        { term: 'Internal operations dashboard', value: 'Request a proposal' },
-        { term: 'Multilingual product localization', value: 'Request a proposal' },
+        { term: 'Domain name + hosting, first year', valueAlgeria: '12,000 DZD', valueInternational: '$100' },
+        { term: 'Extra page', valueAlgeria: '8,000 DZD', valueInternational: '$60' },
+        { term: 'Additional language', valueAlgeria: '15,000 DZD', valueInternational: '$120' },
+        { term: 'Maintenance & updates', valueAlgeria: '5,000 DZD / month', valueInternational: '$40 / month' },
+        { term: 'Online store', valueAlgeria: 'On quote, from 150,000 DZD', valueInternational: 'On quote, from $1,200' },
       ],
       termsNote:
-        'Scope, milestones, and commercial terms are defined transparently in a written proposal after our initial discovery discussion.',
+        'Package prices are starting prices. Launch setup is included; domain registration and hosting purchases are separate client-funded add-ons. Final scope, deliverables, and optional services are confirmed in a written proposal before work begins.',
+      paymentTermsAlgeria: 'Payment terms: 50% when the project starts and 50% on delivery.',
+      paymentTermsInternational: 'Payment terms: 50% to start the project and 50% before launch. International transfer fees are paid by the client.',
+      thirdPartyNote:
+        'Important: Domain registration, hosting, paid subscriptions, and other third-party costs are optional add-ons and are paid by the client in advance before purchase. If you already own a domain or hosting account, we can use it. KERYTH LABS does not advance these expenses. Maintenance is optional and billed monthly under the agreed terms.',
       principlesTitle: 'How every engagement operates',
       principles: [
         {
@@ -574,9 +594,9 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         ],
         engagementLabel: 'Engagement model',
         engagementOptions: [
-          { value: 'focused', label: 'Focused Project' },
-          { value: 'product', label: 'Product Development' },
-          { value: 'ongoing', label: 'Ongoing Engineering' },
+          { value: 'focused', label: 'Essential — Landing page' },
+          { value: 'product', label: 'Signature — Business website' },
+          { value: 'ongoing', label: 'Immersive — 3D experience' },
           { value: 'undecided', label: 'Not sure yet — let’s discuss' },
         ],
         messageLabel: 'Project brief & goals',
@@ -851,69 +871,82 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       ],
     },
     engagement: {
-      label: 'Collaboration',
-      headingStart: 'Des formats clairs,',
-      headingEmphasis: 'adaptés au besoin.',
-      note: 'Chaque projet possède ses propres exigences techniques et priorités métier. Choisissez le cadre de collaboration le plus adapté et demandez une proposition détaillée.',
+      label: 'Tarifs',
+      headingStart: 'Des forfaits clairs,',
+      headingEmphasis: 'adaptés à vos objectifs.',
+      note: 'Choisissez une formule de départ pour votre site. Le périmètre, les livrables et les délais sont définis ensemble avant le début du projet.',
+      marketLabel: 'Afficher les tarifs pour',
+      algeriaLabel: 'Algérie · DZD',
+      internationalLabel: 'International · USD',
       plans: [
         {
           key: 'focused',
-          category: 'Périmètre ciblé',
-          name: 'Projet Ciblé',
-          headlineLabel: 'Demander une proposition',
-          summary: 'Livraison cadrée pour une plateforme, une boutique ou une intégration précise',
+          category: 'Page d’atterrissage',
+          name: 'Essential',
+          priceAlgeria: 'À partir de 45 000 DZD',
+          priceInternational: 'À partir de 450 $',
+          summary: 'Livraison sous 7 jours',
           features: [
-            'Cadrage technique clair et jalons définis',
-            'Design d’interface sur mesure et développement responsive',
-            'Intégration d’API, d’automatisations ou de briques IA',
-            'Mise en production et passation documentée',
-            'Échanges directs du lancement à la livraison',
+            'Design personnalisé d’une page',
+            'Adapté aux mobiles, tablettes et ordinateurs',
+            'Animations fluides',
+            'Bouton WhatsApp et formulaire de contact',
+            'Mise en ligne incluse',
+            '2 séries de modifications',
           ],
-          ctaLabel: 'Démarrer un projet ciblé',
+          ctaLabel: 'Choisir Essential',
         },
         {
           key: 'product',
-          category: 'Réalisation complète',
-          name: 'Développement Produit',
-          badge: 'Cycle complet',
+          category: 'Site vitrine',
+          name: 'Signature',
+          badge: 'Recommandé',
           featured: true,
-          headlineLabel: 'Demander une proposition',
-          summary: 'Architecture et ingénierie complètes pour SaaS, média ou e-commerce',
+          priceAlgeria: 'À partir de 95 000 DZD',
+          priceInternational: 'À partir de 950 $',
+          summary: 'Livraison sous 2 à 3 semaines',
           features: [
-            'Découverte produit, modélisation des données et architecture',
-            'Application web complète et interfaces d’administration',
-            'Systèmes e-commerce, éditoriaux ou agents intelligents',
-            'Prévisualisations régulières sur environnement de test',
-            'Exigence constante sur la performance, la sécurité et la maintenabilité',
+            'Jusqu’à 6 pages',
+            'Design premium sur mesure',
+            'Animations avancées',
+            'Configuration de base pour le référencement Google',
+            'Formulaire de contact et WhatsApp',
+            'Statistiques de fréquentation',
+            '3 séries de modifications',
           ],
-          ctaLabel: 'Lancer un développement',
+          ctaLabel: 'Choisir Signature',
         },
         {
           key: 'ongoing',
-          category: 'Partenariat technique',
-          name: 'Ingénierie Continue',
-          headlineLabel: 'Demander une proposition',
-          summary: 'Évolution continue du produit, automatisation et accompagnement technique',
+          category: 'Expérience 3D',
+          name: 'Immersive',
+          priceAlgeria: 'À partir de 180 000 DZD',
+          priceInternational: 'À partir de 1 800 $',
+          summary: 'Livraison sous 3 à 5 semaines',
           features: [
-            'Développement itératif de nouvelles fonctionnalités',
-            'Extension des workflows d’automatisation et outils internes',
-            'Maintenance des pipelines IA, évaluation et ajustements',
-            'Optimisation, refactorisation et fiabilisation du code',
-            'Alignement technique régulier avec votre équipe',
+            'Scène 3D personnalisée ou particules',
+            'Animations déclenchées par le défilement',
+            'Réagit au curseur et au toucher',
+            'Optimisé pour les téléphones',
+            'Tout ce qui est inclus dans Signature',
           ],
-          ctaLabel: 'Discuter d’un suivi continu',
+          ctaLabel: 'Choisir Immersive',
         },
       ],
-      optionsTitle: 'Périmètres & Expertises',
+      optionsTitle: 'Options & prestations complémentaires',
       options: [
-        { term: 'Audit technique et architecture', value: 'Demander une proposition' },
-        { term: 'Intégration d’agent IA et workflows', value: 'Demander une proposition' },
-        { term: 'Boutique e-commerce sur mesure', value: 'Demander une proposition' },
-        { term: 'Outil interne et tableau de bord', value: 'Demander une proposition' },
-        { term: 'Localisation multilingue', value: 'Demander une proposition' },
+        { term: 'Nom de domaine + hébergement, première année', valueAlgeria: '12 000 DZD', valueInternational: '100 $' },
+        { term: 'Page supplémentaire', valueAlgeria: '8 000 DZD', valueInternational: '60 $' },
+        { term: 'Langue supplémentaire', valueAlgeria: '15 000 DZD', valueInternational: '120 $' },
+        { term: 'Maintenance et mises à jour', valueAlgeria: '5 000 DZD / mois', valueInternational: '40 $ / mois' },
+        { term: 'Boutique en ligne', valueAlgeria: 'Sur devis, à partir de 150 000 DZD', valueInternational: 'Sur devis, à partir de 1 200 $' },
       ],
       termsNote:
-        'Le périmètre, les jalons et les conditions commerciales sont précisés par écrit dans une proposition détaillée après notre échange initial.',
+        'Les tarifs affichés sont des prix de départ. La mise en ligne du site est incluse ; l’achat du nom de domaine et de l’hébergement reste une option financée par le client. Le périmètre, les livrables et les prestations complémentaires sont confirmés dans une proposition écrite avant le début du projet.',
+      paymentTermsAlgeria: 'Modalités de paiement : 50 % au démarrage du projet et 50 % à la livraison.',
+      paymentTermsInternational: 'Modalités de paiement : 50 % au démarrage du projet et 50 % avant la mise en ligne. Les frais de transfert international sont à la charge du client.',
+      thirdPartyNote:
+        'Important : le nom de domaine, l’hébergement, les abonnements payants et les autres frais de services tiers sont des options réglées à l’avance par le client avant tout achat. Si vous possédez déjà un domaine ou un compte d’hébergement, nous pouvons les utiliser. KERYTH LABS n’avance pas ces frais. La maintenance est facultative et facturée au mois, selon les modalités convenues.',
       principlesTitle: 'Nos principes de collaboration',
       principles: [
         {
@@ -1035,9 +1068,9 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         ],
         engagementLabel: 'Format de collaboration',
         engagementOptions: [
-          { value: 'focused', label: 'Projet Ciblé' },
-          { value: 'product', label: 'Développement Produit' },
-          { value: 'ongoing', label: 'Ingénierie Continue' },
+          { value: 'focused', label: 'Essential — Page d’atterrissage' },
+          { value: 'product', label: 'Signature — Site vitrine' },
+          { value: 'ongoing', label: 'Immersive — Expérience 3D' },
           { value: 'undecided', label: 'À définir ensemble' },
         ],
         messageLabel: 'Votre besoin en quelques lignes',

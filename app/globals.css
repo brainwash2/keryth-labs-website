@@ -3,6 +3,9 @@
 
 :root {
   --black: #050811;
+  --font-serif: "Bodoni Moda Variable";
+  --font-sans: "Plus Jakarta Sans Variable";
+  --font-mono: "JetBrains Mono Variable";
   --coal: #0a0f1e;
   --raise: #0e1528;
   --ink: #f3f2ee;
