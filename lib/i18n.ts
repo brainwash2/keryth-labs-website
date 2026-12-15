@@ -472,7 +472,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       paymentTermsAlgeria: 'Payment terms: 50% when the project starts and 50% on delivery.',
       paymentTermsInternational: 'Payment terms: 50% to start the project and 50% before launch. International transfer fees are paid by the client.',
       thirdPartyNote:
-        'Important: Domain registration, hosting, paid subscriptions, and other third-party costs are optional add-ons and are paid by the client in advance before purchase. If you already own a domain or hosting account, we can use it. KERYTH LABS does not advance these expenses. Maintenance is optional and billed monthly in advance.',
+        'Important: Domain registration, hosting, paid subscriptions, and other third-party costs are optional add-ons and are paid by the client in advance before purchase. If you already own a domain or hosting account, we can use it. KERYTH LABS does not advance these expenses. Maintenance is optional and billed monthly under the agreed terms.',
       principlesTitle: 'How every engagement operates',
       principles: [
         {
@@ -946,7 +946,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       paymentTermsAlgeria: 'Modalités de paiement : 50 % au démarrage du projet et 50 % à la livraison.',
       paymentTermsInternational: 'Modalités de paiement : 50 % au démarrage du projet et 50 % avant la mise en ligne. Les frais de transfert international sont à la charge du client.',
       thirdPartyNote:
-        'Important : le nom de domaine, l’hébergement, les abonnements payants et les autres frais de services tiers sont des options réglées à l’avance par le client avant tout achat. Si vous possédez déjà un domaine ou un compte d’hébergement, nous pouvons les utiliser. KERYTH LABS n’avance pas ces frais. La maintenance est facultative et facturée mensuellement à l’avance.',
+        'Important : le nom de domaine, l’hébergement, les abonnements payants et les autres frais de services tiers sont des options réglées à l’avance par le client avant tout achat. Si vous possédez déjà un domaine ou un compte d’hébergement, nous pouvons les utiliser. KERYTH LABS n’avance pas ces frais. La maintenance est facultative et facturée au mois, selon les modalités convenues.',
       principlesTitle: 'Nos principes de collaboration',
       principles: [
         {
