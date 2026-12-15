@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { motion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import type { EngagementModelKey } from '@/lib/enquiry';
@@ -11,6 +12,8 @@ interface EngagementSectionProps {
 }
 
 export function EngagementSection({ dict, onSelectEngagement }: EngagementSectionProps) {
+  const [market, setMarket] = useState<'algeria' | 'international'>('algeria');
+
   return (
     <section id="engagement" data-shape="1" className="sec wrap">
       <div className="sec-head">
@@ -20,6 +23,32 @@ export function EngagementSection({ dict, onSelectEngagement }: EngagementSectio
           <em>{dict.engagement.headingEmphasis}</em>
         </h2>
         <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.engagement.note}</p>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <span className="studio-label text-[#bdbcb6]">{dict.engagement.marketLabel}</span>
+        <div
+          role="group"
+          aria-label={dict.engagement.marketLabel}
+          className="glass-surface inline-flex items-center gap-1 rounded-full p-1 border border-transparent"
+        >
+          <button
+            type="button"
+            aria-pressed={market === 'algeria'}
+            onClick={() => setMarket('algeria')}
+            className={`rounded-full px-4 py-2 text-xs transition-colors ${market === 'algeria' ? 'bg-[#2f7bff] text-white' : 'text-[#bdbcb6] hover:text-white'}`}
+          >
+            {dict.engagement.algeriaLabel}
+          </button>
+          <button
+            type="button"
+            aria-pressed={market === 'international'}
+            onClick={() => setMarket('international')}
+            className={`rounded-full px-4 py-2 text-xs transition-colors ${market === 'international' ? 'bg-[#2f7bff] text-white' : 'text-[#bdbcb6] hover:text-white'}`}
+          >
+            {dict.engagement.internationalLabel}
+          </button>
+        </div>
       </div>
 
       {/* 3-Column Engagement Cards */}
@@ -56,7 +85,7 @@ export function EngagementSection({ dict, onSelectEngagement }: EngagementSectio
                     : 'text-[#f3f2ee]'
                 }`}
               >
-                {plan.headlineLabel}
+                {market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}
               </strong>
             </div>
 
@@ -111,15 +140,25 @@ export function EngagementSection({ dict, onSelectEngagement }: EngagementSectio
               >
                 <dt className="text-[#f3f2ee] text-[15px]">{opt.term}</dt>
                 <dd className="m-0 text-[#8db4ff] text-[14px] sm:text-end whitespace-nowrap">
-                  {opt.value}
+                  {market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}
                 </dd>
               </div>
             ))}
           </dl>
 
-          <p className="m-0 text-[13.5px] text-[#8f8e88] leading-[1.6]">
-            {dict.engagement.termsNote}
-          </p>
+          <div className="flex flex-col gap-2">
+            <p className="m-0 text-[13.5px] text-[#bdbcb6] leading-[1.6]">
+              {dict.engagement.termsNote}
+            </p>
+            <p className="m-0 text-[13.5px] text-[#bdbcb6] leading-[1.6]">
+              {market === 'algeria'
+                ? dict.engagement.paymentTermsAlgeria
+                : dict.engagement.paymentTermsInternational}
+            </p>
+            <p className="m-0 text-[13.5px] text-[#8f8e88] leading-[1.6]">
+              {dict.engagement.thirdPartyNote}
+            </p>
+          </div>
 
           <div className="mt-4">
             <h4 className="font-mono-code font-normal text-[11px] tracking-[0.14em] uppercase text-[#8f8e88] mb-3.5 m-0">
