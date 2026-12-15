@@ -468,7 +468,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { term: 'Online store', valueAlgeria: 'On quote, from 150,000 DZD', valueInternational: 'On quote, from $1,200' },
       ],
       termsNote:
-        'Package prices are starting prices. Final scope, deliverables, and any optional services are confirmed in a written proposal before work begins.',
+        'Package prices are starting prices. Launch setup is included; domain registration and hosting purchases are separate client-funded add-ons. Final scope, deliverables, and optional services are confirmed in a written proposal before work begins.',
       paymentTermsAlgeria: 'Payment terms: 50% when the project starts and 50% on delivery.',
       paymentTermsInternational: 'Payment terms: 50% to start the project and 50% before launch. International transfer fees are paid by the client.',
       thirdPartyNote:
@@ -942,7 +942,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { term: 'Boutique en ligne', valueAlgeria: 'Sur devis, à partir de 150 000 DZD', valueInternational: 'Sur devis, à partir de 1 200 $' },
       ],
       termsNote:
-        'Les tarifs affichés sont des prix de départ. Le périmètre, les livrables et les prestations optionnelles sont confirmés dans une proposition écrite avant le début du projet.',
+        'Les tarifs affichés sont des prix de départ. La mise en ligne du site est incluse ; l’achat du nom de domaine et de l’hébergement reste une option financée par le client. Le périmètre, les livrables et les prestations complémentaires sont confirmés dans une proposition écrite avant le début du projet.',
       paymentTermsAlgeria: 'Modalités de paiement : 50 % au démarrage du projet et 50 % à la livraison.',
       paymentTermsInternational: 'Modalités de paiement : 50 % au démarrage du projet et 50 % avant la mise en ligne. Les frais de transfert international sont à la charge du client.',
       thirdPartyNote:
