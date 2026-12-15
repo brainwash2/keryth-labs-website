@@ -58,7 +58,8 @@ test('enquiry form validates required fields and generates a structured brief', 
   await page.locator('#enquiry-consent').check();
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
 
-  const result = page.getByRole('region');
+  // The FAQ also uses role="region"; scope the assertion to the enquiry panel.
+  const result = page.locator('#contact [aria-live="polite"]');
   await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
   await expect(result.locator('pre')).toContainText('Test Client');
   await expect(result.locator('pre')).toContainText('client@example.com');
