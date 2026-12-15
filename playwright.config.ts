@@ -2,6 +2,14 @@ import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || 'http://127.0.0.1:3000';
 
+// The Next.js app uses output: 'standalone'. Its server expects static assets
+// to be copied into the standalone output before it starts.
+const standaloneServerCommand =
+  'mkdir -p .next/standalone/.next && ' +
+  'cp -R .next/static .next/standalone/.next/static && ' +
+  'if [ -d public ]; then cp -R public .next/standalone/public; fi && ' +
+  'node .next/standalone/server.js';
+
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
@@ -20,7 +28,7 @@ export default defineConfig({
     { name: 'chromium-mobile', use: { ...devices['iPhone 13'], browserName: 'chromium' } },
   ],
   webServer: process.env.PLAYWRIGHT_BASE_URL ? undefined : {
-    command: 'npm run start',
+    command: standaloneServerCommand,
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
