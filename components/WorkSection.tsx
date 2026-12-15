@@ -1,0 +1,165 @@
+'use client';
+
+import Image from 'next/image';
+import { motion } from 'motion/react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import type { SiteDictionary } from '@/lib/i18n';
+
+interface WorkSectionProps {
+  dict: SiteDictionary;
+  onStartProject: () => void;
+}
+
+export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
+  return (
+    <section id="work" data-shape="1" className="sec wrap">
+      <div className="sec-head">
+        <span className="sec-head-label studio-label">{dict.work.label}</span>
+        <h2 className="h-sec">
+          <span>{dict.work.headingStart} </span>
+          <em>{dict.work.headingEmphasis}</em>
+        </h2>
+        <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.work.note}</p>
+      </div>
+
+      {/* 2-column summary bar matching the reference stats architecture with honest factual counts */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-[clamp(52px,7vw,100px)]">
+        <div className="glass-surface rounded-[var(--r-g)] p-[clamp(22px,2.6vw,38px)] border border-transparent flex flex-col gap-1.5 min-w-0">
+          <div className="font-display text-[clamp(48px,6.4vw,96px)] leading-[0.95] tracking-[-0.03em] tabular-nums bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent">
+            {dict.work.summaryLeftNum}
+          </div>
+          <span className="text-[15.5px] font-medium text-[#f3f2ee] mt-2">
+            {dict.work.summaryLeftLabel}
+          </span>
+          <small className="text-[13px] leading-[1.55] text-[#8f8e88]">
+            {dict.work.summaryLeftSub}
+          </small>
+        </div>
+
+        <div className="glass-surface rounded-[var(--r-g)] p-[clamp(22px,2.6vw,38px)] border border-transparent flex flex-col gap-1.5 min-w-0">
+          <div className="font-display text-[clamp(48px,6.4vw,96px)] leading-[0.95] tracking-[-0.03em] tabular-nums bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent">
+            {dict.work.summaryRightNum}
+          </div>
+          <span className="text-[15.5px] font-medium text-[#f3f2ee] mt-2">
+            {dict.work.summaryRightLabel}
+          </span>
+          <small className="text-[13px] leading-[1.55] text-[#8f8e88]">
+            {dict.work.summaryRightSub}
+          </small>
+        </div>
+      </div>
+
+      {/* Alternating 12-column project cards */}
+      <div className="flex flex-col gap-[clamp(64px,9vw,136px)]">
+        {dict.work.projects.map((project, index) => {
+          const isEven = index % 2 === 1;
+          return (
+            <motion.article
+              key={project.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.65, ease: [0.19, 1, 0.22, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center"
+            >
+              <div
+                className={`proj-media group ${
+                  isEven ? 'lg:col-span-8 lg:col-start-5 lg:order-2' : 'lg:col-span-8 lg:col-start-1'
+                }`}
+              >
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${project.ctaLabel} — ${project.title}`}
+                  className="absolute inset-0 z-[2]"
+                />
+                <Image
+                  src={project.image}
+                  alt={project.imageAlt}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  referrerPolicy="no-referrer"
+                  className="object-cover object-top scale-[1.02] group-hover:scale-[1.04]"
+                />
+              </div>
+
+              <div
+                className={`flex flex-col gap-3.5 min-w-0 ${
+                  isEven ? 'lg:col-span-4 lg:col-start-1 lg:order-1' : 'lg:col-span-4 lg:col-start-9'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
+                  <span className="font-mono-code text-[11px] tracking-[0.14em] text-[#8db4ff] tabular-nums">
+                    {project.num}
+                  </span>
+                  <span
+                    className={`font-mono-code text-[11px] tracking-[0.12em] uppercase ${
+                      project.isClient ? 'text-[#8db4ff]' : 'text-[#5ee1ff]'
+                    }`}
+                  >
+                    {project.classification}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="font-display font-normal text-[clamp(32px,3.2vw,50px)] leading-[1.02] tracking-[-0.02em] text-[#f3f2ee] m-0">
+                    {project.title}
+                  </h3>
+                  <p className="m-0 mt-1.5 font-mono-code text-[11.5px] tracking-[0.06em] uppercase text-[#8f8e88]">
+                    {project.kind}
+                  </p>
+                </div>
+
+                <p className="m-0 text-[15px] leading-[1.65] text-[#bdbcb6]">
+                  {project.description}
+                </p>
+
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#8db4ff]">
+                  {project.capabilities.map((cap, capIdx) => (
+                    <span key={cap} className="inline-flex items-center gap-2">
+                      {capIdx > 0 && (
+                        <span aria-hidden="true" className="text-[#6e6d68]">
+                          ·
+                        </span>
+                      )}
+                      <span>{cap}</span>
+                    </span>
+                  ))}
+                </div>
+
+                <a
+                  href={project.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="self-start inline-flex items-center gap-2 text-[14px] text-[#f3f2ee] pt-1 pb-1.5 border-b border-[var(--line-2)] hover:border-[#f3f2ee] transition-colors group"
+                >
+                  <span>{project.ctaLabel}</span>
+                  <ArrowUpRight
+                    className="w-4 h-4 text-[#8db4ff] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            </motion.article>
+          );
+        })}
+
+        {/* Bottom CTA glass callout */}
+        <div className="glass-surface rounded-[var(--r-g)] p-[clamp(28px,4.5vw,60px)] border border-transparent flex flex-wrap items-end justify-between gap-7">
+          <p className="m-0 font-display text-[clamp(28px,3.2vw,48px)] leading-[1.08] tracking-[-0.02em] text-[#f3f2ee] max-w-[20ch]">
+            {dict.work.bottomPrompt}
+          </p>
+          <button
+            type="button"
+            onClick={onStartProject}
+            className="k-btn k-btn-solid"
+          >
+            <span>{dict.work.bottomCta}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

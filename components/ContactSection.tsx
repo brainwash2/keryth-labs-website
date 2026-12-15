@@ -1,0 +1,436 @@
+'use client';
+
+import { useState } from 'react';
+import Link from 'next/link';
+import { ArrowRight, Check, Copy, Download, RotateCcw } from 'lucide-react';
+import {
+  formatEnquiryBrief,
+  validateEnquiry,
+  type EngagementModelKey,
+  type EnquiryErrors,
+  type ProjectTypeKey,
+} from '@/lib/enquiry';
+import type { SiteDictionary } from '@/lib/i18n';
+
+interface ContactSectionProps {
+  dict: SiteDictionary;
+  projectType: ProjectTypeKey;
+  engagementModel: EngagementModelKey;
+  preparedBrief: string | null;
+  onProjectTypeChange: (value: ProjectTypeKey) => void;
+  onEngagementModelChange: (value: EngagementModelKey) => void;
+  onPreparedBriefChange: (brief: string | null) => void;
+}
+
+export function ContactSection({
+  dict,
+  projectType,
+  engagementModel,
+  preparedBrief,
+  onProjectTypeChange,
+  onEngagementModelChange,
+  onPreparedBriefChange,
+}: ContactSectionProps) {
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [company, setCompany] = useState('');
+  const [message, setMessage] = useState('');
+  const [consent, setConsent] = useState(false);
+
+  const [errors, setErrors] = useState<EnquiryErrors>({});
+  const [copied, setCopied] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const result = validateEnquiry(
+      {
+        name,
+        email,
+        company,
+        projectType,
+        engagementModel,
+        message,
+        consent,
+      },
+      dict.contact.form.validation
+    );
+
+    if (!result.valid) {
+      setErrors(result.errors);
+      onPreparedBriefChange(null);
+      return;
+    }
+
+    setErrors({});
+    const projectTypeLabel =
+      dict.contact.form.projectTypes.find((item) => item.value === projectType)?.label ??
+      projectType;
+    const engagementModelLabel =
+      dict.contact.form.engagementOptions.find((item) => item.value === engagementModel)?.label ??
+      engagementModel;
+
+    const brief = formatEnquiryBrief(
+      {
+        name,
+        email,
+        company,
+        projectType,
+        engagementModel,
+        message,
+        consent,
+      },
+      dict.contact.form.briefLabels,
+      projectTypeLabel,
+      engagementModelLabel
+    );
+
+    onPreparedBriefChange(brief);
+    setCopied(false);
+  };
+
+  const handleCopy = async () => {
+    if (!preparedBrief) return;
+    try {
+      await navigator.clipboard.writeText(preparedBrief);
+      setCopied(true);
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = preparedBrief;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      setCopied(true);
+    }
+  };
+
+  const handleDownload = () => {
+    if (!preparedBrief) return;
+    const blob = new Blob([preparedBrief], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `keryth-labs-enquiry-${dict.lang}.txt`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    document.body.removeChild(anchor);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleReset = () => {
+    setName('');
+    setEmail('');
+    setCompany('');
+    setMessage('');
+    setConsent(false);
+    setErrors({});
+    onPreparedBriefChange(null);
+    setCopied(false);
+  };
+
+  const inputBaseClass =
+    'w-full rounded-[12px] bg-[#050811]/75 border border-[var(--line)] px-4 py-3.5 text-[15px] text-[#f3f2ee] placeholder:text-[#6e6d68] focus:outline-none focus:border-[#2f7bff] focus:ring-1 focus:ring-[#2f7bff]/60 transition-colors';
+
+  return (
+    <section id="contact" data-shape="0" className="sec wrap">
+      <div className="sec-head">
+        <span className="sec-head-label studio-label">{dict.contact.label}</span>
+        <h2 className="h-sec">
+          <span>{dict.contact.headingStart} </span>
+          <em>{dict.contact.headingEmphasis}</em>
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left column: honest studio details */}
+        <div className="lg:col-span-5 flex flex-col gap-7 min-w-0">
+          <p className="m-0 text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-[#f3f2ee] max-w-[44ch]">
+            {dict.contact.intro}
+          </p>
+
+          <dl className="m-0 border-t border-[var(--line)]">
+            {dict.contact.details.map((detail) => (
+              <div
+                key={detail.label}
+                className="flex flex-wrap items-baseline justify-between gap-3 py-4 border-b border-[var(--line)]"
+              >
+                <dt className="studio-label text-[#8f8e88]">{detail.label}</dt>
+                <dd className="m-0 text-[15px] text-[#f3f2ee]">{detail.value}</dd>
+              </div>
+            ))}
+          </dl>
+
+          <div className="glass-surface rounded-[18px] p-5 border border-transparent">
+            <p className="m-0 text-[13.5px] leading-[1.6] text-[#bdbcb6]">
+              {dict.contact.locationNote}
+            </p>
+          </div>
+        </div>
+
+        {/* Right column: validated enquiry form & honest brief fallback */}
+        <div className="lg:col-span-7 glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0">
+          {preparedBrief ? (
+            <div role="region" aria-live="polite" className="flex flex-col gap-5">
+              <div className="flex flex-col gap-2 border-b border-[var(--line)] pb-4">
+                <span className="studio-label text-[#5ee1ff]">{dict.contact.label}</span>
+                <h3 className="font-display font-normal text-[clamp(28px,2.8vw,40px)] leading-[1.1] text-[#f3f2ee] m-0">
+                  {dict.contact.form.preparedTitle}
+                </h3>
+                <p className="m-0 text-[14px] leading-[1.6] text-[#bdbcb6]">
+                  {dict.contact.form.preparedNotice}
+                </p>
+              </div>
+
+              <pre className="m-0 p-4 rounded-[14px] bg-[#050811]/85 border border-[var(--line)] font-mono-code text-[12.5px] leading-[1.65] text-[#f3f2ee] whitespace-pre-wrap break-words overflow-x-auto">
+                {preparedBrief}
+              </pre>
+
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  onClick={handleCopy}
+                  className="k-btn k-btn-solid"
+                >
+                  {copied ? (
+                    <Check className="w-4 h-4" aria-hidden="true" />
+                  ) : (
+                    <Copy className="w-4 h-4" aria-hidden="true" />
+                  )}
+                  <span>
+                    {copied ? dict.contact.form.copiedButton : dict.contact.form.copyButton}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleDownload}
+                  className="k-btn k-btn-ghost glass-surface"
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                  <span>{dict.contact.form.downloadButton}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onPreparedBriefChange(null)}
+                  className="ms-auto inline-flex items-center gap-2 text-[13.5px] text-[#bdbcb6] hover:text-[#f3f2ee] bg-transparent border-0 cursor-pointer py-2 px-1 transition-colors"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{dict.contact.form.editButton}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="enquiry-name" className="studio-label text-[#bdbcb6]">
+                    {dict.contact.form.nameLabel} *
+                  </label>
+                  <input
+                    id="enquiry-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      if (errors.name) setErrors((prev) => ({ ...prev, name: undefined }));
+                    }}
+                    placeholder={dict.contact.form.namePlaceholder}
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'enquiry-name-error' : undefined}
+                    className={`${inputBaseClass} ${
+                      errors.name ? 'border-[#ff6b81]' : ''
+                    }`}
+                  />
+                  {errors.name && (
+                    <p
+                      id="enquiry-name-error"
+                      role="alert"
+                      className="m-0 text-[12.5px] text-[#ff8a9b]"
+                    >
+                      {errors.name}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="enquiry-email" className="studio-label text-[#bdbcb6]">
+                    {dict.contact.form.emailLabel} *
+                  </label>
+                  <input
+                    id="enquiry-email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (errors.email) setErrors((prev) => ({ ...prev, email: undefined }));
+                    }}
+                    placeholder={dict.contact.form.emailPlaceholder}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'enquiry-email-error' : undefined}
+                    className={`${inputBaseClass} ${
+                      errors.email ? 'border-[#ff6b81]' : ''
+                    }`}
+                  />
+                  {errors.email && (
+                    <p
+                      id="enquiry-email-error"
+                      role="alert"
+                      className="m-0 text-[12.5px] text-[#ff8a9b]"
+                    >
+                      {errors.email}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="enquiry-company" className="studio-label text-[#bdbcb6]">
+                  {dict.contact.form.companyLabel}
+                </label>
+                <input
+                  id="enquiry-company"
+                  name="company"
+                  type="text"
+                  autoComplete="organization"
+                  value={company}
+                  onChange={(e) => setCompany(e.target.value)}
+                  placeholder={dict.contact.form.companyPlaceholder}
+                  className={inputBaseClass}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="enquiry-project-type" className="studio-label text-[#bdbcb6]">
+                    {dict.contact.form.projectTypeLabel}
+                  </label>
+                  <select
+                    id="enquiry-project-type"
+                    name="projectType"
+                    value={projectType}
+                    onChange={(e) => onProjectTypeChange(e.target.value as ProjectTypeKey)}
+                    className={`${inputBaseClass} cursor-pointer`}
+                  >
+                    {dict.contact.form.projectTypes.map((opt) => (
+                      <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <label htmlFor="enquiry-engagement" className="studio-label text-[#bdbcb6]">
+                    {dict.contact.form.engagementLabel}
+                  </label>
+                  <select
+                    id="enquiry-engagement"
+                    name="engagementModel"
+                    value={engagementModel}
+                    onChange={(e) => onEngagementModelChange(e.target.value as EngagementModelKey)}
+                    className={`${inputBaseClass} cursor-pointer`}
+                  >
+                    {dict.contact.form.engagementOptions.map((opt) => (
+                      <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label htmlFor="enquiry-message" className="studio-label text-[#bdbcb6]">
+                  {dict.contact.form.messageLabel} *
+                </label>
+                <textarea
+                  id="enquiry-message"
+                  name="message"
+                  rows={5}
+                  value={message}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (errors.message) setErrors((prev) => ({ ...prev, message: undefined }));
+                  }}
+                  placeholder={dict.contact.form.messagePlaceholder}
+                  aria-invalid={Boolean(errors.message)}
+                  aria-describedby={errors.message ? 'enquiry-message-error' : undefined}
+                  className={`${inputBaseClass} resize-y min-h-[128px] ${
+                    errors.message ? 'border-[#ff6b81]' : ''
+                  }`}
+                />
+                {errors.message && (
+                  <p
+                    id="enquiry-message-error"
+                    role="alert"
+                    className="m-0 text-[12.5px] text-[#ff8a9b]"
+                  >
+                    {errors.message}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-col gap-2">
+                <label className="flex items-start gap-3 cursor-pointer text-[13.5px] leading-[1.55] text-[#bdbcb6]">
+                  <input
+                    id="enquiry-consent"
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(e) => {
+                      setConsent(e.target.checked);
+                      if (errors.consent) setErrors((prev) => ({ ...prev, consent: undefined }));
+                    }}
+                    aria-invalid={Boolean(errors.consent)}
+                    aria-describedby={errors.consent ? 'enquiry-consent-error' : undefined}
+                    className="mt-1 w-4 h-4 accent-[#2f7bff] shrink-0 cursor-pointer"
+                  />
+                  <span>
+                    {dict.contact.form.consentText}{' '}
+                    <Link
+                      href={`/${dict.lang}/privacy`}
+                      className="text-[#8db4ff] underline underline-offset-4 hover:text-[#f3f2ee]"
+                    >
+                      {dict.contact.form.consentLinkText}
+                    </Link>
+                    .
+                  </span>
+                </label>
+                {errors.consent && (
+                  <p
+                    id="enquiry-consent-error"
+                    role="alert"
+                    className="m-0 text-[12.5px] text-[#ff8a9b]"
+                  >
+                    {errors.consent}
+                  </p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <button type="submit" className="k-btn k-btn-solid w-full sm:w-auto">
+                  <span>{dict.contact.form.submitLabel}</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="text-[13.5px] text-[#8f8e88] hover:text-[#f3f2ee] bg-transparent border-0 cursor-pointer py-2 px-1 transition-colors"
+                >
+                  {dict.contact.form.resetLabel}
+                </button>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}

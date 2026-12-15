@@ -1,0 +1,85 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import { ArrowLeft } from 'lucide-react';
+import { BrandMark } from '@/components/BrandMark';
+import { getDictionary } from '@/lib/i18n';
+
+interface PrivacyPageProps {
+  params: Promise<{ locale: string }>;
+}
+
+export function generateStaticParams() {
+  return [{ locale: 'en' }, { locale: 'fr' }];
+}
+
+export async function generateMetadata({ params }: PrivacyPageProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (locale !== 'en' && locale !== 'fr') return {};
+  const dict = getDictionary(locale);
+  return {
+    title: `${dict.legalPages.privacyTitle} — KERYTH LABS`,
+    description: dict.meta.description,
+  };
+}
+
+export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
+  const { locale } = await params;
+  if (locale !== 'en' && locale !== 'fr') {
+    notFound();
+  }
+
+  const dict = getDictionary(locale);
+  const altLocale = locale === 'en' ? 'fr' : 'en';
+
+  return (
+    <div className="min-h-screen relative z-[2] wrap py-10 md:py-16">
+      <header className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[var(--line)]">
+        <Link href={`/${locale}`} aria-label="KERYTH LABS">
+          <BrandMark />
+        </Link>
+
+        <div className="flex items-center gap-4">
+          <Link
+            href={`/${altLocale}/privacy`}
+            className="text-[13px] text-[#8db4ff] hover:text-[#f3f2ee] transition-colors"
+          >
+            {locale === 'en' ? 'Français' : 'English'}
+          </Link>
+          <Link
+            href={`/${locale}`}
+            className="inline-flex items-center gap-2 text-[14px] text-[#f3f2ee] hover:text-[#8db4ff] transition-colors"
+          >
+            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+            <span>{dict.legalPages.backHome}</span>
+          </Link>
+        </div>
+      </header>
+
+      <main className="max-w-[78ch] pt-14 pb-20">
+        <span className="studio-label">{dict.legalPages.privacyUpdated}</span>
+        <h1 className="h-sec mt-4 mb-12">{dict.legalPages.privacyTitle}</h1>
+
+        <div className="flex flex-col gap-8">
+          {dict.legalPages.privacySections.map((sec) => (
+            <section
+              key={sec.heading}
+              className="glass-surface rounded-[var(--r-g)] p-6 md:p-8 border border-transparent"
+            >
+              <h2 className="font-display font-normal text-[26px] text-[#f3f2ee] mt-0 mb-3">
+                {sec.heading}
+              </h2>
+              <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-[#bdbcb6]">
+                {sec.paragraphs.map((p) => (
+                  <p key={p} className="m-0">
+                    {p}
+                  </p>
+                ))}
+              </div>
+            </section>
+          ))}
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -1,0 +1,62 @@
+'use client';
+
+import { motion } from 'motion/react';
+import type { SiteDictionary } from '@/lib/i18n';
+
+interface AboutSectionProps {
+  dict: SiteDictionary;
+}
+
+export function AboutSection({ dict }: AboutSectionProps) {
+  return (
+    <section id="about" data-shape="2" className="sec wrap">
+      <div className="sec-head">
+        <span className="sec-head-label studio-label">{dict.about.label}</span>
+        <h2 className="h-sec">
+          <span>{dict.about.headingStart} </span>
+          <em>{dict.about.headingEmphasis}</em>
+        </h2>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 gap-y-10 lg:gap-y-16">
+        <motion.p
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: 0.65, ease: [0.19, 1, 0.22, 1] }}
+          className="lg:col-start-4 lg:col-span-9 m-0 font-display font-normal text-[clamp(26px,2.9vw,46px)] leading-[1.2] tracking-[-0.015em] max-w-[32ch] text-[#f3f2ee]"
+        >
+          {dict.about.leadStart}
+          <span className="text-[#8f8e88]">{dict.about.leadMuted}</span>
+        </motion.p>
+
+        <div className="lg:col-start-4 lg:col-span-5 flex flex-col gap-4.5 min-w-0">
+          {dict.about.paragraphs.map((paragraph, idx) => (
+            <p
+              key={idx}
+              className="m-0 text-[15.5px] leading-[1.68] text-[#bdbcb6] max-w-[58ch]"
+            >
+              {paragraph}
+            </p>
+          ))}
+        </div>
+
+        <dl className="lg:col-start-10 lg:col-span-3 m-0 self-start min-w-0">
+          {dict.about.facts.map((fact, idx) => (
+            <div
+              key={fact.term}
+              className={`flex flex-col gap-1 py-3.5 border-b border-[var(--line)] ${
+                idx === 0 ? 'border-t' : ''
+              }`}
+            >
+              <dt className="font-mono-code text-[11px] tracking-[0.14em] uppercase text-[#8f8e88]">
+                {fact.term}
+              </dt>
+              <dd className="m-0 text-[15px] text-[#f3f2ee]">{fact.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+  );
+}

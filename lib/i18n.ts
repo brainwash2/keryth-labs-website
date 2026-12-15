@@ -1,0 +1,1140 @@
+import type { EngagementModelKey, Locale, ProjectTypeKey } from './enquiry';
+
+export interface ProjectItem {
+  num: string;
+  classification: string;
+  isClient: boolean;
+  kind: string;
+  title: string;
+  description: string;
+  capabilities: string[];
+  url: string;
+  ctaLabel: string;
+  image: string;
+  imageAlt: string;
+  badgeText: string;
+}
+
+export interface ServiceItem {
+  title: string;
+  description: string;
+  projectType: ProjectTypeKey;
+}
+
+export interface EngagementPlan {
+  key: EngagementModelKey;
+  category: string;
+  name: string;
+  badge?: string;
+  featured?: boolean;
+  headlineLabel: string;
+  summary: string;
+  features: string[];
+  ctaLabel: string;
+}
+
+export interface ProcessStep {
+  num: string;
+  title: string;
+  description: string;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface LegalSection {
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface SiteDictionary {
+  lang: Locale;
+  meta: {
+    title: string;
+    description: string;
+  };
+  skipToContent: string;
+  nav: {
+    mainLabel: string;
+    work: string;
+    about: string;
+    services: string;
+    engagement: string;
+    process: string;
+    contact: string;
+    cta: string;
+    menu: string;
+    close: string;
+    languageLabel: string;
+  };
+  hero: {
+    eyebrow: string;
+    featuredKicker: string;
+    featuredTitle: string;
+    featuredSub: string;
+    featuredUrl: string;
+    headlineLine1: string;
+    headlineEmphasis: string;
+    headlineLine3: string;
+    subtitle: string;
+    primaryCta: string;
+    secondaryCta: string;
+    scrollCue: string;
+    availability: string;
+  };
+  marquee: {
+    items: string[];
+  };
+  work: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    note: string;
+    summaryLeftNum: string;
+    summaryLeftLabel: string;
+    summaryLeftSub: string;
+    summaryRightNum: string;
+    summaryRightLabel: string;
+    summaryRightSub: string;
+    projects: ProjectItem[];
+    bottomPrompt: string;
+    bottomCta: string;
+  };
+  about: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    leadStart: string;
+    leadMuted: string;
+    paragraphs: string[];
+    facts: { term: string; value: string }[];
+  };
+  services: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    items: ServiceItem[];
+  };
+  engagement: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    note: string;
+    plans: EngagementPlan[];
+    optionsTitle: string;
+    options: { term: string; value: string }[];
+    termsNote: string;
+    principlesTitle: string;
+    principles: { title: string; description: string }[];
+  };
+  process: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    steps: ProcessStep[];
+  };
+  faq: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    items: FaqItem[];
+  };
+  contact: {
+    label: string;
+    headingStart: string;
+    headingEmphasis: string;
+    intro: string;
+    details: { label: string; value: string }[];
+    locationNote: string;
+    form: {
+      nameLabel: string;
+      namePlaceholder: string;
+      emailLabel: string;
+      emailPlaceholder: string;
+      companyLabel: string;
+      companyPlaceholder: string;
+      projectTypeLabel: string;
+      projectTypes: { value: ProjectTypeKey; label: string }[];
+      engagementLabel: string;
+      engagementOptions: { value: EngagementModelKey; label: string }[];
+      messageLabel: string;
+      messagePlaceholder: string;
+      consentText: string;
+      consentLinkText: string;
+      submitLabel: string;
+      resetLabel: string;
+      validation: {
+        nameRequired: string;
+        emailRequired: string;
+        emailInvalid: string;
+        messageRequired: string;
+        messageTooShort: string;
+        consentRequired: string;
+      };
+      preparedTitle: string;
+      preparedNotice: string;
+      copyButton: string;
+      copiedButton: string;
+      downloadButton: string;
+      editButton: string;
+      briefLabels: {
+        header: string;
+        name: string;
+        email: string;
+        company: string;
+        notSpecified: string;
+        projectType: string;
+        engagementModel: string;
+        brief: string;
+      };
+    };
+  };
+  footer: {
+    wordmark: string;
+    legalLabel: string;
+    legalNotice: string;
+    privacyPolicy: string;
+    copyright: string;
+    backToTop: string;
+  };
+  legalPages: {
+    backHome: string;
+    legalTitle: string;
+    legalUpdated: string;
+    legalSections: LegalSection[];
+    privacyTitle: string;
+    privacyUpdated: string;
+    privacySections: LegalSection[];
+  };
+}
+
+export const DICTIONARY: Record<Locale, SiteDictionary> = {
+  en: {
+    lang: 'en',
+    meta: {
+      title: 'KERYTH LABS — Independent Software Engineering Studio',
+      description:
+        'Independent software engineering studio founded by Aissa Mohammed in Algeria. Custom software, e-commerce platforms, AI engineering, automation, and digital products.',
+    },
+    skipToContent: 'Skip to content',
+    nav: {
+      mainLabel: 'Main navigation',
+      work: 'Work',
+      about: 'About',
+      services: 'Services',
+      engagement: 'Engagement',
+      process: 'Process',
+      contact: 'Contact',
+      cta: 'Start a project',
+      menu: 'Menu',
+      close: 'Close',
+      languageLabel: 'Language',
+    },
+    hero: {
+      eyebrow: 'KERYTH LABS — Independent Software Engineering Studio · Algeria',
+      featuredKicker: 'Selected client build',
+      featuredTitle: 'Radia Store',
+      featuredSub: 'E-commerce storefront · visit live',
+      featuredUrl: 'https://radia-store.vercel.app/',
+      headlineLine1: 'Complex ideas.',
+      headlineEmphasis: 'Engineered',
+      headlineLine3: 'into reality.',
+      subtitle:
+        'We design and build custom software, digital products and intelligent workflows that help businesses operate better and move forward.',
+      primaryCta: 'Explore our work',
+      secondaryCta: 'Start a project',
+      scrollCue: 'Scroll',
+      availability: 'Based in Algeria · Collaborating with local & international clients',
+    },
+    marquee: {
+      items: [
+        'Custom software',
+        'E-commerce',
+        'AI engineering',
+        'Intelligent automation',
+        'Digital products',
+      ],
+    },
+    work: {
+      label: 'Work',
+      headingStart: 'Selected',
+      headingEmphasis: 'work',
+      note: 'Client storefronts and independent digital products designed and engineered from architecture to deployment.',
+      summaryLeftNum: '02',
+      summaryLeftLabel: 'Client storefronts',
+      summaryLeftSub: 'Radia Store and ABC Store — bespoke retail architectures built for real commerce.',
+      summaryRightNum: '02',
+      summaryRightLabel: 'Independent products',
+      summaryRightSub: 'DzWire News and CryptoBrainNews — studio-built publishing and media platforms.',
+      projects: [
+        {
+          num: '01',
+          classification: 'Client project',
+          isClient: true,
+          kind: 'E-commerce storefront',
+          title: 'RADIA STORE',
+          description:
+            'A custom online fashion and apparel storefront built for a commercial client in Algeria. Features categorized collections, product variant selection, cart state management, and localized multi-language shopping flows across all wilayas.',
+          capabilities: ['Client project', 'E-commerce architecture', 'Multilingual storefront'],
+          url: 'https://radia-store.vercel.app/',
+          ctaLabel: 'Visit live site',
+          image: '/projects/radia-store.png',
+          imageAlt: 'Radia Store e-commerce storefront live preview',
+          badgeText: 'Client',
+        },
+        {
+          num: '02',
+          classification: 'Client project',
+          isClient: true,
+          kind: 'E-commerce storefront',
+          title: 'ABC STORE',
+          description:
+            'A client e-commerce platform structured for consumer electronics, computers, and accessories. Built with clean category browsing, structured product cards, responsive catalog filtering, and streamlined cart navigation.',
+          capabilities: ['Client project', 'Product catalog', 'Responsive commerce'],
+          url: 'https://abc-store-seven.vercel.app/',
+          ctaLabel: 'Visit live site',
+          image: '/projects/abc-store.png',
+          imageAlt: 'ABC Store electronics e-commerce storefront live preview',
+          badgeText: 'Client',
+        },
+        {
+          num: '03',
+          classification: 'Independent product',
+          isClient: false,
+          kind: 'Digital news & publishing platform',
+          title: 'DZWIRE NEWS',
+          description:
+            'An independent digital news and editorial publishing platform built by KERYTH LABS. Engineered for structured multi-category reporting, live currency and weather strips, fast reading hierarchy, and multilingual content delivery.',
+          capabilities: ['Independent product', 'Editorial publishing', 'Multilingual platform'],
+          url: 'https://dzwire-news.vercel.app/',
+          ctaLabel: 'Visit live product',
+          image: '/projects/dzwire-news.png',
+          imageAlt: 'DzWire News digital publishing platform live preview',
+          badgeText: 'Independent',
+        },
+        {
+          num: '04',
+          classification: 'Independent project / prototype',
+          isClient: false,
+          kind: 'Crypto-news & digital media platform',
+          title: 'CRYPTOBRAINNEWS',
+          description:
+            'An independent digital media prototype exploring high-density editorial typography, market pulse feeds, and structured intelligence layouts for digital asset reporting and analysis.',
+          capabilities: ['Independent prototype', 'Digital media UI', 'Editorial feeds'],
+          url: 'https://cryptobrainnews.vercel.app/',
+          ctaLabel: 'View prototype',
+          image: '/projects/cryptobrainnews.png',
+          imageAlt: 'CryptoBrainNews digital media platform live preview',
+          badgeText: 'Prototype',
+        },
+      ],
+      bottomPrompt: 'Ready to turn an operational challenge into dependable software?',
+      bottomCta: 'Start a project',
+    },
+    about: {
+      label: 'About',
+      headingStart: 'Behind',
+      headingEmphasis: 'KERYTH LABS',
+      leadStart: 'KERYTH LABS is an independent software engineering studio founded by Aissa Mohammed in Algeria. ',
+      leadMuted: 'We turn complex ideas and operational challenges into useful, dependable software.',
+      paragraphs: [
+        'We are not a chatbot-only agency or a template shop. Every system we build starts from the actual operational problem—how data moves, how teams work, and what customers need to accomplish without friction.',
+        'From custom web applications and commercial e-commerce storefronts to AI integrations, intelligent agents, and internal business automation, our focus is practical problem-solving backed by disciplined technical craftsmanship.',
+        'Attention to detail shows in the places users feel immediately: clear information architecture, resilient interfaces, maintainable codebases, and fast performance across real-world connections.',
+        'Whether partnering with ambitious businesses in Algeria or collaborating remotely with international teams, you work directly with the engineering studio responsible for building your product.',
+      ],
+      facts: [
+        { term: 'Founder', value: 'Aissa Mohammed' },
+        { term: 'Location', value: 'Algeria · Remote worldwide' },
+        { term: 'Focus', value: 'Software, E-commerce, AI & Automation' },
+        { term: 'Languages', value: 'English & French' },
+      ],
+    },
+    services: {
+      label: 'Services',
+      headingStart: 'What we',
+      headingEmphasis: 'engineer',
+      items: [
+        {
+          title: 'Custom software engineering',
+          description:
+            'Bespoke web applications, client portals, and modular software architectures designed around your exact business rules.',
+          projectType: 'custom-software',
+        },
+        {
+          title: 'E-commerce development',
+          description:
+            'High-craft online storefronts, structured product catalogs, order workflows, and localized shopping experiences.',
+          projectType: 'ecommerce',
+        },
+        {
+          title: 'AI integrations & agents',
+          description:
+            'Purpose-built LLM integrations, document and knowledge retrieval, structured tool-use, and domain-specific intelligent agents.',
+          projectType: 'ai-engineering',
+        },
+        {
+          title: 'Workflow automation & internal systems',
+          description:
+            'Connected operational dashboards, internal tools, API orchestrations, and automated pipelines that eliminate manual bottlenecks.',
+          projectType: 'automation',
+        },
+        {
+          title: 'Digital product development',
+          description:
+            'End-to-end SaaS applications and independent digital platforms built from initial product specification to production launch.',
+          projectType: 'digital-product',
+        },
+      ],
+    },
+    engagement: {
+      label: 'Engagement',
+      headingStart: 'Clear models,',
+      headingEmphasis: 'built to fit.',
+      note: 'Every project has its own technical scope and operational priorities. Choose an engagement model below and request a tailored proposal—no arbitrary rates or inflated promises.',
+      plans: [
+        {
+          key: 'focused',
+          category: 'Targeted scope',
+          name: 'Focused Project',
+          headlineLabel: 'Request a proposal',
+          summary: 'Scoped delivery for a defined platform, storefront, or integration',
+          features: [
+            'Clear technical specification and milestone plan',
+            'Custom interface design and responsive front-end engineering',
+            'API, workflow, or AI capability integration',
+            'Production deployment and structured handover',
+            'Direct communication from kickoff to launch',
+          ],
+          ctaLabel: 'Start a focused project',
+        },
+        {
+          key: 'product',
+          category: 'End-to-end build',
+          name: 'Product Development',
+          badge: 'Full lifecycle',
+          featured: true,
+          headlineLabel: 'Request a proposal',
+          summary: 'Complete architecture and engineering for SaaS, media, or commerce',
+          features: [
+            'Product discovery, data modeling, and system architecture',
+            'Full-stack web application and administrative dashboards',
+            'E-commerce, editorial publishing, or intelligent agent systems',
+            'Iterative staging previews throughout development',
+            'Performance, security, and maintainability built in',
+          ],
+          ctaLabel: 'Start product build',
+        },
+        {
+          key: 'ongoing',
+          category: 'Technical partnership',
+          name: 'Ongoing Engineering',
+          headlineLabel: 'Request a proposal',
+          summary: 'Continuous product evolution, automation, and engineering support',
+          features: [
+            'Feature iteration and roadmap execution',
+            'Workflow automation and internal tooling expansion',
+            'AI model updates, evaluation, and pipeline maintenance',
+            'Codebase optimization, refactoring, and reliability care',
+            'Dedicated technical alignment with your team',
+          ],
+          ctaLabel: 'Discuss ongoing support',
+        },
+      ],
+      optionsTitle: 'Scope & Capabilities',
+      options: [
+        { term: 'Architecture & technical audit', value: 'Request a proposal' },
+        { term: 'AI agent & workflow integration', value: 'Request a proposal' },
+        { term: 'Custom e-commerce storefront', value: 'Request a proposal' },
+        { term: 'Internal operations dashboard', value: 'Request a proposal' },
+        { term: 'Multilingual product localization', value: 'Request a proposal' },
+      ],
+      termsNote:
+        'Scope, milestones, and commercial terms are defined transparently in a written proposal after our initial discovery discussion.',
+      principlesTitle: 'How every engagement operates',
+      principles: [
+        {
+          title: 'Direct engineering',
+          description: 'You work directly with Aissa Mohammed and the studio engineering the system—no account-manager telephone game.',
+        },
+        {
+          title: 'Honest scoping',
+          description: 'We recommend the simplest dependable architecture that solves your problem rather than over-engineering.',
+        },
+        {
+          title: 'Full ownership',
+          description: 'Clean repositories, readable TypeScript, and documentation so your team owns what we build.',
+        },
+      ],
+    },
+    process: {
+      label: 'Process',
+      headingStart: 'From problem to',
+      headingEmphasis: 'production',
+      steps: [
+        {
+          num: '01',
+          title: 'Discovery',
+          description:
+            'We map your operational goals, user workflows, constraints, and technical requirements before writing a line of code.',
+        },
+        {
+          num: '02',
+          title: 'Architecture and planning',
+          description:
+            'We define the system architecture, data structures, AI or integration boundaries, and a clear milestone plan.',
+        },
+        {
+          num: '03',
+          title: 'Design and development',
+          description:
+            'We build the interface and application logic iteratively, sharing live staging previews so you can test progress early.',
+        },
+        {
+          num: '04',
+          title: 'Launch and continuous improvement',
+          description:
+            'We verify performance, deploy cleanly to production, and stay available to refine workflows and expand capabilities.',
+        },
+      ],
+    },
+    faq: {
+      label: 'Questions',
+      headingStart: 'Frequently asked',
+      headingEmphasis: 'questions',
+      items: [
+        {
+          question: 'What kinds of projects does KERYTH LABS take on?',
+          answer:
+            'We build custom web applications, e-commerce platforms, internal business tools, workflow automations, digital products, and practical AI integrations. We focus on software that solves real operational or commercial problems.',
+        },
+        {
+          question: 'Are you an AI chatbot agency?',
+          answer:
+            'No. While we engineer AI integrations and intelligent agents when they genuinely improve a workflow, our foundation is full-stack software engineering. Most effective AI systems rely on solid data pipelines, APIs, and dependable application architecture.',
+        },
+        {
+          question: 'How do you scope and price a project?',
+          answer:
+            'Because custom software, storefronts, and automation systems vary widely in complexity, we do not publish flat sticker prices. After a brief discovery conversation, we prepare a clear written proposal outlining scope, technical approach, milestones, and commercial terms.',
+        },
+        {
+          question: 'What technologies do you typically work with?',
+          answer:
+            'We primarily build modern web software with TypeScript, React, Next.js, Node.js, relational or document databases, REST/GraphQL APIs, and modern AI SDKs. Technology choices are always guided by maintainability and fit for your team.',
+        },
+        {
+          question: 'How long does a typical project take?',
+          answer:
+            'Timelines depend directly on scope and readiness of content or integrations. A focused storefront or targeted internal tool moves faster than a multi-module SaaS platform. Realistic milestone estimates are always included in your proposal.',
+        },
+        {
+          question: 'Do you work with clients outside Algeria?',
+          answer:
+            'Yes. KERYTH LABS is based in Algeria and collaborates smoothly with both local businesses and international teams remotely in English and French.',
+        },
+        {
+          question: 'How do we collaborate during development?',
+          answer:
+            'We work in clear milestones with shared staging deployments so you can review live progress on desktop and mobile, test workflows early, and provide direct feedback before launch.',
+        },
+      ],
+    },
+    contact: {
+      label: 'Contact',
+      headingStart: "Let's talk about",
+      headingEmphasis: 'your project.',
+      intro:
+        'Share what you are looking to build or automate. Complete the enquiry brief below to structure your requirements clearly.',
+      details: [
+        { label: 'Studio', value: 'KERYTH LABS' },
+        { label: 'Founder', value: 'Aissa Mohammed' },
+        { label: 'Location', value: 'Algeria · Local & international' },
+        { label: 'Languages', value: 'English · Français' },
+      ],
+      locationNote:
+        'This form validates your details and prepares a structured project brief you can copy or download immediately—no silent failures or unconfigured mail servers.',
+      form: {
+        nameLabel: 'Your name',
+        namePlaceholder: 'Full name',
+        emailLabel: 'Your email',
+        emailPlaceholder: 'you@company.com',
+        companyLabel: 'Company or project name (optional)',
+        companyPlaceholder: 'Organization or venture',
+        projectTypeLabel: 'What are we building?',
+        projectTypes: [
+          { value: 'custom-software', label: 'Custom software engineering' },
+          { value: 'ecommerce', label: 'E-commerce storefront' },
+          { value: 'ai-engineering', label: 'AI integration / intelligent agent' },
+          { value: 'automation', label: 'Workflow automation / internal tool' },
+          { value: 'digital-product', label: 'Digital product / SaaS' },
+          { value: 'other', label: 'Other / advisory' },
+        ],
+        engagementLabel: 'Engagement model',
+        engagementOptions: [
+          { value: 'focused', label: 'Focused Project' },
+          { value: 'product', label: 'Product Development' },
+          { value: 'ongoing', label: 'Ongoing Engineering' },
+          { value: 'undecided', label: 'Not sure yet — let’s discuss' },
+        ],
+        messageLabel: 'Project brief & goals',
+        messagePlaceholder:
+          'Describe the problem you want to solve, key workflows, or target timeline...',
+        consentText:
+          'I confirm this enquiry is prepared locally in my browser for copying or downloading, in line with the',
+        consentLinkText: 'privacy notice',
+        submitLabel: 'Prepare project brief',
+        resetLabel: 'Clear form',
+        validation: {
+          nameRequired: 'Please enter your name.',
+          emailRequired: 'Please enter a reply email address.',
+          emailInvalid: 'Please enter a valid email address.',
+          messageRequired: 'Please share a short summary of your project.',
+          messageTooShort: 'Please write at least 15 characters so we have enough context.',
+          consentRequired: 'Please tick the confirmation box before preparing your brief.',
+        },
+        preparedTitle: 'Your project brief is ready',
+        preparedNotice:
+          'Note: Automated email delivery is not configured on this static deployment. Copy or download your completed enquiry below so nothing is lost.',
+        copyButton: 'Copy enquiry brief',
+        copiedButton: 'Copied to clipboard',
+        downloadButton: 'Download .txt',
+        editButton: 'Edit enquiry',
+        briefLabels: {
+          header: 'KERYTH LABS — PROJECT ENQUIRY BRIEF',
+          name: 'Name',
+          email: 'Reply email',
+          company: 'Organization',
+          notSpecified: 'Not specified',
+          projectType: 'Project type',
+          engagementModel: 'Engagement model',
+          brief: 'Project brief',
+        },
+      },
+    },
+    footer: {
+      wordmark: 'KERYTH LABS',
+      legalLabel: 'Legal',
+      legalNotice: 'Legal notice',
+      privacyPolicy: 'Privacy notice',
+      copyright: '© 2026 KERYTH LABS · Founded by Aissa Mohammed · Algeria',
+      backToTop: 'Back to top',
+    },
+    legalPages: {
+      backHome: 'Back to KERYTH LABS',
+      legalTitle: 'Legal Notice',
+      legalUpdated: 'Updated 2026',
+      legalSections: [
+        {
+          heading: 'Studio Identity',
+          paragraphs: [
+            'This website is published by KERYTH LABS, an independent software engineering studio founded and operated by Aissa Mohammed, based in Algeria.',
+          ],
+        },
+        {
+          heading: 'Intellectual Property',
+          paragraphs: [
+            'All original copy, visual design, layout architecture, code, and the KERYTH LABS wordmark and monogram presented on this site belong to KERYTH LABS unless explicitly noted otherwise.',
+            'External client projects and independent products linked from the Selected Work section remain the property of their respective owners or KERYTH LABS as applicable.',
+          ],
+        },
+        {
+          heading: 'External Links',
+          paragraphs: [
+            'This site includes links to live client storefronts and independent digital products hosted externally. KERYTH LABS is not responsible for third-party infrastructure uptime or external privacy practices.',
+          ],
+        },
+      ],
+      privacyTitle: 'Privacy Notice',
+      privacyUpdated: 'Updated 2026',
+      privacySections: [
+        {
+          heading: 'Local Enquiry Preparation',
+          paragraphs: [
+            'The project enquiry form on this website runs locally in your browser. Submitting the form validates your entries and formats a structured enquiry brief for you to copy or download.',
+            'No personal data from the enquiry form is transmitted to external tracking brokers or third-party marketing databases.',
+          ],
+        },
+        {
+          heading: 'Essential Browser Storage',
+          paragraphs: [
+            'This website does not use invasive advertising trackers. Basic browser navigation preferences operate without collecting personal profiles.',
+          ],
+        },
+        {
+          heading: 'Questions',
+          paragraphs: [
+            'If you have questions regarding project confidentiality or data handling for an active software engagement, those terms are specified directly inside your written project proposal.',
+          ],
+        },
+      ],
+    },
+  },
+  fr: {
+    lang: 'fr',
+    meta: {
+      title: 'KERYTH LABS — Studio indépendant d’ingénierie logicielle',
+      description:
+        'Studio indépendant d’ingénierie logicielle fondé par Aissa Mohammed en Algérie. Logiciels sur mesure, e-commerce, intégrations IA, automatisation et produits numériques.',
+    },
+    skipToContent: 'Aller au contenu',
+    nav: {
+      mainLabel: 'Navigation principale',
+      work: 'Réalisations',
+      about: 'À propos',
+      services: 'Services',
+      engagement: 'Collaboration',
+      process: 'Méthode',
+      contact: 'Contact',
+      cta: 'Démarrer un projet',
+      menu: 'Menu',
+      close: 'Fermer',
+      languageLabel: 'Langue',
+    },
+    hero: {
+      eyebrow: 'KERYTH LABS — Studio indépendant d’ingénierie logicielle · Algérie',
+      featuredKicker: 'Réalisation client récente',
+      featuredTitle: 'Radia Store',
+      featuredSub: 'Boutique e-commerce · voir en ligne',
+      featuredUrl: 'https://radia-store.vercel.app/',
+      headlineLine1: 'Des idées complexes.',
+      headlineEmphasis: 'Transformées',
+      headlineLine3: 'en réalité.',
+      subtitle:
+        'Nous concevons et développons des logiciels sur mesure, des produits numériques et des workflows intelligents qui aident les entreprises à mieux fonctionner et à avancer.',
+      primaryCta: 'Découvrir nos travaux',
+      secondaryCta: 'Démarrer un projet',
+      scrollCue: 'Défiler',
+      availability: 'Basé en Algérie · Clients locaux et internationaux',
+    },
+    marquee: {
+      items: [
+        'Logiciels sur mesure',
+        'E-commerce',
+        'Ingénierie IA',
+        'Automatisation intelligente',
+        'Produits numériques',
+      ],
+    },
+    work: {
+      label: 'Réalisations',
+      headingStart: 'Projets',
+      headingEmphasis: 'choisis',
+      note: 'Boutiques clients et produits numériques indépendants conçus et développés de l’architecture jusqu’à la mise en production.',
+      summaryLeftNum: '02',
+      summaryLeftLabel: 'Boutiques clients',
+      summaryLeftSub: 'Radia Store et ABC Store — architectures e-commerce conçues pour le commerce réel.',
+      summaryRightNum: '02',
+      summaryRightLabel: 'Produits indépendants',
+      summaryRightSub: 'DzWire News et CryptoBrainNews — plateformes éditoriales et médias développées en studio.',
+      projects: [
+        {
+          num: '01',
+          classification: 'Projet client',
+          isClient: true,
+          kind: 'Boutique e-commerce',
+          title: 'RADIA STORE',
+          description:
+            'Boutique de mode en ligne réalisée sur mesure pour un client commercial en Algérie. Structurée avec navigation par catégories, gestion des variantes, panier fluide et expérience multilingue adaptée à la livraison nationale.',
+          capabilities: ['Projet client', 'Architecture e-commerce', 'Expérience multilingue'],
+          url: 'https://radia-store.vercel.app/',
+          ctaLabel: 'Visiter le site',
+          image: '/projects/radia-store.png',
+          imageAlt: 'Aperçu en direct de la boutique Radia Store',
+          badgeText: 'Client',
+        },
+        {
+          num: '02',
+          classification: 'Projet client',
+          isClient: true,
+          kind: 'Boutique e-commerce',
+          title: 'ABC STORE',
+          description:
+            'Plateforme e-commerce client dédiée à l’informatique, aux smartphones et aux accessoires. Conçue pour une navigation claire par gammes de produits, des fiches structurées et une consultation rapide sur mobile comme sur ordinateur.',
+          capabilities: ['Projet client', 'Catalogue structuré', 'Commerce responsive'],
+          url: 'https://abc-store-seven.vercel.app/',
+          ctaLabel: 'Visiter le site',
+          image: '/projects/abc-store.png',
+          imageAlt: 'Aperçu en direct de la boutique ABC Store',
+          badgeText: 'Client',
+        },
+        {
+          num: '03',
+          classification: 'Produit indépendant',
+          isClient: false,
+          kind: 'Plateforme d’actualités et de publication numérique',
+          title: 'DZWIRE NEWS',
+          description:
+            'Plateforme indépendante de presse numérique et de publication éditoriale conçue par KERYTH LABS. Architecture multi-rubriques, bandeaux d’informations contextuelles, hiérarchie de lecture soignée et diffusion multilingue.',
+          capabilities: ['Produit indépendant', 'Publication éditoriale', 'Plateforme multilingue'],
+          url: 'https://dzwire-news.vercel.app/',
+          ctaLabel: 'Voir le produit',
+          image: '/projects/dzwire-news.png',
+          imageAlt: 'Aperçu en direct de la plateforme DzWire News',
+          badgeText: 'Indépendant',
+        },
+        {
+          num: '04',
+          classification: 'Projet indépendant / prototype',
+          isClient: false,
+          kind: 'Média numérique et actualité crypto',
+          title: 'CRYPTOBRAINNEWS',
+          description:
+            'Prototype indépendant de média numérique explorant une mise en page éditoriale dense, des flux d’actualités structurés et une hiérarchie d’information adaptée à l’analyse des actifs numériques.',
+          capabilities: ['Prototype indépendant', 'Interface média', 'Flux éditoriaux'],
+          url: 'https://cryptobrainnews.vercel.app/',
+          ctaLabel: 'Voir le prototype',
+          image: '/projects/cryptobrainnews.png',
+          imageAlt: 'Aperçu en direct de CryptoBrainNews',
+          badgeText: 'Prototype',
+        },
+      ],
+      bottomPrompt: 'Un défi opérationnel ou une idée de produit à concrétiser ?',
+      bottomCta: 'Démarrer un projet',
+    },
+    about: {
+      label: 'À propos',
+      headingStart: 'Derrière',
+      headingEmphasis: 'KERYTH LABS',
+      leadStart: 'KERYTH LABS est un studio indépendant d’ingénierie logicielle fondé par Aissa Mohammed en Algérie. ',
+      leadMuted: 'Nous transformons des idées complexes et des défis opérationnels en logiciels utiles et fiables.',
+      paragraphs: [
+        'Nous ne sommes pas une agence limitée aux chatbots ni un studio de modèles génériques. Chaque système part d’un besoin concret : comment circulent vos données, comment travaillent vos équipes et ce que vos utilisateurs doivent accomplir sans friction.',
+        'Des applications web sur mesure et boutiques e-commerce aux intégrations d’intelligence artificielle, agents intelligents et outils d’automatisation interne, notre démarche privilégie la résolution pragmatique et la rigueur technique.',
+        'L’attention portée aux détails se ressent à chaque niveau : architecture de l’information lisible, interfaces réactives, code maintenable et performances constantes dans des conditions réelles.',
+        'Que vous soyez une entreprise en Algérie ou une équipe internationale à distance, vous échangez directement avec le studio qui conçoit et développe votre solution.',
+      ],
+      facts: [
+        { term: 'Fondateur', value: 'Aissa Mohammed' },
+        { term: 'Implantation', value: 'Algérie · Collaboration à distance' },
+        { term: 'Domaines', value: 'Logiciels, E-commerce, IA & Automatisation' },
+        { term: 'Langues', value: 'Français & Anglais' },
+      ],
+    },
+    services: {
+      label: 'Services',
+      headingStart: 'Ce que nous',
+      headingEmphasis: 'concevons',
+      items: [
+        {
+          title: 'Ingénierie logicielle sur mesure',
+          description:
+            'Applications web dédiées, portails métiers et architectures logicielles pensées autour de vos règles opérationnelles.',
+          projectType: 'custom-software',
+        },
+        {
+          title: 'Développement e-commerce',
+          description:
+            'Boutiques en ligne soignées, catalogues structurés, parcours de commande fluides et expériences localisées.',
+          projectType: 'ecommerce',
+        },
+        {
+          title: 'Intégrations IA et agents intelligents',
+          description:
+            'Intégration raisonnée de modèles de langage, recherche documentaire, appels d’outils structurés et agents spécialisés.',
+          projectType: 'ai-engineering',
+        },
+        {
+          title: 'Automatisation et systèmes internes',
+          description:
+            'Tableaux de bord opérationnels, outils internes, orchestrations d’API et workflows automatisés pour supprimer les tâches répétitives.',
+          projectType: 'automation',
+        },
+        {
+          title: 'Développement de produits numériques',
+          description:
+            'Applications SaaS et plateformes numériques complètes, de la spécification initiale jusqu’au déploiement en production.',
+          projectType: 'digital-product',
+        },
+      ],
+    },
+    engagement: {
+      label: 'Collaboration',
+      headingStart: 'Des formats clairs,',
+      headingEmphasis: 'adaptés au besoin.',
+      note: 'Chaque projet possède ses propres exigences techniques et priorités métier. Choisissez le cadre de collaboration le plus adapté et demandez une proposition détaillée.',
+      plans: [
+        {
+          key: 'focused',
+          category: 'Périmètre ciblé',
+          name: 'Projet Ciblé',
+          headlineLabel: 'Demander une proposition',
+          summary: 'Livraison cadrée pour une plateforme, une boutique ou une intégration précise',
+          features: [
+            'Cadrage technique clair et jalons définis',
+            'Design d’interface sur mesure et développement responsive',
+            'Intégration d’API, d’automatisations ou de briques IA',
+            'Mise en production et passation documentée',
+            'Échanges directs du lancement à la livraison',
+          ],
+          ctaLabel: 'Démarrer un projet ciblé',
+        },
+        {
+          key: 'product',
+          category: 'Réalisation complète',
+          name: 'Développement Produit',
+          badge: 'Cycle complet',
+          featured: true,
+          headlineLabel: 'Demander une proposition',
+          summary: 'Architecture et ingénierie complètes pour SaaS, média ou e-commerce',
+          features: [
+            'Découverte produit, modélisation des données et architecture',
+            'Application web complète et interfaces d’administration',
+            'Systèmes e-commerce, éditoriaux ou agents intelligents',
+            'Prévisualisations régulières sur environnement de test',
+            'Exigence constante sur la performance, la sécurité et la maintenabilité',
+          ],
+          ctaLabel: 'Lancer un développement',
+        },
+        {
+          key: 'ongoing',
+          category: 'Partenariat technique',
+          name: 'Ingénierie Continue',
+          headlineLabel: 'Demander une proposition',
+          summary: 'Évolution continue du produit, automatisation et accompagnement technique',
+          features: [
+            'Développement itératif de nouvelles fonctionnalités',
+            'Extension des workflows d’automatisation et outils internes',
+            'Maintenance des pipelines IA, évaluation et ajustements',
+            'Optimisation, refactorisation et fiabilisation du code',
+            'Alignement technique régulier avec votre équipe',
+          ],
+          ctaLabel: 'Discuter d’un suivi continu',
+        },
+      ],
+      optionsTitle: 'Périmètres & Expertises',
+      options: [
+        { term: 'Audit technique et architecture', value: 'Demander une proposition' },
+        { term: 'Intégration d’agent IA et workflows', value: 'Demander une proposition' },
+        { term: 'Boutique e-commerce sur mesure', value: 'Demander une proposition' },
+        { term: 'Outil interne et tableau de bord', value: 'Demander une proposition' },
+        { term: 'Localisation multilingue', value: 'Demander une proposition' },
+      ],
+      termsNote:
+        'Le périmètre, les jalons et les conditions commerciales sont précisés par écrit dans une proposition détaillée après notre échange initial.',
+      principlesTitle: 'Nos principes de collaboration',
+      principles: [
+        {
+          title: 'Interlocuteur direct',
+          description: 'Vous échangez directement avec Aissa Mohammed et l’ingénierie en charge du projet, sans intermédiaire.',
+        },
+        {
+          title: 'Cadrage honnête',
+          description: 'Nous recommandons l’architecture la plus simple et robuste pour votre besoin réel, sans complexité superflue.',
+        },
+        {
+          title: 'Maîtrise totale',
+          description: 'Dépôts propres, TypeScript lisible et documentation claire pour que votre organisation reste pleinement propriétaire.',
+        },
+      ],
+    },
+    process: {
+      label: 'Méthode',
+      headingStart: 'De l’idée à la',
+      headingEmphasis: 'production',
+      steps: [
+        {
+          num: '01',
+          title: 'Découverte',
+          description:
+            'Nous analysons vos objectifs opérationnels, vos processus existants, vos contraintes et vos priorités avant d’écrire la moindre ligne de code.',
+        },
+        {
+          num: '02',
+          title: 'Architecture et planification',
+          description:
+            'Nous définissons l’architecture logicielle, les modèles de données, les intégrations nécessaires et un plan de jalons réaliste.',
+        },
+        {
+          num: '03',
+          title: 'Design et développement',
+          description:
+            'Nous concevons et développons le système par itérations, avec des liens de prévisualisation pour valider l’avancement tôt.',
+        },
+        {
+          num: '04',
+          title: 'Lancement et amélioration continue',
+          description:
+            'Nous vérifions la qualité en conditions réelles, déployons proprement et accompagnons les évolutions futures.',
+        },
+      ],
+    },
+    faq: {
+      label: 'Questions',
+      headingStart: 'Questions',
+      headingEmphasis: 'fréquentes',
+      items: [
+        {
+          question: 'Quels types de projets KERYTH LABS réalise-t-il ?',
+          answer:
+            'Nous concevons des applications web sur mesure, des plateformes e-commerce, des outils internes, des automatisations métier, des produits numériques et des intégrations d’intelligence artificielle utiles à l’exploitation réelle.',
+        },
+        {
+          question: 'Êtes-vous une agence spécialisée uniquement dans les chatbots ?',
+          answer:
+            'Non. Nous intégrons l’IA et les agents intelligents lorsqu’ils apportent une réelle valeur opérationnelle, mais notre cœur de métier reste l’ingénierie logicielle complète : architecture, données, interfaces et fiabilité.',
+        },
+        {
+          question: 'Comment sont établies vos propositions et conditions ?',
+          answer:
+            'Chaque logiciel, boutique ou workflow ayant un périmètre distinct, nous n’affichons pas de tarifs figés. Après un premier échange de cadrage, nous rédigeons une proposition claire détaillant le périmètre, les choix techniques et les modalités.',
+        },
+        {
+          question: 'Quelles technologies utilisez-vous principalement ?',
+          answer:
+            'Nous travaillons principalement avec TypeScript, React, Next.js, Node.js, des bases de données relationnelles ou documentaires, des API modernes et les SDK IA adaptés. Chaque choix technique privilégie la pérennité et la maintenabilité.',
+        },
+        {
+          question: 'Quels délais prévoir pour un projet ?',
+          answer:
+            'Les délais dépendent directement de l’étendue fonctionnelle, des intégrations tierces et de la disponibilité des contenus. Une estimation réaliste par jalons figure systématiquement dans la proposition.',
+        },
+        {
+          question: 'Travaillez-vous avec des clients hors d’Algérie ?',
+          answer:
+            'Oui. Basé en Algérie, le studio collabore à distance avec des entreprises locales comme avec des équipes internationales, en français et en anglais.',
+        },
+        {
+          question: 'Comment se déroule le suivi pendant le développement ?',
+          answer:
+            'Le projet avance par jalons clairs avec un environnement de prévisualisation accessible sur ordinateur et mobile afin de tester les fonctionnalités au fil de l’eau.',
+        },
+      ],
+    },
+    contact: {
+      label: 'Contact',
+      headingStart: 'Parlons de',
+      headingEmphasis: 'votre projet.',
+      intro:
+        'Décrivez ce que vous souhaitez concevoir ou automatiser. Remplissez le formulaire ci-contre pour structurer votre demande.',
+      details: [
+        { label: 'Studio', value: 'KERYTH LABS' },
+        { label: 'Fondateur', value: 'Aissa Mohammed' },
+        { label: 'Localisation', value: 'Algérie · Local & international' },
+        { label: 'Langues', value: 'Français · English' },
+      ],
+      locationNote:
+        'Ce formulaire valide vos informations localement et génère une fiche de demande structurée prête à être copiée ou téléchargée sans perte.',
+      form: {
+        nameLabel: 'Votre nom',
+        namePlaceholder: 'Nom complet',
+        emailLabel: 'Votre e-mail',
+        emailPlaceholder: 'vous@entreprise.com',
+        companyLabel: 'Entreprise ou nom du projet (optionnel)',
+        companyPlaceholder: 'Organisation ou initiative',
+        projectTypeLabel: 'Nature du projet',
+        projectTypes: [
+          { value: 'custom-software', label: 'Logiciel sur mesure' },
+          { value: 'ecommerce', label: 'Boutique e-commerce' },
+          { value: 'ai-engineering', label: 'Intégration IA / agent intelligent' },
+          { value: 'automation', label: 'Automatisation / outil interne' },
+          { value: 'digital-product', label: 'Produit numérique / SaaS' },
+          { value: 'other', label: 'Autre / conseil technique' },
+        ],
+        engagementLabel: 'Format de collaboration',
+        engagementOptions: [
+          { value: 'focused', label: 'Projet Ciblé' },
+          { value: 'product', label: 'Développement Produit' },
+          { value: 'ongoing', label: 'Ingénierie Continue' },
+          { value: 'undecided', label: 'À définir ensemble' },
+        ],
+        messageLabel: 'Votre besoin en quelques lignes',
+        messagePlaceholder:
+          'Décrivez le problème à résoudre, les flux clés ou vos objectifs...',
+        consentText:
+          'Je confirme que ma demande est préparée localement dans mon navigateur pour être copiée ou téléchargée, conformément à la',
+        consentLinkText: 'notice de confidentialité',
+        submitLabel: 'Préparer la demande',
+        resetLabel: 'Réinitialiser',
+        validation: {
+          nameRequired: 'Veuillez renseigner votre nom.',
+          emailRequired: 'Veuillez renseigner votre adresse e-mail.',
+          emailInvalid: 'Veuillez saisir une adresse e-mail valide.',
+          messageRequired: 'Veuillez décrire brièvement votre projet.',
+          messageTooShort: 'Veuillez saisir au moins 15 caractères pour contextualiser votre besoin.',
+          consentRequired: 'Veuillez cocher la confirmation avant de préparer votre demande.',
+        },
+        preparedTitle: 'Votre demande est prête',
+        preparedNotice:
+          'Remarque : aucun serveur d’envoi d’e-mails automatique n’est configuré sur cet hébergement. Copiez ou téléchargez le récapitulatif ci-dessous.',
+        copyButton: 'Copier la demande',
+        copiedButton: 'Copié dans le presse-papiers',
+        downloadButton: 'Télécharger (.txt)',
+        editButton: 'Modifier la demande',
+        briefLabels: {
+          header: 'KERYTH LABS — DEMANDE DE PROJET',
+          name: 'Nom',
+          email: 'E-mail de réponse',
+          company: 'Organisation',
+          notSpecified: 'Non précisé',
+          projectType: 'Nature du projet',
+          engagementModel: 'Format souhaité',
+          brief: 'Description du besoin',
+        },
+      },
+    },
+    footer: {
+      wordmark: 'KERYTH LABS',
+      legalLabel: 'Mentions',
+      legalNotice: 'Mentions légales',
+      privacyPolicy: 'Confidentialité',
+      copyright: '© 2026 KERYTH LABS · Fondé par Aissa Mohammed · Algérie',
+      backToTop: 'Haut de page',
+    },
+    legalPages: {
+      backHome: 'Retour à KERYTH LABS',
+      legalTitle: 'Mentions légales',
+      legalUpdated: 'Mise à jour 2026',
+      legalSections: [
+        {
+          heading: 'Éditeur du site',
+          paragraphs: [
+            'Ce site est publié par KERYTH LABS, studio indépendant d’ingénierie logicielle fondé et dirigé par Aissa Mohammed, basé en Algérie.',
+          ],
+        },
+        {
+          heading: 'Propriété intellectuelle',
+          paragraphs: [
+            'L’ensemble des textes originaux, la direction artistique, l’architecture d’interface, le code source ainsi que le logotype et le monogramme KERYTH LABS appartiennent au studio, sauf mention contraire.',
+            'Les boutiques clients et produits indépendants présentés dans la section Réalisations demeurent la propriété de leurs détenteurs respectifs ou de KERYTH LABS selon le cas.',
+          ],
+        },
+        {
+          heading: 'Liens externes',
+          paragraphs: [
+            'Ce site contient des liens vers des réalisations hébergées sur des domaines externes. KERYTH LABS n’est pas responsable de la disponibilité ou des pratiques tierces de ces plateformes.',
+          ],
+        },
+      ],
+      privacyTitle: 'Notice de confidentialité',
+      privacyUpdated: 'Mise à jour 2026',
+      privacySections: [
+        {
+          heading: 'Préparation locale de votre demande',
+          paragraphs: [
+            'Le formulaire de demande de projet fonctionne localement dans votre navigateur. Sa validation permet de structurer votre cahier des charges afin de le copier ou de le télécharger.',
+            'Aucune donnée saisie dans ce formulaire n’est transmise à des régies publicitaires ou courtiers de données tiers.',
+          ],
+        },
+        {
+          heading: 'Stockage navigateur minimal',
+          paragraphs: [
+            'Ce site n’utilise pas de traceurs publicitaires intrusifs. La navigation s’effectue sans profilage personnel.',
+          ],
+        },
+        {
+          heading: 'Engagements de confidentialité',
+          paragraphs: [
+            'Les modalités précises de confidentialité liées à un projet logiciel actif sont définies directement dans la proposition écrite correspondante.',
+          ],
+        },
+      ],
+    },
+  },
+};
+
+export function getDictionary(locale: string): SiteDictionary {
+  return locale === 'fr' ? DICTIONARY.fr : DICTIONARY.en;
+}
