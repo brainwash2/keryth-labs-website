@@ -18,6 +18,9 @@ test('applies the KERYTH LABS warm industrial palette tokens', async ({ page }) 
       limestone: styles.getPropertyValue('--limestone').trim().toLowerCase(),
       copper: styles.getPropertyValue('--copper').trim().toLowerCase(),
       slate: styles.getPropertyValue('--slate').trim().toLowerCase(),
+      serif: styles.getPropertyValue('--font-serif').trim(),
+      sans: styles.getPropertyValue('--font-sans').trim(),
+      mono: styles.getPropertyValue('--font-mono').trim(),
       legacyBlue: styles.getPropertyValue('--blue').trim(),
     };
   });
@@ -27,6 +30,9 @@ test('applies the KERYTH LABS warm industrial palette tokens', async ({ page }) 
     limestone: '#eeece5',
     copper: '#c77c53',
     slate: '#858a8e',
+    serif: '"Bodoni Moda Variable"',
+    sans: '"Plus Jakarta Sans Variable"',
+    mono: '"JetBrains Mono Variable"',
     legacyBlue: '',
   });
 });
