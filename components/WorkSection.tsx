@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import { motion } from 'motion/react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
 
 interface WorkSectionProps {
@@ -11,6 +11,9 @@ interface WorkSectionProps {
 }
 
 export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
+  const firstClientProject = dict.work.projects.find((project) => project.isClient);
+  const firstIndependentProject = dict.work.projects.find((project) => !project.isClient);
+
   return (
     <section id="work" data-shape="1" className="sec wrap">
       <div className="sec-head">
@@ -22,31 +25,47 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
         <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.work.note}</p>
       </div>
 
-      {/* 2-column summary bar matching the reference stats architecture with honest factual counts */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mb-[clamp(52px,7vw,100px)]">
-        <div className="glass-surface rounded-[var(--r-g)] p-[clamp(22px,2.6vw,38px)] border border-transparent flex flex-col gap-1.5 min-w-0">
-          <div className="font-display text-[clamp(48px,6.4vw,96px)] leading-[0.95] tracking-[-0.03em] tabular-nums bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent">
-            {dict.work.summaryLeftNum}
+      {/* Compact project-category jump links: useful navigation, not decorative metrics. */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 mb-[clamp(36px,5vw,68px)]">
+        <a
+          href={`#project-${firstClientProject?.num ?? '01'}`}
+          className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)]"
+        >
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[#f3f2ee]">
+              {dict.work.summaryLeftNum}
+            </span>
+            <span className="text-[15px] font-medium text-[#f3f2ee] mt-1">
+              {dict.work.summaryLeftLabel}
+            </span>
+            <small className="text-[13px] leading-[1.55] text-[#bdbcb6]">
+              {dict.work.summaryLeftSub}
+            </small>
           </div>
-          <span className="text-[15.5px] font-medium text-[#f3f2ee] mt-2">
-            {dict.work.summaryLeftLabel}
+          <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[#8db4ff] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[#f3f2ee]" aria-hidden="true">
+            <ArrowDown className="w-4 h-4" />
           </span>
-          <small className="text-[13px] leading-[1.55] text-[#8f8e88]">
-            {dict.work.summaryLeftSub}
-          </small>
-        </div>
+        </a>
 
-        <div className="glass-surface rounded-[var(--r-g)] p-[clamp(22px,2.6vw,38px)] border border-transparent flex flex-col gap-1.5 min-w-0">
-          <div className="font-display text-[clamp(48px,6.4vw,96px)] leading-[0.95] tracking-[-0.03em] tabular-nums bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent">
-            {dict.work.summaryRightNum}
+        <a
+          href={`#project-${firstIndependentProject?.num ?? '03'}`}
+          className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)]"
+        >
+          <div className="flex flex-col gap-1 min-w-0">
+            <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[#f3f2ee]">
+              {dict.work.summaryRightNum}
+            </span>
+            <span className="text-[15px] font-medium text-[#f3f2ee] mt-1">
+              {dict.work.summaryRightLabel}
+            </span>
+            <small className="text-[13px] leading-[1.55] text-[#bdbcb6]">
+              {dict.work.summaryRightSub}
+            </small>
           </div>
-          <span className="text-[15.5px] font-medium text-[#f3f2ee] mt-2">
-            {dict.work.summaryRightLabel}
+          <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[#8db4ff] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[#f3f2ee]" aria-hidden="true">
+            <ArrowDown className="w-4 h-4" />
           </span>
-          <small className="text-[13px] leading-[1.55] text-[#8f8e88]">
-            {dict.work.summaryRightSub}
-          </small>
-        </div>
+        </a>
       </div>
 
       {/* Alternating 12-column project cards */}
@@ -56,6 +75,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
           return (
             <motion.article
               key={project.title}
+              id={`project-${project.num}`}
               initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.15 }}
@@ -95,7 +115,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   </span>
                   <span
                     className={`font-mono-code text-[11px] tracking-[0.12em] uppercase ${
-                      project.isClient ? 'text-[#8db4ff]' : 'text-[#5ee1ff]'
+                      'text-[#bdbcb6]'
                     }`}
                   >
                     {project.classification}
