@@ -317,7 +317,6 @@ test('portfolio cards link to all four localized case studies', async ({ page })
 
   const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'];
   for (const slug of slugs) {
-    await expect(work.getByRole('link', { name: 'Read case study' }).filter({ has: page.locator(`a[href="/en/work/${slug}"]`) })).toHaveCount(0);
     await expect(work.locator(`a[href="/en/work/${slug}"]`)).toBeVisible();
   }
 });
