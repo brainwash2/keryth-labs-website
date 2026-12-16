@@ -346,16 +346,18 @@ test('all four case studies render in English and French', async ({ page }) => {
 test('case study pages have no horizontal overflow on mobile', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Case-study responsive overflow is tested in the mobile browser context.');
   await page.setViewportSize({ width: 360, height: 800 });
-  for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews']) {
-    await page.goto(`/en/work/${slug}`);
-    const dimensions = await page.evaluate(() => ({
+  for (const locale of ['en', 'fr'] as const) {
+    for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews']) {
+      await page.goto(`/${locale}/work/${slug}`);
+      const dimensions = await page.evaluate(() => ({
       viewport: document.documentElement.clientWidth,
       content: document.documentElement.scrollWidth,
     }));
-    expect(
-      dimensions.content,
-      `Horizontal overflow on /en/work/${slug}: viewport=${dimensions.viewport}px, content=${dimensions.content}px`
-    ).toBeLessThanOrEqual(dimensions.viewport + 1);
+      expect(
+        dimensions.content,
+        `Horizontal overflow on /${locale}/work/${slug}: viewport=${dimensions.viewport}px, content=${dimensions.content}px`
+      ).toBeLessThanOrEqual(dimensions.viewport + 1);
+    }
   }
 });
 
