@@ -12,6 +12,16 @@ const sectionTargets = [
   { name: 'footer', selector: 'footer' },
 ] as const;
 
+async function revealProcessSteps(page: Page) {
+  const steps = page.locator('#process article');
+  for (let index = 0; index < await steps.count(); index += 1) {
+    const step = steps.nth(index);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toHaveCSS('opacity', '1');
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
+
 async function captureSection(
   page: Page,
   testInfo: TestInfo,
@@ -58,6 +68,7 @@ test('captures visual audit evidence across locales and viewport sizes', async (
       await page.evaluate(async () => {
         if (document.fonts?.ready) await document.fonts.ready;
       });
+      await revealProcessSteps(page);
 
       if (isMobile || viewport.width === 1280) {
         await page.screenshot({
