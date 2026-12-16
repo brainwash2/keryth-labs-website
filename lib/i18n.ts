@@ -186,6 +186,7 @@ export interface SiteDictionary {
       preparedTitle: string;
       preparedNotice: string;
       sendEmailButton: string;
+      retryButton: string;
       emailDraftButton: string;
       sendWhatsAppButton: string;
       sendingButton: string;
@@ -589,7 +590,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Languages', value: 'English · Français' },
       ],
       locationNote:
-        'Your draft stays in this browser until you choose Send enquiry. Sending transmits the information to KERYTH LABS through its transactional email service. Preparing, copying, or downloading the brief does not send it.',
+        'Your details stay in this browser while you prepare the brief. They are sent to KERYTH LABS only when you choose Send enquiry in the review step. Copying or downloading the brief does not send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -599,7 +600,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         companyPlaceholder: 'Organization or venture',
         projectTypeLabel: 'What are we building?',
         projectTypes: [
-          { value: 'custom-software', label: 'Custom software engineering' },
+          { value: 'custom-software', label: 'Custom software' },
           { value: 'ecommerce', label: 'E-commerce storefront' },
           { value: 'ai-engineering', label: 'AI integration / intelligent agent' },
           { value: 'automation', label: 'Workflow automation / internal tool' },
@@ -633,6 +634,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         preparedNotice:
           'Review your brief, then send it directly to KERYTH LABS. You can also open an email draft or continue via WhatsApp.',
         sendEmailButton: 'Send enquiry',
+        retryButton: 'Try again',
         emailDraftButton: 'Open email draft',
         sendWhatsAppButton: 'Send via WhatsApp',
         sendingButton: 'Sending…',
@@ -739,7 +741,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       eyebrow: 'KERYTH LABS — Studio indépendant d’ingénierie logicielle · Algérie',
       featuredKicker: 'Réalisation client récente',
       featuredTitle: 'Radia Store',
-      featuredSub: 'Boutique e-commerce · voir en ligne',
+      featuredSub: 'Boutique e-commerce · voir le site',
       featuredUrl: 'https://radia-store.vercel.app/',
       headlineLine1: 'Des idées complexes.',
       headlineEmphasis: 'Transformées',
@@ -1070,11 +1072,11 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Fondateur', value: 'Aissa Mohammed' },
-        { label: 'Localisation', value: 'Algérie · Local & international' },
-        { label: 'Langues', value: 'Français · English' },
+        { label: 'Localisation', value: 'Algérie · clientèle locale et internationale' },
+        { label: 'Langues', value: 'Français · Anglais' },
       ],
       locationNote:
-        'Votre demande reste dans ce navigateur jusqu’à ce que vous choisissiez Envoyer la demande. L’envoi transmet les informations à KERYTH LABS via son service d’e-mail transactionnel. Préparer, copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Elles ne sont transmises à KERYTH LABS que lorsque vous choisissez Envoyer la demande à l’étape de vérification. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
@@ -1093,7 +1095,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         ],
         engagementLabel: 'Format de collaboration',
         engagementOptions: [
-          { value: 'focused', label: 'Essential — Page d’atterrissage' },
+          { value: 'focused', label: 'Essential — Page unique' },
           { value: 'product', label: 'Signature — Site vitrine' },
           { value: 'ongoing', label: 'Immersive — Expérience 3D' },
           { value: 'undecided', label: 'À définir ensemble' },
@@ -1118,6 +1120,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         preparedNotice:
           'Vérifiez votre demande, puis envoyez-la directement à KERYTH LABS. Vous pouvez aussi ouvrir un e-mail prérempli ou continuer sur WhatsApp.',
         sendEmailButton: 'Envoyer la demande',
+        retryButton: 'Réessayer',
         emailDraftButton: 'Ouvrir un e-mail prérempli',
         sendWhatsAppButton: 'Envoyer sur WhatsApp',
         sendingButton: 'Envoi en cours…',
