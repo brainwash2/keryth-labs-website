@@ -65,7 +65,37 @@ test('enquiry form validates required fields and generates a structured brief', 
   await expect(result.locator('pre')).toContainText('client@example.com');
   await expect(result.locator('pre')).toContainText('Example Ltd');
   await expect(result.locator('pre')).toContainText('We need a responsive business website');
-  await expect(result).toContainText('Automated email delivery is not configured');
+  const sendEmailLink = result.getByRole('link', { name: 'Send brief by email' });
+  await expect(sendEmailLink).toHaveAttribute('href', /^mailto:sirmohamed6@gmail.com\\?/);
+  await expect(sendEmailLink).toHaveAttribute('href', /body=/);
+  await expect(result).toContainText('nothing is sent until you press Send');
+});
+
+test('contact section and footer expose the public email address', async ({ page }) => {
+  await page.goto('/en');
+  await expect(
+    page.locator('#contact').getByRole('link', { name: /sirmohamed6@gmail.com/ })
+  ).toHaveAttribute('href', 'mailto:sirmohamed6@gmail.com');
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'sirmohamed6@gmail.com' })
+  ).toHaveAttribute('href', 'mailto:sirmohamed6@gmail.com');
+});
+
+test('mobile hero places the featured build below the headline and actions', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile hero composition is only applicable at mobile viewport.');
+  await page.goto('/en');
+
+  const headingBox = await page.locator('#top h1').boundingBox();
+  const actionsBox = await page.getByTestId('hero-actions').boundingBox();
+  const featuredBox = await page.getByTestId('featured-build-mobile').boundingBox();
+
+  if (!headingBox || !actionsBox || !featuredBox) {
+    throw new Error('Expected mobile hero elements to have visible layout boxes.');
+  }
+
+  await expect(page.getByTestId('featured-build-mobile')).toBeVisible();
+  expect(actionsBox.y).toBeGreaterThan(headingBox.y + headingBox.height - 1);
+  expect(featuredBox.y).toBeGreaterThan(actionsBox.y + actionsBox.height - 1);
 });
 
 test('mobile navigation opens, navigates to contact, and closes', async ({ page, isMobile }) => {
