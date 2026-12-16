@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Copy, Download, Mail, MessageCircle, RotateCcw, Send } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Copy, Download, Mail, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import {
   formatEnquiryBrief,
   validateEnquiry,
@@ -281,21 +281,29 @@ export function ContactSection({
               )}
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
-                  type="button"
-                  onClick={handleSend}
-                  disabled={sending || sendState === 'success'}
-                  aria-busy={sending}
-                  className="k-btn k-btn-solid w-full sm:w-auto disabled:cursor-wait disabled:opacity-65"
-                >
-                  <Send className="w-4 h-4" aria-hidden="true" />
-                  <span>{sending ? dict.contact.form.sendingButton : dict.contact.form.sendEmailButton}</span>
-                </button>
+                {sendState !== 'success' && sendState !== 'setup' && (
+                  <button
+                    type="button"
+                    onClick={handleSend}
+                    disabled={sending}
+                    aria-busy={sending}
+                    className="k-btn k-btn-solid w-full sm:w-auto disabled:cursor-wait disabled:opacity-65"
+                  >
+                    <Send className="w-4 h-4" aria-hidden="true" />
+                    <span>
+                      {sending
+                        ? dict.contact.form.sendingButton
+                        : sendState === 'error'
+                          ? dict.contact.form.retryButton
+                          : dict.contact.form.sendEmailButton}
+                    </span>
+                  </button>
+                )}
 
                 {BUSINESS_EMAIL && (
                   <a
                     href={buildEnquiryMailto(preparedBrief)}
-                    className="k-btn k-btn-ghost glass-surface"
+                    className={`k-btn ${sendState === 'setup' ? 'k-btn-solid' : 'k-btn-ghost glass-surface'}`}
                   >
                     <Mail className="w-4 h-4" aria-hidden="true" />
                     <span>{dict.contact.form.emailDraftButton}</span>
@@ -449,38 +457,44 @@ export function ContactSection({
                   <label htmlFor="enquiry-project-type" className="studio-label text-[#bdbcb6]">
                     {dict.contact.form.projectTypeLabel}
                   </label>
-                  <select
-                    id="enquiry-project-type"
-                    name="projectType"
-                    value={projectType}
-                    onChange={(e) => onProjectTypeChange(e.target.value as ProjectTypeKey)}
-                    className={`${inputBaseClass} cursor-pointer`}
-                  >
-                    {dict.contact.form.projectTypes.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative min-w-0">
+                    <select
+                      id="enquiry-project-type"
+                      name="projectType"
+                      value={projectType}
+                      onChange={(e) => onProjectTypeChange(e.target.value as ProjectTypeKey)}
+                      className={`${inputBaseClass} cursor-pointer appearance-none pe-11 text-[14px]`}
+                    >
+                      {dict.contact.form.projectTypes.map((opt) => (
+                        <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8e88]" aria-hidden="true" />
+                  </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
                   <label htmlFor="enquiry-engagement" className="studio-label text-[#bdbcb6]">
                     {dict.contact.form.engagementLabel}
                   </label>
-                  <select
-                    id="enquiry-engagement"
-                    name="engagementModel"
-                    value={engagementModel}
-                    onChange={(e) => onEngagementModelChange(e.target.value as EngagementModelKey)}
-                    className={`${inputBaseClass} cursor-pointer`}
-                  >
-                    {dict.contact.form.engagementOptions.map((opt) => (
-                      <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
-                        {opt.label}
-                      </option>
-                    ))}
-                  </select>
+                  <div className="relative min-w-0">
+                    <select
+                      id="enquiry-engagement"
+                      name="engagementModel"
+                      value={engagementModel}
+                      onChange={(e) => onEngagementModelChange(e.target.value as EngagementModelKey)}
+                      className={`${inputBaseClass} cursor-pointer appearance-none pe-11 text-[14px]`}
+                    >
+                      {dict.contact.form.engagementOptions.map((opt) => (
+                        <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8e88]" aria-hidden="true" />
+                  </div>
                 </div>
               </div>
 
