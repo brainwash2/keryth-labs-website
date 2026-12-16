@@ -103,7 +103,13 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                 </div>
 
                 <div>
-                  <h3 className="font-display font-normal text-[clamp(32px,3.2vw,50px)] leading-[1.02] tracking-[-0.02em] text-[#f3f2ee] m-0">
+                  <h3
+                    className={`font-display font-normal text-[clamp(32px,3.2vw,50px)] leading-[1.02] tracking-[-0.02em] text-[#f3f2ee] m-0 ${
+                      project.title === 'CRYPTOBRAINNEWS'
+                        ? 'max-[400px]:text-[clamp(22px,7vw,28px)] max-[400px]:tracking-[-0.04em]'
+                        : ''
+                    }`}
+                  >
                     {project.title}
                   </h3>
                   <p className="m-0 mt-1.5 font-mono-code text-[11.5px] tracking-[0.06em] uppercase text-[#8f8e88]">
