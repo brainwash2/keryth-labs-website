@@ -195,7 +195,7 @@ test('services heading aligns to the left and mobile rows retain their arrow aff
   const labelBox = await page.locator('#services .sec-head-label').boundingBox();
   const headingBox = await page.locator('#services .sec-head h2').boundingBox();
   const firstService = page.locator('#services .svc-row').first();
-  const arrow = firstService.locator('[aria-hidden="true"]');
+  const arrow = firstService.locator('span[aria-hidden="true"]');
 
   if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
   expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
