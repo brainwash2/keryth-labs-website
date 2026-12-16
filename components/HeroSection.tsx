@@ -35,7 +35,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
         <strong className="font-medium text-[15px] text-[var(--ink)] truncate">
           {dict.hero.featuredTitle}
         </strong>
-        <span className="text-[12.5px] text-[var(--silver)] truncate">
+        <span data-testid="featured-build-subtitle" className="text-[12.5px] text-[var(--silver)] truncate">
           {dict.hero.featuredSub}
         </span>
       </span>
