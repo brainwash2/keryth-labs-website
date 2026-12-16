@@ -2,6 +2,7 @@ import type { EngagementModelKey, Locale, ProjectTypeKey } from './enquiry';
 
 export interface ProjectItem {
   num: string;
+  slug: string;
   classification: string;
   isClient: boolean;
   kind: string;
@@ -99,6 +100,7 @@ export interface SiteDictionary {
     summaryRightNum: string;
     summaryRightLabel: string;
     summaryRightSub: string;
+    caseStudyLabel: string;
     projects: ProjectItem[];
     bottomPrompt: string;
     bottomCta: string;
@@ -287,9 +289,11 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       summaryRightNum: '02',
       summaryRightLabel: 'Independent products',
       summaryRightSub: 'DzWire News and CryptoBrainNews — studio-built publishing and media platforms.',
+      caseStudyLabel: 'Read case study',
       projects: [
         {
           num: '01',
+          slug: 'radia-store',
           classification: 'Client project',
           isClient: true,
           kind: 'E-commerce storefront',
@@ -305,6 +309,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         {
           num: '02',
+          slug: 'abc-store',
           classification: 'Client project',
           isClient: true,
           kind: 'E-commerce storefront',
@@ -320,6 +325,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         {
           num: '03',
+          slug: 'dzwire-news',
           classification: 'Independent product',
           isClient: false,
           kind: 'Digital news & publishing platform',
@@ -335,6 +341,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         {
           num: '04',
+          slug: 'cryptobrainnews',
           classification: 'Independent project / prototype',
           isClient: false,
           kind: 'Crypto-news & digital media platform',
@@ -773,9 +780,11 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       summaryRightNum: '02',
       summaryRightLabel: 'Produits indépendants',
       summaryRightSub: 'DzWire News et CryptoBrainNews — plateformes éditoriales et médias développées en studio.',
+      caseStudyLabel: 'Lire l’étude de cas',
       projects: [
         {
           num: '01',
+          slug: 'radia-store',
           classification: 'Projet client',
           isClient: true,
           kind: 'Boutique e-commerce',
@@ -791,6 +800,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         {
           num: '02',
+          slug: 'abc-store',
           classification: 'Projet client',
           isClient: true,
           kind: 'Boutique e-commerce',
@@ -806,6 +816,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         {
           num: '03',
+          slug: 'dzwire-news',
           classification: 'Produit indépendant',
           isClient: false,
           kind: 'Plateforme d’actualités et de publication numérique',
@@ -821,6 +832,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         {
           num: '04',
+          slug: 'cryptobrainnews',
           classification: 'Projet indépendant / prototype',
           isClient: false,
           kind: 'Média numérique et actualité crypto',
