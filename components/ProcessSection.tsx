@@ -67,7 +67,7 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
       <div className="relative h-[2px] w-full bg-[var(--line)] overflow-hidden">
         <div
           ref={barRef}
-          className="h-full w-full bg-gradient-to-r from-[#2f7bff] via-[#5ee1ff] to-[#8db4ff] origin-left transition-transform duration-150 ease-out"
+          className="h-full w-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent-pale)] to-[var(--accent-soft)] origin-left transition-transform duration-150 ease-out"
           style={{ transform: 'scaleX(0.25)' }}
           aria-hidden="true"
         />
@@ -87,7 +87,7 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
               idx < 2 ? 'md:border-b lg:border-b-0 md:border-[var(--line)]' : ''
             }`}
           >
-            <span className="font-display font-normal text-[clamp(48px,5vw,76px)] leading-[0.9] tracking-[-0.03em] tabular-nums bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent">
+            <span className="font-display font-normal text-[clamp(48px,5vw,76px)] leading-[0.9] tracking-[-0.03em] tabular-nums bg-gradient-to-b from-white via-white to-[var(--accent-soft)] bg-clip-text text-transparent">
               {step.num}
             </span>
 
