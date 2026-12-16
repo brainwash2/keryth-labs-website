@@ -146,7 +146,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
           <strong className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[#f3f2ee] whitespace-nowrap">
             {market === 'algeria'
               ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : 'Quoted from 150,000 DZD')
-              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 )}
+              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : 'Quoted from $1,200')}
           </strong>
           <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
             <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : 'Discuss your store'}</span>
