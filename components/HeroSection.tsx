@@ -10,49 +10,47 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ dict }: HeroSectionProps) {
-  return (
-    <section
-      id="top"
-      data-shape="0"
-      className="hero-section wrap"
+  const featuredBuildCard = (placementClass: string, testId?: string) => (
+    <a
+      href={dict.hero.featuredUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-testid={testId}
+      className={`glass-surface group relative inline-flex items-center gap-3.5 py-[7px] ps-[7px] pe-5 rounded-full border border-transparent text-[#f3f2ee] transition-transform duration-300 hover:scale-[1.015] active:scale-[0.98] max-w-full ${placementClass}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-7 gap-y-4 mb-[clamp(18px,3vw,34px)]">
-        <p className="studio-label max-w-[52ch] m-0 hidden sm:block">
-          {dict.hero.eyebrow}
-        </p>
+      <span className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden shrink-0 ring-1 ring-white/20 shadow-lg bg-[#0a0f1e]">
+        <Image
+          src="/projects/radia-store.png"
+          alt={dict.hero.featuredTitle}
+          fill
+          sizes="56px"
+          referrerPolicy="no-referrer"
+          className="object-cover object-top"
+        />
+      </span>
+      <span className="flex flex-col gap-0.5 leading-tight min-w-0">
+        <span className="font-mono-code text-[10px] tracking-[0.14em] uppercase text-[#8db4ff]">
+          {dict.hero.featuredKicker}
+        </span>
+        <strong className="font-medium text-[15px] text-[#f3f2ee] truncate">
+          {dict.hero.featuredTitle}
+        </strong>
+        <span className="text-[12.5px] text-[#bdbcb6] truncate">
+          {dict.hero.featuredSub}
+        </span>
+      </span>
+      <ArrowUpRight
+        className="w-4 h-4 ms-auto sm:ms-1 shrink-0 text-[#8db4ff] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        aria-hidden="true"
+      />
+    </a>
+  );
 
-        <a
-          href={dict.hero.featuredUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="glass-surface group relative inline-flex items-center gap-3.5 py-[7px] ps-[7px] pe-5 rounded-full border border-transparent text-[#f3f2ee] transition-transform duration-300 hover:scale-[1.015] active:scale-[0.98] max-w-full sm:w-auto w-full"
-        >
-          <span className="relative w-12 h-12 sm:w-14 sm:h-14 rounded-full overflow-hidden shrink-0 ring-1 ring-white/20 shadow-lg bg-[#0a0f1e]">
-            <Image
-              src="/projects/radia-store.png"
-              alt={dict.hero.featuredTitle}
-              fill
-              sizes="56px"
-              referrerPolicy="no-referrer"
-              className="object-cover object-top"
-            />
-          </span>
-          <span className="flex flex-col gap-0.5 leading-tight min-w-0">
-            <span className="font-mono-code text-[10px] tracking-[0.14em] uppercase text-[#8db4ff]">
-              {dict.hero.featuredKicker}
-            </span>
-            <strong className="font-medium text-[15px] text-[#f3f2ee] truncate">
-              {dict.hero.featuredTitle}
-            </strong>
-            <span className="text-[12.5px] text-[#bdbcb6] truncate">
-              {dict.hero.featuredSub}
-            </span>
-          </span>
-          <ArrowUpRight
-            className="w-4 h-4 ms-auto sm:ms-1 shrink-0 text-[#8db4ff] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-            aria-hidden="true"
-          />
-        </a>
+  return (
+    <section id="top" data-shape="0" className="hero-section wrap">
+      <div className="hidden md:flex flex-wrap items-center justify-between gap-x-7 gap-y-4 mb-[clamp(18px,3vw,34px)]">
+        <p className="studio-label max-w-[52ch] m-0">{dict.hero.eyebrow}</p>
+        {featuredBuildCard('w-auto')}
       </div>
 
       <motion.h1
@@ -77,6 +75,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
         </motion.p>
 
         <motion.div
+          data-testid="hero-actions"
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.2, ease: [0.19, 1, 0.22, 1] }}
@@ -94,6 +93,8 @@ export function HeroSection({ dict }: HeroSectionProps) {
           </a>
         </motion.div>
       </div>
+
+      {featuredBuildCard('md:hidden mt-7 w-full', 'featured-build-mobile')}
 
       <div className="flex flex-wrap justify-between items-center gap-4 mt-[clamp(36px,6vw,72px)] pt-[18px] border-t border-[var(--line)]">
         <div className="hidden sm:flex items-center gap-3">
