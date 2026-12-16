@@ -155,6 +155,7 @@ export interface SiteDictionary {
     intro: string;
     directContactLabel: string;
     emailLinkLabel: string;
+    whatsappLinkLabel: string;
     details: { label: string; value: string }[];
     locationNote: string;
     form: {
@@ -185,6 +186,12 @@ export interface SiteDictionary {
       preparedTitle: string;
       preparedNotice: string;
       sendEmailButton: string;
+      emailDraftButton: string;
+      sendWhatsAppButton: string;
+      sendingButton: string;
+      sendSuccessNotice: string;
+      sendErrorNotice: string;
+      sendSetupNotice: string;
       copyButton: string;
       copiedButton: string;
       downloadButton: string;
@@ -574,6 +581,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         'Share what you are looking to build or automate. Complete the enquiry brief below to structure your requirements clearly.',
       directContactLabel: 'Direct contact',
       emailLinkLabel: 'Email KERYTH LABS',
+      whatsappLinkLabel: 'Message on WhatsApp',
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Founder', value: 'Aissa Mohammed' },
@@ -581,7 +589,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Languages', value: 'English · Français' },
       ],
       locationNote:
-        'Your details are validated locally in your browser. You can open a prefilled email, copy the brief, or download it; nothing is transmitted until you choose to send it.',
+        'Your draft stays in this browser until you choose Send enquiry. Sending transmits the information to KERYTH LABS through its transactional email service. Preparing, copying, or downloading the brief does not send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -623,8 +631,14 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         preparedTitle: 'Your project brief is ready',
         preparedNotice:
-          'Your brief is ready. Email opens a prefilled draft; nothing is sent until you press Send. You can also copy or download the brief.',
-        sendEmailButton: 'Send brief by email',
+          'Review your brief, then send it directly to KERYTH LABS. You can also open an email draft or continue via WhatsApp.',
+        sendEmailButton: 'Send enquiry',
+        emailDraftButton: 'Open email draft',
+        sendWhatsAppButton: 'Send via WhatsApp',
+        sendingButton: 'Sending…',
+        sendSuccessNotice: 'Your enquiry was submitted successfully. We will reply to the email address you provided.',
+        sendErrorNotice: 'Your enquiry could not be submitted right now. Your brief is still available below—copy it, download it, or use another contact channel.',
+        sendSetupNotice: 'Online email delivery is not configured yet. Your brief is still available; use the email draft or WhatsApp for now.',
         copyButton: 'Copy enquiry brief',
         copiedButton: 'Copied to clipboard',
         downloadButton: 'Download .txt',
@@ -681,8 +695,8 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           heading: 'Local Enquiry Preparation',
           paragraphs: [
-            'The project enquiry form runs locally in your browser. After validation, you can open a prefilled email in your own email app, copy the structured brief, or download it. Nothing is sent until you choose to send that email.',
-            'No personal data from the enquiry form is transmitted to external tracking brokers or third-party marketing databases.',
+            'The project enquiry form is prepared locally in your browser. When you choose Send enquiry, the submitted details are transmitted to KERYTH LABS through Resend, its transactional email provider. Copying or downloading the brief does not transmit it.',
+            'Enquiry information is used to respond to your project request and is not sold or sent to advertising brokers.',
           ],
         },
         {
@@ -1052,6 +1066,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         'Décrivez ce que vous souhaitez concevoir ou automatiser. Remplissez le formulaire ci-contre pour structurer votre demande.',
       directContactLabel: 'Contact direct',
       emailLinkLabel: 'Écrire à KERYTH LABS',
+      whatsappLinkLabel: 'Écrire sur WhatsApp',
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Fondateur', value: 'Aissa Mohammed' },
@@ -1059,7 +1074,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Langues', value: 'Français · English' },
       ],
       locationNote:
-        'Vos informations sont vérifiées localement dans votre navigateur. Vous pouvez ouvrir un e-mail prérempli, copier ou télécharger la demande ; rien n’est transmis avant votre envoi.',
+        'Votre demande reste dans ce navigateur jusqu’à ce que vous choisissiez Envoyer la demande. L’envoi transmet les informations à KERYTH LABS via son service d’e-mail transactionnel. Préparer, copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
@@ -1101,8 +1116,14 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         preparedTitle: 'Votre demande est prête',
         preparedNotice:
-          'Votre demande est prête. Le bouton e-mail ouvre un message prérempli ; rien n’est envoyé tant que vous n’appuyez pas sur Envoyer. Vous pouvez aussi copier ou télécharger la demande.',
-        sendEmailButton: 'Envoyer la demande par e-mail',
+          'Vérifiez votre demande, puis envoyez-la directement à KERYTH LABS. Vous pouvez aussi ouvrir un e-mail prérempli ou continuer sur WhatsApp.',
+        sendEmailButton: 'Envoyer la demande',
+        emailDraftButton: 'Ouvrir un e-mail prérempli',
+        sendWhatsAppButton: 'Envoyer sur WhatsApp',
+        sendingButton: 'Envoi en cours…',
+        sendSuccessNotice: 'Votre demande a bien été transmise. Nous vous répondrons à l’adresse e-mail indiquée.',
+        sendErrorNotice: 'Votre demande n’a pas pu être transmise pour le moment. Votre récapitulatif reste disponible pour être copié, téléchargé ou envoyé par un autre moyen.',
+        sendSetupNotice: 'L’envoi d’e-mails n’est pas encore configuré. Vous pouvez utiliser l’e-mail prérempli ou WhatsApp pour le moment.',
         copyButton: 'Copier la demande',
         copiedButton: 'Copié dans le presse-papiers',
         downloadButton: 'Télécharger (.txt)',
@@ -1159,8 +1180,8 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           heading: 'Préparation locale de votre demande',
           paragraphs: [
-            'Le formulaire de demande de projet fonctionne localement dans votre navigateur. Après validation, vous pouvez ouvrir un e-mail prérempli dans votre propre messagerie, copier la demande structurée ou la télécharger. Rien n’est envoyé tant que vous ne choisissez pas d’envoyer cet e-mail.',
-            'Aucune donnée saisie dans ce formulaire n’est transmise à des régies publicitaires ou courtiers de données tiers.',
+            'Le formulaire de demande est préparé localement dans votre navigateur. Lorsque vous choisissez Envoyer la demande, les informations sont transmises à KERYTH LABS via Resend, son prestataire d’e-mail transactionnel. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+            'Les informations de demande servent à répondre à votre projet. Elles ne sont ni vendues ni transmises à des courtiers publicitaires.',
           ],
         },
         {
