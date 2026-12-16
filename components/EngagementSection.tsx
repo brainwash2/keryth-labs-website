@@ -83,7 +83,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
               <strong
                 className={`font-display font-normal text-[clamp(22px,1.85vw,28px)] leading-[1.12] tracking-[-0.015em] ${
                   plan.featured
-                    ? 'bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent'
+                    ? 'bg-gradient-to-b from-white via-white to-[var(--accent-soft)] bg-clip-text text-transparent'
                     : 'text-[var(--ink)]'
                 }`}
               >
@@ -92,7 +92,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
             </div>
 
             <p className="m-0 text-[13.5px] text-[var(--silver)] flex items-center gap-2.5 leading-[1.5]">
-              <span className="w-4 h-px bg-[#bdbcb6] shrink-0" aria-hidden="true" />
+              <span className="w-4 h-px bg-[var(--silver)] shrink-0" aria-hidden="true" />
               <span>{plan.summary}</span>
             </p>
 
