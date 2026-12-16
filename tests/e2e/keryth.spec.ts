@@ -190,11 +190,17 @@ test('e-commerce has a dedicated offer and preselects the enquiry type', async (
   await expect(page.locator('#engagement')).toBeVisible();
 });
 
-test('service rows expose a visible arrow and preselect their enquiry type', async ({ page }) => {
+test('services heading aligns to the left and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
   await page.goto('/en');
+  const labelBox = await page.locator('#services .sec-head-label').boundingBox();
+  const headingBox = await page.locator('#services .sec-head h2').boundingBox();
   const firstService = page.locator('#services .svc-row').first();
+  const arrow = firstService.locator('svg');
 
-  await expect(firstService.locator('svg')).toBeVisible();
+  if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
+  expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  await expect(arrow).toBeVisible();
+  if (isMobile) await expect(arrow).toHaveCSS('position', 'absolute');
   await firstService.click();
   await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
 });
@@ -209,6 +215,15 @@ test('selected work category cards jump to the matching case studies', async ({ 
   await clientProjects.click();
   await expect(page).toHaveURL(/#project-01$/);
   await expect(page.locator('#project-01')).toBeVisible();
+});
+
+test('case-study links use a clear high-contrast action style', async ({ page }) => {
+  await page.goto('/en');
+  const firstProject = page.locator('#project-01');
+  const visitLink = firstProject.getByRole('link', { name: 'Visit live site' });
+
+  await expect(visitLink).toHaveClass(/k-btn-solid/);
+  await expect(visitLink).toHaveAttribute('href', 'https://radia-store.vercel.app/');
 });
 
 test('French e-commerce offer keeps its localized price and call to action', async ({ page }) => {
