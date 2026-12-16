@@ -195,7 +195,7 @@ test('services heading aligns to the left and mobile rows retain their arrow aff
   const labelBox = await page.locator('#services .sec-head-label').boundingBox();
   const headingBox = await page.locator('#services .sec-head h2').boundingBox();
   const firstService = page.locator('#services .svc-row').first();
-  const arrow = firstService.locator('svg');
+  const arrow = firstService.locator('[aria-hidden="true"]');
 
   if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
   expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
@@ -220,7 +220,7 @@ test('selected work category cards jump to the matching case studies', async ({ 
 test('case-study links use a clear high-contrast action style', async ({ page }) => {
   await page.goto('/en');
   const firstProject = page.locator('#project-01');
-  const visitLink = firstProject.getByRole('link', { name: 'Visit live site' });
+  const visitLink = firstProject.getByRole('link', { name: 'Visit live site', exact: true });
 
   await expect(visitLink).toHaveClass(/k-btn-solid/);
   await expect(visitLink).toHaveAttribute('href', 'https://radia-store.vercel.app/');
