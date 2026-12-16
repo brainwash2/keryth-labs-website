@@ -65,20 +65,41 @@ test('enquiry form validates required fields and generates a structured brief', 
   await expect(result.locator('pre')).toContainText('client@example.com');
   await expect(result.locator('pre')).toContainText('Example Ltd');
   await expect(result.locator('pre')).toContainText('We need a responsive business website');
-  const sendEmailLink = result.getByRole('link', { name: 'Send brief by email' });
-  await expect(sendEmailLink).toHaveAttribute('href', /^mailto:sirmohamed6@gmail.com\\?/);
-  await expect(sendEmailLink).toHaveAttribute('href', /body=/);
-  await expect(result).toContainText('nothing is sent until you press Send');
+  let submittedPayload: Record<string, unknown> | undefined;
+  await page.route('**/api/contact', async (route) => {
+    submittedPayload = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await result.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(result.getByRole('status')).toContainText('submitted successfully');
+  expect(submittedPayload).toMatchObject({
+    name: 'Test Client',
+    email: 'client@example.com',
+    company: 'Example Ltd',
+    projectType: 'custom-software',
+    consent: true,
+    lang: 'en',
+  });
 });
 
-test('contact section and footer expose the public email address', async ({ page }) => {
+test('contact section and footer expose environment-configured contact channels', async ({ page }) => {
   await page.goto('/en');
   await expect(
-    page.locator('#contact').getByRole('link', { name: /sirmohamed6@gmail.com/ })
-  ).toHaveAttribute('href', 'mailto:sirmohamed6@gmail.com');
+    page.locator('#contact').getByRole('link', { name: /studio@example.test/ })
+  ).toHaveAttribute('href', 'mailto:studio@example.test');
   await expect(
-    page.locator('footer').getByRole('link', { name: 'sirmohamed6@gmail.com' })
-  ).toHaveAttribute('href', 'mailto:sirmohamed6@gmail.com');
+    page.locator('#contact').getByRole('link', { name: '+213555123456' })
+  ).toHaveAttribute('href', 'https://wa.me/213555123456');
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'studio@example.test' })
+  ).toHaveAttribute('href', 'mailto:studio@example.test');
+  await expect(
+    page.locator('footer').getByRole('link', { name: '+213555123456' })
+  ).toHaveAttribute('href', 'https://wa.me/213555123456');
 });
 
 test('mobile hero places the featured build below the headline and actions', async ({ page, isMobile }) => {
