@@ -116,7 +116,11 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
         <WorkSection dict={dict} onStartProject={scrollToContact} />
         <AboutSection dict={dict} />
         <ServicesSection dict={dict} onSelectService={handleSelectService} />
-        <EngagementSection dict={dict} onSelectEngagement={handleSelectEngagement} />
+        <EngagementSection
+          dict={dict}
+          onSelectEngagement={handleSelectEngagement}
+          onSelectEcommerce={() => handleSelectService('ecommerce')}
+        />
         <ProcessSection dict={dict} />
         <FaqSection dict={dict} />
         <ContactSection
