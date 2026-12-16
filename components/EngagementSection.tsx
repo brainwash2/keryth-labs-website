@@ -145,8 +145,89 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
         <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row md:items-end md:text-end gap-4 md:gap-3 shrink-0">
           <strong className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[#f3f2ee] whitespace-nowrap">
             {market === 'algeria'
-              ? (dict.lang === 'fr' ? 'Dès 150 000 DZD' : 'From 150,000 DZD')
-              : (dict.lang === 'fr' ? 'Dès 1 200 $' : 'From $1,200')}
+              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : 'Quoted from 150,000 DZD')
+              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 )}
+          </strong>
+          <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
+            <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : 'Discuss your store'}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Scope & Capabilities + Collaboration Principles */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-[clamp(48px,6vw,88px)]">
+        <h3 className="lg:col-span-3 font-display font-normal text-[clamp(26px,2.4vw,36px)] leading-[1.15] text-[#f3f2ee] m-0">
+          {dict.engagement.optionsTitle}
+        </h3>
+
+        <div className="lg:col-span-9 flex flex-col gap-6">
+          <dl className="m-0">
+            {dict.engagement.options.map((opt, idx) => (
+              <div
+                key={opt.term}
+                className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 sm:gap-5 py-4 border-b border-[var(--line)] ${
+                  idx === 0 ? 'border-t' : ''
+                }`}
+              >
+                <dt className="text-[#f3f2ee] text-[15px]">{opt.term}</dt>
+                <dd className="m-0 text-[#8db4ff] text-[14px] sm:text-end whitespace-nowrap">
+                  {market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div data-testid="commercial-terms" className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <p className="md:col-span-2 m-0 text-[13.5px] text-[#c9c7c0] leading-[1.65]">
+              {dict.engagement.termsNote}
+            </p>
+            <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
+              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[#bdbcb6]">
+                {dict.lang === 'fr' ? 'MODALITÉS DE PAIEMENT' : 'PAYMENT TERMS'}
+              </span>
+              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[#f3f2ee]">
+                {market === 'algeria'
+                  ? dict.engagement.paymentTermsAlgeria
+                  : dict.engagement.paymentTermsInternational}
+              </p>
+            </div>
+            <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
+              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[#bdbcb6]">
+                {dict.lang === 'fr' ? 'FRAIS DE TIERS' : 'THIRD-PARTY COSTS'}
+              </span>
+              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[#e4e2dc]">
+                {dict.engagement.thirdPartyNote}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <h4 className="font-mono-code font-normal text-[11px] tracking-[0.14em] uppercase text-[#8f8e88] mb-3.5 m-0">
+              {dict.engagement.principlesTitle}
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {dict.engagement.principles.map((p) => (
+                <div
+                  key={p.title}
+                  className="glass-surface rounded-[16px] p-5 border border-transparent flex flex-col gap-2 min-w-0"
+                >
+                  <b className="font-display font-normal text-[24px] leading-[1.08] text-[#f3f2ee]">
+                    {p.title}
+                  </b>
+                  <span className="text-[13.5px] text-[#bdbcb6] leading-[1.52]">
+                    {p.description}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+ : 'Quoted from $1,200')}
           </strong>
           <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
             <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : 'Discuss your store'}</span>
