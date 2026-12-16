@@ -294,8 +294,8 @@ export function WebGLCanvas() {
         const hw = hh * aspect;
         if (aspect < 1) {
           baseX = 0;
-          baseY = hh * 0.56;
-          scale = Math.min(hh * 0.22, hw * 0.66);
+          baseY = hh * 0.78;
+          scale = Math.min(hh * 0.18, hw * 0.58);
         } else {
           baseX = hw * 0.36;
           baseY = hh * 0.12;
@@ -455,7 +455,7 @@ export function WebGLCanvas() {
 
         const heroK = Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
         const phone = window.innerWidth < 760;
-        const dimT = (phone ? 0.85 : 1) * (1 - heroK) + (phone ? 0.06 : 0.28) * heroK;
+        const dimT = (phone ? 0.72 : 1) * (1 - heroK) + (phone ? 0.06 : 0.28) * heroK;
         dim += (dimT - dim) * 0.08;
 
         const shapeRx = m < 1 ? RXS[0] + (RXS[1] - RXS[0]) * m : RXS[1] + (RXS[2] - RXS[1]) * (m - 1);
