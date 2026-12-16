@@ -321,7 +321,12 @@ test('portfolio cards link to all four localized case studies', async ({ page })
   }
 });
 
-test('all four case studies render in English and French', async ({ page }) => {
+test('all four case studies render in English and French', async ({ page, isMobile }, testInfo) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize(
+    isMobile ? { width: 360, height: 800 } : { width: 1280, height: 900 }
+  );
+  const device = isMobile ? 'mobile-360' : 'desktop-1280';
   const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const;
 
   for (const locale of ['en', 'fr'] as const) {
@@ -339,6 +344,17 @@ test('all four case studies render in English and French', async ({ page }) => {
           name: locale === 'fr' ? 'English' : 'Français',
         })
       ).toHaveAttribute('href', `/${locale === 'fr' ? 'en' : 'fr'}/work/${slug}`);
+
+      await page.evaluate(async () => {
+        if (document.fonts?.ready) await document.fonts.ready;
+      });
+      await page.screenshot({
+        path: testInfo.outputPath(`case-study-${locale}-${slug}-${device}.png`),
+        fullPage: true,
+        animations: 'disabled',
+        caret: 'hide',
+        timeout: 60_000,
+      });
     }
   }
 });
