@@ -769,3 +769,26 @@ footer {
     animation: none;
   }
 }
+
+/* ---------- intentional section hand-offs ---------- */
+/* Tighten the two long transitions identified in the visual audit. */
+#work.sec {
+  padding-bottom: clamp(30px, 4vw, 64px);
+}
+
+#about.sec {
+  padding-top: clamp(30px, 4vw, 64px);
+}
+
+#faq.sec {
+  padding-bottom: clamp(30px, 4vw, 64px);
+}
+
+#contact.sec {
+  padding-top: clamp(30px, 4vw, 64px);
+}
+
+/* Keep anchored case studies clear of the fixed navigation bar. */
+[id^="project-"] {
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
