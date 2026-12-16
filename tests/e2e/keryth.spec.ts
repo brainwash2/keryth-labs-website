@@ -176,3 +176,47 @@ test('contact API reports missing Resend configuration rather than claiming deli
   expect(response.status()).toBe(503);
   await expect(response.json()).resolves.toMatchObject({ code: 'email_not_configured' });
 });
+
+test('e-commerce has a dedicated offer and preselects the enquiry type', async ({ page }) => {
+  await page.goto('/en');
+  const pricing = page.locator('#engagement');
+  const offer = page.getByTestId('ecommerce-offer');
+
+  await expect(offer).toContainText('From 150,000 DZD');
+  await pricing.getByRole('button', { name: 'International · USD' }).click();
+  await expect(offer).toContainText('From $1,200');
+  await offer.getByRole('button', { name: 'Discuss your store' }).click();
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+  await expect(page.locator('#engagement')).toBeVisible();
+});
+
+test('service rows expose a visible arrow and preselect their enquiry type', async ({ page }) => {
+  await page.goto('/en');
+  const firstService = page.locator('#services .svc-row').first();
+
+  await expect(firstService.locator('svg')).toBeVisible();
+  await firstService.click();
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+});
+
+test('selected work category cards jump to the matching case studies', async ({ page }) => {
+  await page.goto('/en');
+  const clientProjects = page.locator('#work').getByRole('link').first();
+  const independentProjects = page.locator('#work').getByRole('link').nth(1);
+
+  await expect(clientProjects).toHaveAttribute('href', '#project-01');
+  await expect(independentProjects).toHaveAttribute('href', '#project-03');
+  await clientProjects.click();
+  await expect(page).toHaveURL(/#project-01$/);
+  await expect(page.locator('#project-01')).toBeVisible();
+});
+
+test('French e-commerce offer keeps its localized price and call to action', async ({ page }) => {
+  await page.goto('/fr');
+  const offer = page.getByTestId('ecommerce-offer');
+
+  await expect(offer).toContainText('Dès 150 000 DZD');
+  await page.locator('#engagement').getByRole('button', { name: 'International · USD' }).click();
+  await expect(offer).toContainText('Dès 1 200 $');
+  await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
+});
