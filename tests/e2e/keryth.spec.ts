@@ -145,6 +145,7 @@ test('mobile layout has no document-level horizontal overflow', async ({ page, i
 
 test('contact API rejects invalid project and engagement values', async ({ request }) => {
   const response = await request.post('/api/contact', {
+    headers: { 'x-real-ip': '198.51.100.10' },
     data: {
       name: 'Test Client',
       email: 'client@example.com',
@@ -163,7 +164,10 @@ test('contact API rejects invalid project and engagement values', async ({ reque
 test('contact API rejects a non-object JSON payload without throwing', async ({ request }) => {
   const response = await request.post('/api/contact', {
     data: 'null',
-    headers: { 'content-type': 'application/json' },
+    headers: {
+      'content-type': 'application/json',
+      'x-real-ip': '198.51.100.11',
+    },
   });
 
   expect(response.status()).toBe(400);
@@ -172,6 +176,7 @@ test('contact API rejects a non-object JSON payload without throwing', async ({ 
 
 test('contact API reports missing Resend configuration rather than claiming delivery', async ({ request }) => {
   const response = await request.post('/api/contact', {
+    headers: { 'x-real-ip': '198.51.100.12' },
     data: {
       name: 'Test Client',
       email: 'client@example.com',
