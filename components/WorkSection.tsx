@@ -32,17 +32,17 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
           className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)]"
         >
           <div className="flex flex-col gap-1 min-w-0">
-            <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[#f3f2ee]">
+            <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[var(--ink)]">
               {dict.work.summaryLeftNum}
             </span>
-            <span className="text-[15px] font-medium text-[#f3f2ee] mt-1">
+            <span className="text-[15px] font-medium text-[var(--ink)] mt-1">
               {dict.work.summaryLeftLabel}
             </span>
-            <small className="text-[13px] leading-[1.55] text-[#bdbcb6]">
+            <small className="text-[13px] leading-[1.55] text-[var(--silver)]">
               {dict.work.summaryLeftSub}
             </small>
           </div>
-          <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[#8db4ff] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[#f3f2ee]" aria-hidden="true">
+          <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[var(--accent-soft)] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[var(--ink)]" aria-hidden="true">
             <ArrowDown className="w-4 h-4" />
           </span>
         </a>
@@ -52,17 +52,17 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
           className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)]"
         >
           <div className="flex flex-col gap-1 min-w-0">
-            <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[#f3f2ee]">
+            <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[var(--ink)]">
               {dict.work.summaryRightNum}
             </span>
-            <span className="text-[15px] font-medium text-[#f3f2ee] mt-1">
+            <span className="text-[15px] font-medium text-[var(--ink)] mt-1">
               {dict.work.summaryRightLabel}
             </span>
-            <small className="text-[13px] leading-[1.55] text-[#bdbcb6]">
+            <small className="text-[13px] leading-[1.55] text-[var(--silver)]">
               {dict.work.summaryRightSub}
             </small>
           </div>
-          <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[#8db4ff] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[#f3f2ee]" aria-hidden="true">
+          <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[var(--accent-soft)] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[var(--ink)]" aria-hidden="true">
             <ArrowDown className="w-4 h-4" />
           </span>
         </a>
@@ -110,12 +110,12 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
-                  <span className="font-mono-code text-[11px] tracking-[0.14em] text-[#bdbcb6] tabular-nums">
+                  <span className="font-mono-code text-[11px] tracking-[0.14em] text-[var(--silver)] tabular-nums">
                     {project.num}
                   </span>
                   <span
                     className={`font-mono-code text-[11px] tracking-[0.12em] uppercase ${
-                      'text-[#bdbcb6]'
+                      'text-[var(--silver)]'
                     }`}
                   >
                     {project.classification}
@@ -124,7 +124,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
 
                 <div>
                   <h3
-                    className={`font-display font-normal text-[clamp(32px,3.2vw,50px)] leading-[1.02] tracking-[-0.02em] text-[#f3f2ee] m-0 ${
+                    className={`font-display font-normal text-[clamp(32px,3.2vw,50px)] leading-[1.02] tracking-[-0.02em] text-[var(--ink)] m-0 ${
                       project.title === 'CRYPTOBRAINNEWS'
                         ? 'max-[400px]:text-[clamp(22px,7vw,28px)] max-[400px]:tracking-[-0.04em]'
                         : ''
@@ -132,20 +132,20 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   >
                     {project.title}
                   </h3>
-                  <p className="m-0 mt-1.5 font-mono-code text-[11.5px] tracking-[0.06em] uppercase text-[#8f8e88]">
+                  <p className="m-0 mt-1.5 font-mono-code text-[11.5px] tracking-[0.06em] uppercase text-[var(--gray)]">
                     {project.kind}
                   </p>
                 </div>
 
-                <p className="m-0 text-[15px] leading-[1.65] text-[#bdbcb6]">
+                <p className="m-0 text-[15px] leading-[1.65] text-[var(--silver)]">
                   {project.description}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#bdbcb6]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[var(--silver)]">
                   {project.capabilities.map((cap, capIdx) => (
                     <span key={cap} className="inline-flex items-center gap-2">
                       {capIdx > 0 && (
-                        <span aria-hidden="true" className="text-[#6e6d68]">
+                        <span aria-hidden="true" className="text-[var(--dim)]">
                           ·
                         </span>
                       )}
@@ -173,7 +173,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
 
         {/* Bottom CTA glass callout */}
         <div className="glass-surface rounded-[var(--r-g)] p-[clamp(28px,4.5vw,60px)] border border-transparent flex flex-wrap items-end justify-between gap-7">
-          <p className="m-0 font-display text-[clamp(28px,3.2vw,48px)] leading-[1.08] tracking-[-0.02em] text-[#f3f2ee] max-w-[20ch]">
+          <p className="m-0 font-display text-[clamp(28px,3.2vw,48px)] leading-[1.08] tracking-[-0.02em] text-[var(--ink)] max-w-[20ch]">
             {dict.work.bottomPrompt}
           </p>
           <button
