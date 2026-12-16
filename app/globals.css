@@ -725,7 +725,7 @@ footer {
   font-size: clamp(60px, 16vw, 310px);
   margin: 0 0 clamp(30px, 4vw, 50px);
   color: transparent;
-  -webkit-text-stroke: 1px rgba(199, 124, 83, 0.42);
+  -webkit-text-stroke: 1px rgba(217, 154, 118, 0.72);
   user-select: none;
   overflow: hidden;
   padding-block: 0.04em 0.1em;
