@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Copy, Download, Mail, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download, Mail, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import {
   formatEnquiryBrief,
   validateEnquiry,
@@ -11,7 +11,7 @@ import {
   type ProjectTypeKey,
 } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
-import { BUSINESS_EMAIL, buildEnquiryMailto } from '@/lib/contact';
+import { BUSINESS_EMAIL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER, buildEnquiryMailto, buildEnquiryWhatsApp } from '@/lib/contact';
 
 interface ContactSectionProps {
   dict: SiteDictionary;
@@ -40,6 +40,9 @@ export function ContactSection({
 
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [sendState, setSendState] = useState<'idle' | 'success' | 'error' | 'setup'>('idle');
+  const [website, setWebsite] = useState('');
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -63,6 +66,7 @@ export function ContactSection({
     }
 
     setErrors({});
+    setSendState('idle');
     const projectTypeLabel =
       dict.contact.form.projectTypes.find((item) => item.value === projectType)?.label ??
       projectType;
@@ -87,6 +91,46 @@ export function ContactSection({
 
     onPreparedBriefChange(brief);
     setCopied(false);
+    setSendState('idle');
+  };
+
+  const handleSend = async () => {
+    if (!preparedBrief || sending || sendState === 'success') return;
+    setSending(true);
+    setSendState('idle');
+
+    try {
+      const response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          email,
+          company,
+          projectType,
+          engagementModel,
+          message,
+          consent,
+          lang: dict.lang,
+          website,
+        }),
+      });
+      const payload = (await response.json().catch(() => ({}))) as { code?: string };
+
+      if (response.status === 503 && payload.code === 'email_not_configured') {
+        setSendState('setup');
+        return;
+      }
+      if (!response.ok) {
+        setSendState('error');
+        return;
+      }
+      setSendState('success');
+    } catch {
+      setSendState('error');
+    } finally {
+      setSending(false);
+    }
   };
 
   const handleCopy = async () => {
@@ -126,9 +170,11 @@ export function ContactSection({
     setCompany('');
     setMessage('');
     setConsent(false);
+    setWebsite('');
     setErrors({});
     onPreparedBriefChange(null);
     setCopied(false);
+    setSendState('idle');
   };
 
   const inputBaseClass =
@@ -163,18 +209,34 @@ export function ContactSection({
             ))}
           </dl>
 
-          <div className="flex flex-col gap-2.5 border-b border-[var(--line)] pb-5">
+          <div className="flex flex-col gap-3 border-b border-[var(--line)] pb-5">
             <span className="studio-label text-[#8f8e88]">{dict.contact.directContactLabel}</span>
-            <a
-              href={`mailto:${BUSINESS_EMAIL}`}
-              className="group inline-flex flex-wrap items-center gap-3 text-[#f3f2ee] transition-colors hover:text-white"
-            >
-              <Mail className="w-4 h-4 text-[#8db4ff]" aria-hidden="true" />
-              <span className="text-[14px]">{dict.contact.emailLinkLabel}</span>
-              <span className="ms-auto break-all text-[13px] text-[#bdbcb6] group-hover:text-[#f3f2ee]">
-                {BUSINESS_EMAIL}
-              </span>
-            </a>
+            {BUSINESS_EMAIL && (
+              <a
+                href={`mailto:${BUSINESS_EMAIL}`}
+                className="group inline-flex flex-wrap items-center gap-3 text-[#f3f2ee] transition-colors hover:text-white"
+              >
+                <Mail className="w-4 h-4 text-[#8db4ff]" aria-hidden="true" />
+                <span className="text-[14px]">{dict.contact.emailLinkLabel}</span>
+                <span className="ms-auto break-all text-[13px] text-[#bdbcb6] group-hover:text-[#f3f2ee]">
+                  {BUSINESS_EMAIL}
+                </span>
+              </a>
+            )}
+            {WHATSAPP_NUMBER && (
+              <a
+                href={`https://wa.me/${WHATSAPP_NUMBER}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex flex-wrap items-center gap-3 text-[#f3f2ee] transition-colors hover:text-white"
+              >
+                <MessageCircle className="w-4 h-4 text-[#8db4ff]" aria-hidden="true" />
+                <span className="text-[14px]">{dict.contact.whatsappLinkLabel}</span>
+                <span className="ms-auto text-[13px] text-[#bdbcb6] group-hover:text-[#f3f2ee]">
+                  {WHATSAPP_DISPLAY}
+                </span>
+              </a>
+            )}
           </div>
 
           <div className="glass-surface rounded-[18px] p-5 border border-transparent">
@@ -202,14 +264,55 @@ export function ContactSection({
                 {preparedBrief}
               </pre>
 
+              {sendState === 'success' && (
+                <p role="status" className="m-0 text-[14px] text-emerald-300">
+                  {dict.contact.form.sendSuccessNotice}
+                </p>
+              )}
+              {sendState === 'error' && (
+                <p role="alert" className="m-0 text-[14px] text-[#ff9ba8]">
+                  {dict.contact.form.sendErrorNotice}
+                </p>
+              )}
+              {sendState === 'setup' && (
+                <p role="alert" className="m-0 text-[14px] text-amber-200">
+                  {dict.contact.form.sendSetupNotice}
+                </p>
+              )}
+
               <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={buildEnquiryMailto(preparedBrief)}
-                  className="k-btn k-btn-solid w-full sm:w-auto"
+                <button
+                  type="button"
+                  onClick={handleSend}
+                  disabled={sending || sendState === 'success'}
+                  aria-busy={sending}
+                  className="k-btn k-btn-solid w-full sm:w-auto disabled:cursor-wait disabled:opacity-65"
                 >
-                  <Mail className="w-4 h-4" aria-hidden="true" />
-                  <span>{dict.contact.form.sendEmailButton}</span>
-                </a>
+                  <Send className="w-4 h-4" aria-hidden="true" />
+                  <span>{sending ? dict.contact.form.sendingButton : dict.contact.form.sendEmailButton}</span>
+                </button>
+
+                {BUSINESS_EMAIL && (
+                  <a
+                    href={buildEnquiryMailto(preparedBrief)}
+                    className="k-btn k-btn-ghost glass-surface"
+                  >
+                    <Mail className="w-4 h-4" aria-hidden="true" />
+                    <span>{dict.contact.form.emailDraftButton}</span>
+                  </a>
+                )}
+
+                {WHATSAPP_NUMBER && (
+                  <a
+                    href={buildEnquiryWhatsApp(preparedBrief)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="k-btn k-btn-ghost glass-surface"
+                  >
+                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
+                    <span>{dict.contact.form.sendWhatsAppButton}</span>
+                  </a>
+                )}
 
                 <button
                   type="button"
@@ -247,6 +350,18 @@ export function ContactSection({
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+              <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+                <label htmlFor="enquiry-website">Leave this field empty</label>
+                <input
+                  id="enquiry-website"
+                  name="website"
+                  type="text"
+                  autoComplete="off"
+                  tabIndex={-1}
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
                   <label htmlFor="enquiry-name" className="studio-label text-[#bdbcb6]">
