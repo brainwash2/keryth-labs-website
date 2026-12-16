@@ -309,6 +309,56 @@ test('selected work category cards jump to the matching case studies', async ({ 
   await expect(page.locator('#project-01')).toBeVisible();
 });
 
+test('portfolio cards link to all four localized case studies', async ({ page }) => {
+  await page.goto('/en');
+  const work = page.locator('#work');
+  const caseStudyLinks = work.getByRole('link', { name: 'Read case study' });
+  await expect(caseStudyLinks).toHaveCount(4);
+
+  const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'];
+  for (const slug of slugs) {
+    await expect(work.getByRole('link', { name: 'Read case study' }).filter({ has: page.locator(`a[href="/en/work/${slug}"]`) })).toHaveCount(0);
+    await expect(work.locator(`a[href="/en/work/${slug}"]`)).toBeVisible();
+  }
+});
+
+test('all four case studies render in English and French', async ({ page }) => {
+  const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const;
+
+  for (const locale of ['en', 'fr'] as const) {
+    for (const slug of slugs) {
+      await page.goto(`/${locale}/work/${slug}`);
+      await expect(page.locator('main h1')).toBeVisible();
+      await expect(page.locator('.case-study-media img')).toBeVisible();
+      await expect(
+        page.locator('.case-study-header').getByRole('link', {
+          name: locale === 'fr' ? 'Retour aux réalisations' : 'Back to selected work',
+        })
+      ).toHaveAttribute('href', `/${locale}#work`);
+      await expect(
+        page.locator('.case-study-header').getByRole('link', {
+          name: locale === 'fr' ? 'English' : 'Français',
+        })
+      ).toHaveAttribute('href', `/${locale === 'fr' ? 'en' : 'fr'}/work/${slug}`);
+    }
+  }
+});
+
+test('case study pages have no horizontal overflow on mobile', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Case-study responsive overflow is tested in the mobile browser context.');
+  for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews']) {
+    await page.goto(`/en/work/${slug}`);
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth,
+    }));
+    expect(
+      dimensions.content,
+      `Horizontal overflow on /en/work/${slug}: viewport=${dimensions.viewport}px, content=${dimensions.content}px`
+    ).toBeLessThanOrEqual(dimensions.viewport + 1);
+  }
+});
+
 test('case-study links use a clear high-contrast action style', async ({ page }) => {
   await page.goto('/en');
   const firstProject = page.locator('#project-01');
