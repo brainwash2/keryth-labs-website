@@ -329,6 +329,22 @@ footer {
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 18px 46px -10px var(--blue-glow);
 }
 
+@media (hover: none) {
+  .k-btn-solid:hover::before {
+    transform: translateY(102%);
+  }
+
+  .k-btn-solid:hover {
+    color: #fff;
+    border-color: rgba(150, 190, 255, 0.55);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -2px 6px rgba(0, 20, 80, 0.35),
+      0 0 0 1px rgba(47, 123, 255, 0.3),
+      0 14px 38px -10px var(--blue-glow);
+  }
+}
+
 .k-btn-ghost {
   border-color: transparent;
   color: var(--ink);
