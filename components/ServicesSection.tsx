@@ -35,7 +35,7 @@ export function ServicesSection({ dict, onSelectService }: ServicesSectionProps)
               {service.description}
             </p>
             <span
-              className="absolute end-0 top-[clamp(22px,2.6vw,36px)] flex justify-end text-[#8db4ff] group-hover:text-[#050811] group-focus-visible:text-[#050811] transition-transform duration-300 group-hover:translate-x-1 min-[861px]:static min-[861px]:col-span-1"
+              className="absolute end-0 top-[clamp(22px,2.6vw,36px)] flex justify-end text-[#8db4ff] group-hover:text-[#050811] transition-transform duration-300 group-hover:translate-x-1 min-[861px]:static min-[861px]:col-span-1"
               aria-hidden="true"
             >
               <ArrowRight className="w-5 h-5" />
