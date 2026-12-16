@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Check, ChevronDown, Copy, Download, Mail, MessageCircle, RotateCcw, Send } from 'lucide-react';
 import {
@@ -43,6 +43,15 @@ export function ContactSection({
   const [sending, setSending] = useState(false);
   const [sendState, setSendState] = useState<'idle' | 'success' | 'error' | 'setup'>('idle');
   const [website, setWebsite] = useState('');
+  const preparedBriefRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!preparedBrief) return;
+    preparedBriefRef.current?.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, [preparedBrief]);
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -249,7 +258,7 @@ export function ContactSection({
         {/* Right column: validated enquiry form & honest brief fallback */}
         <div className="lg:col-span-7 glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0">
           {preparedBrief ? (
-            <div role="region" aria-live="polite" className="flex flex-col gap-5">
+            <div ref={preparedBriefRef} id="contact-brief" role="region" aria-live="polite" className="flex flex-col gap-5">
               <div className="flex flex-col gap-2 border-b border-[var(--line)] pb-4">
                 <span className="studio-label text-[var(--accent-pale)]">{dict.contact.label}</span>
                 <h3 className="font-display font-normal text-[clamp(28px,2.8vw,40px)] leading-[1.1] text-[var(--ink)] m-0">
