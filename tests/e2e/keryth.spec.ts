@@ -183,7 +183,7 @@ test('featured project subtitle fits on narrow mobile in both locales', async ({
 
   for (const locale of ['en', 'fr'] as const) {
     await page.goto(`/${locale}`);
-    const subtitle = page.getByTestId('featured-build-subtitle');
+    const subtitle = page.getByTestId('featured-build-mobile').getByTestId('featured-build-subtitle');
     await expect(subtitle).toBeVisible();
     const dimensions = await subtitle.evaluate((element) => ({
       clientWidth: element.clientWidth,
