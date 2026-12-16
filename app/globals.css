@@ -8,6 +8,11 @@
   --copper: #C77C53;
   --slate: #858A8E;
 
+  /* Preserve the Fontsource families used by the editorial type system */
+  --font-serif: "Bodoni Moda Variable";
+  --font-sans: "Plus Jakarta Sans Variable";
+  --font-mono: "JetBrains Mono Variable";
+
   /* Functional surface and type tokens */
   --black: var(--obsidian);
   --coal: #202328;
