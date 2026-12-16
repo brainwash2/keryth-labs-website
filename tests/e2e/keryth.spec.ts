@@ -115,6 +115,29 @@ test('enquiry form validates required fields and generates a structured brief', 
   });
 });
 
+test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The fixed mobile navigation overlap is specific to the mobile layout.');
+  await page.goto('/en');
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+
+  await page.locator('#enquiry-name').fill('Mobile QA Client');
+  await page.locator('#enquiry-email').fill('mobile@example.test');
+  await page.locator('#enquiry-message').fill(
+    'We need a mobile-friendly studio website and enquiry workflow.'
+  );
+  await page.locator('#enquiry-consent').check();
+  await page.locator('#contact form').getByRole('button', { name: 'Prepare project brief' }).click();
+
+  const brief = page.locator('#contact-brief');
+  const heading = brief.getByRole('heading', { name: 'Your project brief is ready' });
+  await expect(heading).toBeVisible();
+
+  await expect.poll(async () => {
+    const box = await heading.boundingBox();
+    return box?.y ?? -1;
+  }).toBeGreaterThan(80);
+});
+
 test('contact section and footer expose environment-configured contact channels', async ({ page }) => {
   await page.goto('/en');
   await expect(
