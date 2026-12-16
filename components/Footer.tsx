@@ -2,8 +2,8 @@
 
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
-import { ArrowUp } from 'lucide-react';
-import { BUSINESS_EMAIL } from '@/lib/contact';
+import { ArrowUp, MessageCircle } from 'lucide-react';
+import { BUSINESS_EMAIL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/contact';
 import { BrandMark } from './BrandMark';
 import type { SiteDictionary } from '@/lib/i18n';
 
@@ -80,12 +80,25 @@ export function Footer({ dict }: FooterProps) {
             <BrandMark />
           </a>
           <span className="studio-label text-[#8f8e88]">{dict.footer.directLabel}</span>
-          <a
-            href={`mailto:${BUSINESS_EMAIL}`}
-            className="text-[14px] text-[#bdbcb6] hover:text-[#f3f2ee] transition-colors break-all"
-          >
-            {BUSINESS_EMAIL}
-          </a>
+          {BUSINESS_EMAIL && (
+            <a
+              href={`mailto:${BUSINESS_EMAIL}`}
+              className="text-[14px] text-[#bdbcb6] hover:text-[#f3f2ee] transition-colors break-all"
+            >
+              {BUSINESS_EMAIL}
+            </a>
+          )}
+          {WHATSAPP_NUMBER && (
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-[14px] text-[#bdbcb6] hover:text-[#f3f2ee] transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" aria-hidden="true" />
+              <span>{WHATSAPP_DISPLAY}</span>
+            </a>
+          )}
           <p className="m-0 text-[13.5px] text-[#8f8e88] max-w-[34ch]">
             {dict.hero.availability}
           </p>
