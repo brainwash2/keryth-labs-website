@@ -333,7 +333,11 @@ test('all four case studies render in English and French', async ({ page, isMobi
     for (const slug of slugs) {
       await page.goto(`/${locale}/work/${slug}`);
       await expect(page.locator('main h1')).toBeVisible();
-      await expect(page.locator('.case-study-media img')).toBeVisible();
+      const projectImage = page.locator('.case-study-media img');
+      await expect(projectImage).toBeVisible();
+      if (isMobile) {
+        await expect(projectImage).toHaveCSS('object-fit', 'contain');
+      }
       await expect(
         page.locator('.case-study-header').getByRole('link', {
           name: locale === 'fr' ? 'Retour aux réalisations' : 'Back to selected work',
