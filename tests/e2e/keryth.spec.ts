@@ -9,6 +9,28 @@ test('English landing page renders and exposes primary sections', async ({ page 
   await expect(page.locator('#contact')).toBeAttached();
 });
 
+test('applies the KERYTH LABS warm industrial palette tokens', async ({ page }) => {
+  await page.goto('/en');
+  const palette = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    return {
+      obsidian: styles.getPropertyValue('--obsidian').trim().toLowerCase(),
+      limestone: styles.getPropertyValue('--limestone').trim().toLowerCase(),
+      copper: styles.getPropertyValue('--copper').trim().toLowerCase(),
+      slate: styles.getPropertyValue('--slate').trim().toLowerCase(),
+      legacyBlue: styles.getPropertyValue('--blue').trim(),
+    };
+  });
+
+  expect(palette).toMatchObject({
+    obsidian: '#17191d',
+    limestone: '#eeece5',
+    copper: '#c77c53',
+    slate: '#858a8e',
+    legacyBlue: '',
+  });
+});
+
 test('pricing defaults to Algeria and switches all package prices to USD', async ({ page }) => {
   await page.goto('/en');
   const pricing = page.locator('#engagement');
