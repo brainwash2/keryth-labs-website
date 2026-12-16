@@ -160,6 +160,16 @@ test('contact API rejects invalid project and engagement values', async ({ reque
   await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
 });
 
+test('contact API rejects a non-object JSON payload without throwing', async ({ request }) => {
+  const response = await request.post('/api/contact', {
+    data: 'null',
+    headers: { 'content-type': 'application/json' },
+  });
+
+  expect(response.status()).toBe(400);
+  await expect(response.json()).resolves.toMatchObject({ code: 'invalid_payload' });
+});
+
 test('contact API reports missing Resend configuration rather than claiming delivery', async ({ request }) => {
   const response = await request.post('/api/contact', {
     data: {

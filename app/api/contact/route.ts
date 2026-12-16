@@ -86,12 +86,21 @@ export async function POST(request: NextRequest) {
     return jsonError(429, 'rate_limited', 'Please wait before sending another enquiry.');
   }
 
-  let payload: Record<string, unknown>;
+  let parsedPayload: unknown;
   try {
-    payload = (await request.json()) as Record<string, unknown>;
+    parsedPayload = await request.json();
   } catch {
     return jsonError(400, 'invalid_json', 'The request body must be valid JSON.');
   }
+
+  if (
+    parsedPayload === null ||
+    typeof parsedPayload !== 'object' ||
+    Array.isArray(parsedPayload)
+  ) {
+    return jsonError(400, 'invalid_payload', 'The request body must be a JSON object.');
+  }
+  const payload = parsedPayload as Record<string, unknown>;
 
   // Honeypot: return a generic success response without sending email to automated spam.
   if (typeof payload.website === 'string' && payload.website.trim()) {
