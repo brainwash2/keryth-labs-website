@@ -178,6 +178,24 @@ test('Process steps become visible after direct anchor navigation and scrolling'
   }
 });
 
+test('featured project subtitle fits on narrow mobile in both locales', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Narrow mobile truncation is tested in the mobile browser context.');
+
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`);
+    const subtitle = page.getByTestId('featured-build-subtitle');
+    await expect(subtitle).toBeVisible();
+    const dimensions = await subtitle.evaluate((element) => ({
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+    }));
+    expect(
+      dimensions.scrollWidth,
+      `Featured project subtitle is clipped in /${locale} at the mobile viewport.`
+    ).toBeLessThanOrEqual(dimensions.clientWidth);
+  }
+});
+
 test('mobile navigation opens, navigates to contact, and closes', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'Mobile navigation behavior is only applicable at mobile viewport.');
   await page.goto('/en');
