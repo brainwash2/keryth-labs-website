@@ -153,6 +153,8 @@ export interface SiteDictionary {
     headingStart: string;
     headingEmphasis: string;
     intro: string;
+    directContactLabel: string;
+    emailLinkLabel: string;
     details: { label: string; value: string }[];
     locationNote: string;
     form: {
@@ -182,6 +184,7 @@ export interface SiteDictionary {
       };
       preparedTitle: string;
       preparedNotice: string;
+      sendEmailButton: string;
       copyButton: string;
       copiedButton: string;
       downloadButton: string;
@@ -200,6 +203,7 @@ export interface SiteDictionary {
   };
   footer: {
     wordmark: string;
+    directLabel: string;
     legalLabel: string;
     legalNotice: string;
     privacyPolicy: string;
@@ -568,6 +572,8 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       headingEmphasis: 'your project.',
       intro:
         'Share what you are looking to build or automate. Complete the enquiry brief below to structure your requirements clearly.',
+      directContactLabel: 'Direct contact',
+      emailLinkLabel: 'Email KERYTH LABS',
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Founder', value: 'Aissa Mohammed' },
@@ -575,7 +581,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Languages', value: 'English · Français' },
       ],
       locationNote:
-        'This form validates your details and prepares a structured project brief you can copy or download immediately—no silent failures or unconfigured mail servers.',
+        'Your details are validated locally in your browser. You can open a prefilled email, copy the brief, or download it; nothing is transmitted until you choose to send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -603,7 +609,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Describe the problem you want to solve, key workflows, or target timeline...',
         consentText:
-          'I confirm this enquiry is prepared locally in my browser for copying or downloading, in line with the',
+          'I confirm this enquiry is prepared locally in my browser for emailing, copying or downloading, in line with the',
         consentLinkText: 'privacy notice',
         submitLabel: 'Prepare project brief',
         resetLabel: 'Clear form',
@@ -617,7 +623,8 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         preparedTitle: 'Your project brief is ready',
         preparedNotice:
-          'Note: Automated email delivery is not configured on this static deployment. Copy or download your completed enquiry below so nothing is lost.',
+          'Your brief is ready. Email opens a prefilled draft; nothing is sent until you press Send. You can also copy or download the brief.',
+        sendEmailButton: 'Send brief by email',
         copyButton: 'Copy enquiry brief',
         copiedButton: 'Copied to clipboard',
         downloadButton: 'Download .txt',
@@ -636,6 +643,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
     },
     footer: {
       wordmark: 'KERYTH LABS',
+      directLabel: 'Direct contact',
       legalLabel: 'Legal',
       legalNotice: 'Legal notice',
       privacyPolicy: 'Privacy notice',
@@ -673,7 +681,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           heading: 'Local Enquiry Preparation',
           paragraphs: [
-            'The project enquiry form on this website runs locally in your browser. Submitting the form validates your entries and formats a structured enquiry brief for you to copy or download.',
+            'The project enquiry form runs locally in your browser. After validation, you can open a prefilled email in your own email app, copy the structured brief, or download it. Nothing is sent until you choose to send that email.',
             'No personal data from the enquiry form is transmitted to external tracking brokers or third-party marketing databases.',
           ],
         },
@@ -1042,6 +1050,8 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       headingEmphasis: 'votre projet.',
       intro:
         'Décrivez ce que vous souhaitez concevoir ou automatiser. Remplissez le formulaire ci-contre pour structurer votre demande.',
+      directContactLabel: 'Contact direct',
+      emailLinkLabel: 'Écrire à KERYTH LABS',
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Fondateur', value: 'Aissa Mohammed' },
@@ -1049,7 +1059,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Langues', value: 'Français · English' },
       ],
       locationNote:
-        'Ce formulaire valide vos informations localement et génère une fiche de demande structurée prête à être copiée ou téléchargée sans perte.',
+        'Vos informations sont vérifiées localement dans votre navigateur. Vous pouvez ouvrir un e-mail prérempli, copier ou télécharger la demande ; rien n’est transmis avant votre envoi.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
@@ -1077,7 +1087,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Décrivez le problème à résoudre, les flux clés ou vos objectifs...',
         consentText:
-          'Je confirme que ma demande est préparée localement dans mon navigateur pour être copiée ou téléchargée, conformément à la',
+          'Je confirme que ma demande est préparée localement dans mon navigateur pour être envoyée par e-mail, copiée ou téléchargée, conformément à la',
         consentLinkText: 'notice de confidentialité',
         submitLabel: 'Préparer la demande',
         resetLabel: 'Réinitialiser',
@@ -1091,7 +1101,8 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         preparedTitle: 'Votre demande est prête',
         preparedNotice:
-          'Remarque : aucun serveur d’envoi d’e-mails automatique n’est configuré sur cet hébergement. Copiez ou téléchargez le récapitulatif ci-dessous.',
+          'Votre demande est prête. Le bouton e-mail ouvre un message prérempli ; rien n’est envoyé tant que vous n’appuyez pas sur Envoyer. Vous pouvez aussi copier ou télécharger la demande.',
+        sendEmailButton: 'Envoyer la demande par e-mail',
         copyButton: 'Copier la demande',
         copiedButton: 'Copié dans le presse-papiers',
         downloadButton: 'Télécharger (.txt)',
@@ -1110,6 +1121,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
     },
     footer: {
       wordmark: 'KERYTH LABS',
+      directLabel: 'Contact direct',
       legalLabel: 'Mentions',
       legalNotice: 'Mentions légales',
       privacyPolicy: 'Confidentialité',
@@ -1147,7 +1159,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           heading: 'Préparation locale de votre demande',
           paragraphs: [
-            'Le formulaire de demande de projet fonctionne localement dans votre navigateur. Sa validation permet de structurer votre cahier des charges afin de le copier ou de le télécharger.',
+            'Le formulaire de demande de projet fonctionne localement dans votre navigateur. Après validation, vous pouvez ouvrir un e-mail prérempli dans votre propre messagerie, copier la demande structurée ou la télécharger. Rien n’est envoyé tant que vous ne choisissez pas d’envoyer cet e-mail.',
             'Aucune donnée saisie dans ce formulaire n’est transmise à des régies publicitaires ou courtiers de données tiers.',
           ],
         },
