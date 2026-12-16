@@ -26,7 +26,7 @@ export function ServicesSection({ dict, onSelectService }: ServicesSectionProps)
             key={service.title}
             type="button"
             onClick={() => onSelectService(service.projectType)}
-            className="svc-row group"
+            className="svc-row group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)] focus-visible:ring-inset"
           >
             <span className="md:col-span-6 font-display font-normal text-[clamp(26px,3.3vw,52px)] leading-[1.06] tracking-[-0.02em]">
               {service.title}
@@ -35,7 +35,7 @@ export function ServicesSection({ dict, onSelectService }: ServicesSectionProps)
               {service.description}
             </p>
             <span
-              className="hidden md:flex md:col-span-1 justify-end text-[#f3f2ee] group-hover:text-[#050811] transition-transform duration-300 group-hover:translate-x-1"
+              className="flex md:col-span-1 justify-end text-[#8db4ff] group-hover:text-[#050811] group-focus-visible:text-[#050811] transition-transform duration-300 group-hover:translate-x-1"
               aria-hidden="true"
             >
               <ArrowRight className="w-5 h-5" />
