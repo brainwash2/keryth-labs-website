@@ -1,6 +1,7 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
 import { motion } from 'motion/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
@@ -154,18 +155,27 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   ))}
                 </div>
 
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="k-btn k-btn-solid self-start mt-1"
-                >
-                  <span>{project.ctaLabel}</span>
-                  <ArrowUpRight
-                    className="w-4 h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
+                <div className="flex flex-wrap items-center gap-4 mt-1">
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="k-btn k-btn-solid self-start"
+                  >
+                    <span>{project.ctaLabel}</span>
+                    <ArrowUpRight
+                      className="w-4 h-4 text-[var(--black)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                  <Link
+                    href={`/${dict.lang}/work/${project.slug}`}
+                    className="case-study-card-link"
+                  >
+                    <span>{dict.work.caseStudyLabel}</span>
+                    <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
             </motion.article>
           );
