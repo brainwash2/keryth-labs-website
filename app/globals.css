@@ -14,7 +14,7 @@
   --raise: #292D32;
   --ink: var(--limestone);
   --silver: #BDB7AE;
-  --gray: #938C83;
+  --gray: var(--slate);
   --dim: #716B63;
   --line: rgba(238, 236, 229, 0.12);
   --line-2: rgba(199, 124, 83, 0.30);
