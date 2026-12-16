@@ -91,11 +91,11 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
               {step.num}
             </span>
 
-            <h3 className="font-display font-normal text-[clamp(24px,2.1vw,32px)] leading-[1.12] text-[#f3f2ee] m-0">
+            <h3 className="font-display font-normal text-[clamp(24px,2.1vw,32px)] leading-[1.12] text-[var(--ink)] m-0">
               {step.title}
             </h3>
 
-            <p className="m-0 text-[14.5px] leading-[1.65] text-[#bdbcb6]">
+            <p className="m-0 text-[14.5px] leading-[1.65] text-[var(--silver)]">
               {step.description}
             </p>
           </motion.article>
