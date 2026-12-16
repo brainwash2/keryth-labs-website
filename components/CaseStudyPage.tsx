@@ -21,9 +21,9 @@ export function CaseStudyPage({ study, locale }: CaseStudyPageProps) {
         </Link>
 
         <nav aria-label={locale === 'fr' ? 'Navigation du projet' : 'Project navigation'}>
-          <Link href={`/${locale}#work`} className="case-study-nav-link">
+          <Link href={`/${locale}#work`} aria-label={study.backToWorkLabel} className="case-study-nav-link">
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{study.backToWorkLabel}</span>
+            <span className="hidden sm:inline">{study.backToWorkLabel}</span>
           </Link>
           <Link href={`/${otherLocale}/work/${study.slug}`} hrefLang={otherLocale} className="case-study-locale-link">
             {study.localeSwitchLabel}
