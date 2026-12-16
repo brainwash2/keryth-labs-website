@@ -693,7 +693,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       privacyUpdated: 'Updated 2026',
       privacySections: [
         {
-          heading: 'Local Enquiry Preparation',
+          heading: 'Enquiry Submission and Email Delivery',
           paragraphs: [
             'The project enquiry form is prepared locally in your browser. When you choose Send enquiry, the submitted details are transmitted to KERYTH LABS through Resend, its transactional email provider. Copying or downloading the brief does not transmit it.',
             'Enquiry information is used to respond to your project request and is not sold or sent to advertising brokers.',
@@ -1178,7 +1178,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       privacyUpdated: 'Mise à jour 2026',
       privacySections: [
         {
-          heading: 'Préparation locale de votre demande',
+          heading: 'Envoi de votre demande et e-mail',
           paragraphs: [
             'Le formulaire de demande est préparé localement dans votre navigateur. Lorsque vous choisissez Envoyer la demande, les informations sont transmises à KERYTH LABS via Resend, son prestataire d’e-mail transactionnel. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
             'Les informations de demande servent à répondre à votre projet. Elles ne sont ni vendues ni transmises à des courtiers publicitaires.',
