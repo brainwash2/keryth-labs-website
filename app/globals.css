@@ -805,3 +805,7 @@ footer {
 [id^="project-"] {
   scroll-margin-top: calc(var(--nav-h) + 24px);
 }
+
+#contact [aria-live="polite"] {
+  scroll-margin-top: calc(var(--nav-h) + 24px);
+}
