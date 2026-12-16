@@ -182,9 +182,9 @@ test('e-commerce has a dedicated offer and preselects the enquiry type', async (
   const pricing = page.locator('#engagement');
   const offer = page.getByTestId('ecommerce-offer');
 
-  await expect(offer).toContainText('From 150,000 DZD');
+  await expect(offer).toContainText('Quoted from 150,000 DZD');
   await pricing.getByRole('button', { name: 'International · USD' }).click();
-  await expect(offer).toContainText('From $1,200');
+  await expect(offer).toContainText('Quoted from $1,200');
   await offer.getByRole('button', { name: 'Discuss your store' }).click();
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
   await expect(page.locator('#engagement')).toBeVisible();
@@ -215,8 +215,11 @@ test('French e-commerce offer keeps its localized price and call to action', asy
   await page.goto('/fr');
   const offer = page.getByTestId('ecommerce-offer');
 
-  await expect(offer).toContainText('Dès 150 000 DZD');
+  await expect(offer).toContainText('Sur devis, dès 150 000 DZD');
   await page.locator('#engagement').getByRole('button', { name: 'International · USD' }).click();
-  await expect(offer).toContainText('Dès 1 200 $');
+  await expect(offer).toContainText('Sur devis, dès 1 200 ;
+  await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
+});
+);
   await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
 });
