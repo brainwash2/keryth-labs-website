@@ -76,6 +76,7 @@ test('enquiry form validates required fields and generates a structured brief', 
   });
   await result.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(result.getByRole('status')).toContainText('submitted successfully');
+  await expect(result.getByRole('button', { name: 'Send enquiry' })).toHaveCount(0);
   expect(submittedPayload).toMatchObject({
     name: 'Test Client',
     email: 'client@example.com',
@@ -117,6 +118,36 @@ test('mobile hero places the featured build below the headline and actions', asy
   await expect(page.getByTestId('featured-build-mobile')).toBeVisible();
   expect(actionsBox.y).toBeGreaterThan(headingBox.y + headingBox.height - 1);
   expect(featuredBox.y).toBeGreaterThan(actionsBox.y + actionsBox.height - 1);
+});
+
+test('tablet hero keeps the featured build after the headline and actions', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Tablet layout is tested in the desktop browser context.');
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto('/en');
+
+  const headingBox = await page.locator('#top h1').boundingBox();
+  const actionsBox = await page.getByTestId('hero-actions').boundingBox();
+  const featured = page.getByTestId('featured-build-mobile');
+  const featuredBox = await featured.boundingBox();
+
+  await expect(featured).toBeVisible();
+  if (!headingBox || !actionsBox || !featuredBox) {
+    throw new Error('Expected tablet hero elements to have visible layout boxes.');
+  }
+  expect(actionsBox.y).toBeGreaterThan(headingBox.y + headingBox.height - 1);
+  expect(featuredBox.y).toBeGreaterThan(actionsBox.y + actionsBox.height - 1);
+});
+
+test('Process steps become visible after direct anchor navigation and scrolling', async ({ page }) => {
+  await page.goto('/en#process');
+  const steps = page.locator('#process article');
+  await expect(steps).toHaveCount(4);
+
+  for (let index = 0; index < await steps.count(); index += 1) {
+    const step = steps.nth(index);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toHaveCSS('opacity', '1');
+  }
 });
 
 test('mobile navigation opens, navigates to contact, and closes', async ({ page, isMobile }) => {
