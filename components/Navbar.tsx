@@ -97,7 +97,7 @@ export function Navbar({ dict }: NavbarProps) {
             aria-current={dict.lang === 'en' ? 'page' : undefined}
             className={`relative z-[2] text-xs px-2.5 py-1.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 ${
               dict.lang === 'en'
-                ? 'text-[var(--ink)] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
+                ? 'text-[var(--black)] bg-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,244,235,0.35)]'
                 : 'text-[var(--silver)] hover:text-[var(--ink)]'
             }`}
           >
@@ -109,7 +109,7 @@ export function Navbar({ dict }: NavbarProps) {
             aria-current={dict.lang === 'fr' ? 'page' : undefined}
             className={`relative z-[2] text-xs px-2.5 py-1.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 ${
               dict.lang === 'fr'
-                ? 'text-[var(--ink)] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
+                ? 'text-[var(--black)] bg-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,244,235,0.35)]'
                 : 'text-[var(--silver)] hover:text-[var(--ink)]'
             }`}
           >
@@ -176,7 +176,7 @@ export function Navbar({ dict }: NavbarProps) {
                 aria-current={dict.lang === 'en' ? 'page' : undefined}
                 className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${
                   dict.lang === 'en'
-                    ? 'text-[var(--ink)] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35'
+                    ? 'text-[var(--black)] bg-[var(--accent)]'
                     : 'text-[var(--silver)]'
                 }`}
               >
@@ -189,7 +189,7 @@ export function Navbar({ dict }: NavbarProps) {
                 aria-current={dict.lang === 'fr' ? 'page' : undefined}
                 className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${
                   dict.lang === 'fr'
-                    ? 'text-[var(--ink)] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35'
+                    ? 'text-[var(--black)] bg-[var(--accent)]'
                     : 'text-[var(--silver)]'
                 }`}
               >
