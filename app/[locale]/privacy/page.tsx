@@ -42,13 +42,13 @@ export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
         <div className="flex items-center gap-4">
           <Link
             href={`/${altLocale}/privacy`}
-            className="text-[13px] text-[#8db4ff] hover:text-[#f3f2ee] transition-colors"
+            className="text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors"
           >
             {locale === 'en' ? 'Français' : 'English'}
           </Link>
           <Link
             href={`/${locale}`}
-            className="inline-flex items-center gap-2 text-[14px] text-[#f3f2ee] hover:text-[#8db4ff] transition-colors"
+            className="inline-flex items-center gap-2 text-[14px] text-[var(--ink)] hover:text-[var(--accent-soft)] transition-colors"
           >
             <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             <span>{dict.legalPages.backHome}</span>
@@ -66,10 +66,10 @@ export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
               key={sec.heading}
               className="glass-surface rounded-[var(--r-g)] p-6 md:p-8 border border-transparent"
             >
-              <h2 className="font-display font-normal text-[26px] text-[#f3f2ee] mt-0 mb-3">
+              <h2 className="font-display font-normal text-[26px] text-[var(--ink)] mt-0 mb-3">
                 {sec.heading}
               </h2>
-              <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-[#bdbcb6]">
+              <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-[var(--silver)]">
                 {sec.paragraphs.map((p) => (
                   <p key={p} className="m-0">
                     {p}
