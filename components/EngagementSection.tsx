@@ -27,7 +27,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
-        <span className="studio-label text-[#bdbcb6]">{dict.engagement.marketLabel}</span>
+        <span className="studio-label text-[var(--silver)]">{dict.engagement.marketLabel}</span>
         <div
           role="group"
           aria-label={dict.engagement.marketLabel}
@@ -37,7 +37,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
             type="button"
             aria-pressed={market === 'algeria'}
             onClick={() => setMarket('algeria')}
-            className={`rounded-full px-4 py-2 text-xs transition-colors ${market === 'algeria' ? 'bg-[#2f7bff] text-white' : 'text-[#bdbcb6] hover:text-white'}`}
+            className={`rounded-full px-4 py-2 text-xs transition-colors ${market === 'algeria' ? 'bg-[var(--accent)] text-[var(--black)]' : 'text-[var(--silver)] hover:text-white'}`}
           >
             {dict.engagement.algeriaLabel}
           </button>
@@ -45,7 +45,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
             type="button"
             aria-pressed={market === 'international'}
             onClick={() => setMarket('international')}
-            className={`rounded-full px-4 py-2 text-xs transition-colors ${market === 'international' ? 'bg-[#2f7bff] text-white' : 'text-[#bdbcb6] hover:text-white'}`}
+            className={`rounded-full px-4 py-2 text-xs transition-colors ${market === 'international' ? 'bg-[var(--accent)] text-[var(--black)]' : 'text-[var(--silver)] hover:text-white'}`}
           >
             {dict.engagement.internationalLabel}
           </button>
@@ -68,12 +68,12 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1.5 min-w-0">
                 <span className="studio-label">{plan.category}</span>
-                <h3 className="font-display font-normal text-[clamp(24px,2vw,32px)] leading-[1.12] text-[#f3f2ee] m-0">
+                <h3 className="font-display font-normal text-[clamp(24px,2vw,32px)] leading-[1.12] text-[var(--ink)] m-0">
                   {plan.name}
                 </h3>
               </div>
               {plan.badge && (
-                <span className="shrink-0 bg-[#2f7bff] text-white text-[11.5px] font-medium px-3 py-1 rounded-full shadow-md">
+                <span className="shrink-0 bg-[var(--accent)] text-[var(--black)] text-[11.5px] font-medium px-3 py-1 rounded-full shadow-md">
                   {plan.badge}
                 </span>
               )}
@@ -84,14 +84,14 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
                 className={`font-display font-normal text-[clamp(22px,1.85vw,28px)] leading-[1.12] tracking-[-0.015em] ${
                   plan.featured
                     ? 'bg-gradient-to-b from-white via-white to-[#8db4ff] bg-clip-text text-transparent'
-                    : 'text-[#f3f2ee]'
+                    : 'text-[var(--ink)]'
                 }`}
               >
                 {market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}
               </strong>
             </div>
 
-            <p className="m-0 text-[13.5px] text-[#bdbcb6] flex items-center gap-2.5 leading-[1.5]">
+            <p className="m-0 text-[13.5px] text-[var(--silver)] flex items-center gap-2.5 leading-[1.5]">
               <span className="w-4 h-px bg-[#bdbcb6] shrink-0" aria-hidden="true" />
               <span>{plan.summary}</span>
             </p>
@@ -100,10 +100,10 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
               {plan.features.map((feat) => (
                 <li
                   key={feat}
-                  className="flex items-start gap-3 text-[14.5px] text-[#f3f2ee] leading-[1.48]"
+                  className="flex items-start gap-3 text-[14.5px] text-[var(--ink)] leading-[1.48]"
                 >
                   <Check
-                    className="w-4 h-4 text-[#2f7bff] shrink-0 mt-0.5"
+                    className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
                   <span>{feat}</span>
@@ -133,17 +133,17 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
           <span className="studio-label">
             {dict.lang === 'fr' ? 'BOUTIQUE EN LIGNE · SUR MESURE' : 'E-COMMERCE · CUSTOM SCOPE'}
           </span>
-          <h3 className="font-display font-normal text-[clamp(28px,3vw,42px)] leading-[1.08] tracking-[-0.02em] text-[#f3f2ee] mt-3 mb-2">
+          <h3 className="font-display font-normal text-[clamp(28px,3vw,42px)] leading-[1.08] tracking-[-0.02em] text-[var(--ink)] mt-3 mb-2">
             {dict.lang === 'fr' ? 'Vous lancez une boutique en ligne ?' : 'Need an online store?'}
           </h3>
-          <p className="m-0 text-[14.5px] leading-[1.65] text-[#c9c7c0]">
+          <p className="m-0 text-[14.5px] leading-[1.65] text-[var(--silver)]">
             {dict.lang === 'fr'
               ? 'Une boutique sur mesure, cadrée selon votre catalogue, votre parcours de commande et vos besoins opérationnels.'
               : 'A custom storefront scoped around your catalogue, checkout requirements and day-to-day operating workflow.'}
           </p>
         </div>
         <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row md:items-end md:text-end gap-4 md:gap-3 shrink-0">
-          <strong className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[#f3f2ee] whitespace-nowrap">
+          <strong className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-nowrap">
             {market === 'algeria'
               ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : 'Quoted from 150,000 DZD')
               : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : 'Quoted from $1,200')}
@@ -157,7 +157,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
 
       {/* Scope & Capabilities + Collaboration Principles */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-[clamp(48px,6vw,88px)]">
-        <h3 className="lg:col-span-3 font-display font-normal text-[clamp(26px,2.4vw,36px)] leading-[1.15] text-[#f3f2ee] m-0">
+        <h3 className="lg:col-span-3 font-display font-normal text-[clamp(26px,2.4vw,36px)] leading-[1.15] text-[var(--ink)] m-0">
           {dict.engagement.optionsTitle}
         </h3>
 
@@ -170,8 +170,8 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
                   idx === 0 ? 'border-t' : ''
                 }`}
               >
-                <dt className="text-[#f3f2ee] text-[15px]">{opt.term}</dt>
-                <dd className="m-0 text-[#8db4ff] text-[14px] sm:text-end whitespace-nowrap">
+                <dt className="text-[var(--ink)] text-[15px]">{opt.term}</dt>
+                <dd className="m-0 text-[var(--accent-soft)] text-[14px] sm:text-end whitespace-nowrap">
                   {market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}
                 </dd>
               </div>
@@ -179,31 +179,31 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
           </dl>
 
           <div data-testid="commercial-terms" className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <p className="md:col-span-2 m-0 text-[13.5px] text-[#c9c7c0] leading-[1.65]">
+            <p className="md:col-span-2 m-0 text-[13.5px] text-[var(--silver)] leading-[1.65]">
               {dict.engagement.termsNote}
             </p>
             <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
-              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[#bdbcb6]">
+              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
                 {dict.lang === 'fr' ? 'MODALITÉS DE PAIEMENT' : 'PAYMENT TERMS'}
               </span>
-              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[#f3f2ee]">
+              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
                 {market === 'algeria'
                   ? dict.engagement.paymentTermsAlgeria
                   : dict.engagement.paymentTermsInternational}
               </p>
             </div>
             <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
-              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[#bdbcb6]">
+              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
                 {dict.lang === 'fr' ? 'FRAIS DE TIERS' : 'THIRD-PARTY COSTS'}
               </span>
-              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[#e4e2dc]">
+              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
                 {dict.engagement.thirdPartyNote}
               </p>
             </div>
           </div>
 
           <div className="mt-4">
-            <h4 className="font-mono-code font-normal text-[11px] tracking-[0.14em] uppercase text-[#8f8e88] mb-3.5 m-0">
+            <h4 className="font-mono-code font-normal text-[11px] tracking-[0.14em] uppercase text-[var(--gray)] mb-3.5 m-0">
               {dict.engagement.principlesTitle}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -212,10 +212,10 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
                   key={p.title}
                   className="glass-surface rounded-[16px] p-5 border border-transparent flex flex-col gap-2 min-w-0"
                 >
-                  <b className="font-display font-normal text-[24px] leading-[1.08] text-[#f3f2ee]">
+                  <b className="font-display font-normal text-[24px] leading-[1.08] text-[var(--ink)]">
                     {p.title}
                   </b>
-                  <span className="text-[13.5px] text-[#bdbcb6] leading-[1.52]">
+                  <span className="text-[13.5px] text-[var(--silver)] leading-[1.52]">
                     {p.description}
                   </span>
                 </div>
