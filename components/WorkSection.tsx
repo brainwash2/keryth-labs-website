@@ -29,7 +29,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4 mb-[clamp(36px,5vw,68px)]">
         <a
           href={`#project-${firstClientProject?.num ?? '01'}`}
-          className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)]"
+          className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-soft)]"
         >
           <div className="flex flex-col gap-1 min-w-0">
             <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[var(--ink)]">
@@ -49,7 +49,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
 
         <a
           href={`#project-${firstIndependentProject?.num ?? '03'}`}
-          className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--blue-2)]"
+          className="glass-surface group rounded-[var(--r-g)] p-[clamp(18px,2.2vw,30px)] border border-transparent flex items-center justify-between gap-6 min-w-0 transition-transform duration-300 hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-soft)]"
         >
           <div className="flex flex-col gap-1 min-w-0">
             <span className="font-display text-[clamp(40px,4.5vw,64px)] leading-[0.95] tracking-[-0.03em] tabular-nums text-[var(--ink)]">
