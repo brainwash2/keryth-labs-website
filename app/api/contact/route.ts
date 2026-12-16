@@ -34,8 +34,8 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function getRateLimitKey(request: NextRequest): string {
   return (
-    request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
     request.headers.get('x-real-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
     'unknown'
   );
 }
@@ -100,6 +100,12 @@ export async function POST(request: NextRequest) {
 
   const lang: Locale = payload.lang === 'fr' ? 'fr' : 'en';
   const dict = getDictionary(lang);
+  const hasValidProjectType =
+    typeof payload.projectType === 'string' &&
+    projectTypes.has(payload.projectType as ProjectTypeKey);
+  const hasValidEngagementModel =
+    typeof payload.engagementModel === 'string' &&
+    engagementModels.has(payload.engagementModel as EngagementModelKey);
   const input: EnquiryInput = {
     name: typeof payload.name === 'string' ? payload.name.trim() : '',
     email: typeof payload.email === 'string' ? payload.email.trim() : '',
@@ -126,8 +132,8 @@ export async function POST(request: NextRequest) {
     input.message.length < 15 ||
     input.message.length > 5000 ||
     !input.consent ||
-    !projectTypes.has(input.projectType) ||
-    !engagementModels.has(input.engagementModel)
+    !hasValidProjectType ||
+    !hasValidEngagementModel
   ) {
     return jsonError(400, 'invalid_enquiry', 'Please review the required enquiry fields.');
   }
@@ -173,6 +179,7 @@ export async function POST(request: NextRequest) {
       text: brief,
     }),
     cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
   }).catch(() => null);
 
   if (!resendResponse || !resendResponse.ok) {
