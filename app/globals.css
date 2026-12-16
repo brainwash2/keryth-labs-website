@@ -1114,9 +1114,15 @@ footer {
 @media (max-width: 760px) {
   .case-study-title { max-width: 14ch; }
   .case-study-media {
-    aspect-ratio: 1.12 / 1;
-    min-height: 240px;
+    aspect-ratio: 1.6 / 1;
+    min-height: unset;
     border-radius: 16px;
+  }
+
+  /* Product screenshots are evidence, not decorative cover art: preserve the full UI on phones. */
+  .case-study-media img {
+    object-fit: contain;
+    object-position: center;
   }
   .case-study-overview { grid-template-columns: 1fr; gap: 14px; }
   .case-study-overview > p { max-width: 28ch; }
