@@ -178,7 +178,7 @@ export function ContactSection({
   };
 
   const inputBaseClass =
-    'w-full rounded-[12px] bg-[#050811]/75 border border-[var(--line)] px-4 py-3.5 text-[15px] text-[#f3f2ee] placeholder:text-[#6e6d68] focus:outline-none focus:border-[#2f7bff] focus:ring-1 focus:ring-[#2f7bff]/60 transition-colors';
+    'w-full rounded-[12px] bg-[var(--black)]/75 border border-[var(--line)] px-4 py-3.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/45 transition-colors';
 
   return (
     <section id="contact" data-shape="0" className="sec wrap">
@@ -193,7 +193,7 @@ export function ContactSection({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* Left column: honest studio details */}
         <div className="lg:col-span-5 flex flex-col gap-7 min-w-0">
-          <p className="m-0 text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-[#f3f2ee] max-w-[44ch]">
+          <p className="m-0 text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-[var(--ink)] max-w-[44ch]">
             {dict.contact.intro}
           </p>
 
@@ -203,22 +203,22 @@ export function ContactSection({
                 key={detail.label}
                 className="flex flex-wrap items-baseline justify-between gap-3 py-4 border-b border-[var(--line)]"
               >
-                <dt className="studio-label text-[#8f8e88]">{detail.label}</dt>
-                <dd className="m-0 text-[15px] text-[#f3f2ee]">{detail.value}</dd>
+                <dt className="studio-label text-[var(--gray)]">{detail.label}</dt>
+                <dd className="m-0 text-[15px] text-[var(--ink)]">{detail.value}</dd>
               </div>
             ))}
           </dl>
 
           <div className="flex flex-col gap-3 border-b border-[var(--line)] pb-5">
-            <span className="studio-label text-[#8f8e88]">{dict.contact.directContactLabel}</span>
+            <span className="studio-label text-[var(--gray)]">{dict.contact.directContactLabel}</span>
             {BUSINESS_EMAIL && (
               <a
                 href={`mailto:${BUSINESS_EMAIL}`}
-                className="group inline-flex flex-wrap items-center gap-3 text-[#f3f2ee] transition-colors hover:text-white"
+                className="group inline-flex flex-wrap items-center gap-3 text-[var(--ink)] transition-colors hover:text-white"
               >
-                <Mail className="w-4 h-4 text-[#8db4ff]" aria-hidden="true" />
+                <Mail className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
                 <span className="text-[14px]">{dict.contact.emailLinkLabel}</span>
-                <span className="ms-auto break-all text-[13px] text-[#bdbcb6] group-hover:text-[#f3f2ee]">
+                <span className="ms-auto break-all text-[13px] text-[var(--silver)] group-hover:text-[var(--ink)]">
                   {BUSINESS_EMAIL}
                 </span>
               </a>
@@ -228,11 +228,11 @@ export function ContactSection({
                 href={`https://wa.me/${WHATSAPP_NUMBER}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex flex-wrap items-center gap-3 text-[#f3f2ee] transition-colors hover:text-white"
+                className="group inline-flex flex-wrap items-center gap-3 text-[var(--ink)] transition-colors hover:text-white"
               >
-                <MessageCircle className="w-4 h-4 text-[#8db4ff]" aria-hidden="true" />
+                <MessageCircle className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
                 <span className="text-[14px]">{dict.contact.whatsappLinkLabel}</span>
-                <span className="ms-auto text-[13px] text-[#bdbcb6] group-hover:text-[#f3f2ee]">
+                <span className="ms-auto text-[13px] text-[var(--silver)] group-hover:text-[var(--ink)]">
                   {WHATSAPP_DISPLAY}
                 </span>
               </a>
@@ -240,7 +240,7 @@ export function ContactSection({
           </div>
 
           <div className="glass-surface rounded-[18px] p-5 border border-transparent">
-            <p className="m-0 text-[13.5px] leading-[1.6] text-[#bdbcb6]">
+            <p className="m-0 text-[13.5px] leading-[1.6] text-[var(--silver)]">
               {dict.contact.locationNote}
             </p>
           </div>
@@ -251,16 +251,16 @@ export function ContactSection({
           {preparedBrief ? (
             <div role="region" aria-live="polite" className="flex flex-col gap-5">
               <div className="flex flex-col gap-2 border-b border-[var(--line)] pb-4">
-                <span className="studio-label text-[#5ee1ff]">{dict.contact.label}</span>
-                <h3 className="font-display font-normal text-[clamp(28px,2.8vw,40px)] leading-[1.1] text-[#f3f2ee] m-0">
+                <span className="studio-label text-[var(--accent-pale)]">{dict.contact.label}</span>
+                <h3 className="font-display font-normal text-[clamp(28px,2.8vw,40px)] leading-[1.1] text-[var(--ink)] m-0">
                   {dict.contact.form.preparedTitle}
                 </h3>
-                <p className="m-0 text-[14px] leading-[1.6] text-[#bdbcb6]">
+                <p className="m-0 text-[14px] leading-[1.6] text-[var(--silver)]">
                   {dict.contact.form.preparedNotice}
                 </p>
               </div>
 
-              <pre className="m-0 p-4 rounded-[14px] bg-[#050811]/85 border border-[var(--line)] font-mono-code text-[12.5px] leading-[1.65] text-[#f3f2ee] whitespace-pre-wrap break-words overflow-x-auto">
+              <pre className="m-0 p-4 rounded-[14px] bg-[var(--black)]/85 border border-[var(--line)] font-mono-code text-[12.5px] leading-[1.65] text-[var(--ink)] whitespace-pre-wrap break-words overflow-x-auto">
                 {preparedBrief}
               </pre>
 
@@ -349,7 +349,7 @@ export function ContactSection({
                 <button
                   type="button"
                   onClick={() => onPreparedBriefChange(null)}
-                  className="ms-auto inline-flex items-center gap-2 text-[13.5px] text-[#bdbcb6] hover:text-[#f3f2ee] bg-transparent border-0 cursor-pointer py-2 px-1 transition-colors"
+                  className="ms-auto inline-flex items-center gap-2 text-[13.5px] text-[var(--silver)] hover:text-[var(--ink)] bg-transparent border-0 cursor-pointer py-2 px-1 transition-colors"
                 >
                   <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{dict.contact.form.editButton}</span>
@@ -372,7 +372,7 @@ export function ContactSection({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="enquiry-name" className="studio-label text-[#bdbcb6]">
+                  <label htmlFor="enquiry-name" className="studio-label text-[var(--silver)]">
                     {dict.contact.form.nameLabel} *
                   </label>
                   <input
@@ -404,7 +404,7 @@ export function ContactSection({
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="enquiry-email" className="studio-label text-[#bdbcb6]">
+                  <label htmlFor="enquiry-email" className="studio-label text-[var(--silver)]">
                     {dict.contact.form.emailLabel} *
                   </label>
                   <input
@@ -437,7 +437,7 @@ export function ContactSection({
               </div>
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="enquiry-company" className="studio-label text-[#bdbcb6]">
+                <label htmlFor="enquiry-company" className="studio-label text-[var(--silver)]">
                   {dict.contact.form.companyLabel}
                 </label>
                 <input
@@ -454,7 +454,7 @@ export function ContactSection({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="enquiry-project-type" className="studio-label text-[#bdbcb6]">
+                  <label htmlFor="enquiry-project-type" className="studio-label text-[var(--silver)]">
                     {dict.contact.form.projectTypeLabel}
                   </label>
                   <div className="relative min-w-0">
@@ -466,17 +466,17 @@ export function ContactSection({
                       className={`${inputBaseClass} cursor-pointer appearance-none pe-11 text-[14px]`}
                     >
                       {dict.contact.form.projectTypes.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
+                        <option key={opt.value} value={opt.value} className="bg-[var(--coal)] text-[var(--ink)]">
                           {opt.label}
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8e88]" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
                   </div>
                 </div>
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="enquiry-engagement" className="studio-label text-[#bdbcb6]">
+                  <label htmlFor="enquiry-engagement" className="studio-label text-[var(--silver)]">
                     {dict.contact.form.engagementLabel}
                   </label>
                   <div className="relative min-w-0">
@@ -488,18 +488,18 @@ export function ContactSection({
                       className={`${inputBaseClass} cursor-pointer appearance-none pe-11 text-[14px]`}
                     >
                       {dict.contact.form.engagementOptions.map((opt) => (
-                        <option key={opt.value} value={opt.value} className="bg-[#0a0f1e] text-[#f3f2ee]">
+                        <option key={opt.value} value={opt.value} className="bg-[var(--coal)] text-[var(--ink)]">
                           {opt.label}
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8f8e88]" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
                   </div>
                 </div>
               </div>
 
               <div className="flex flex-col gap-2">
-                <label htmlFor="enquiry-message" className="studio-label text-[#bdbcb6]">
+                <label htmlFor="enquiry-message" className="studio-label text-[var(--silver)]">
                   {dict.contact.form.messageLabel} *
                 </label>
                 <textarea
@@ -530,7 +530,7 @@ export function ContactSection({
               </div>
 
               <div className="flex flex-col gap-2">
-                <label className="flex items-start gap-3 cursor-pointer text-[13.5px] leading-[1.55] text-[#bdbcb6]">
+                <label className="flex items-start gap-3 cursor-pointer text-[13.5px] leading-[1.55] text-[var(--silver)]">
                   <input
                     id="enquiry-consent"
                     type="checkbox"
@@ -541,13 +541,13 @@ export function ContactSection({
                     }}
                     aria-invalid={Boolean(errors.consent)}
                     aria-describedby={errors.consent ? 'enquiry-consent-error' : undefined}
-                    className="mt-1 w-4 h-4 accent-[#2f7bff] shrink-0 cursor-pointer"
+                    className="mt-1 w-4 h-4 accent-[var(--accent)] shrink-0 cursor-pointer"
                   />
                   <span>
                     {dict.contact.form.consentText}{' '}
                     <Link
                       href={`/${dict.lang}/privacy`}
-                      className="text-[#8db4ff] underline underline-offset-4 hover:text-[#f3f2ee]"
+                      className="text-[var(--accent-soft)] underline underline-offset-4 hover:text-[var(--ink)]"
                     >
                       {dict.contact.form.consentLinkText}
                     </Link>
@@ -574,7 +574,7 @@ export function ContactSection({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="text-[13.5px] text-[#8f8e88] hover:text-[#f3f2ee] bg-transparent border-0 cursor-pointer py-2 px-1 transition-colors"
+                  className="text-[13.5px] text-[var(--gray)] hover:text-[var(--ink)] bg-transparent border-0 cursor-pointer py-2 px-1 transition-colors"
                 >
                   {dict.contact.form.resetLabel}
                 </button>
