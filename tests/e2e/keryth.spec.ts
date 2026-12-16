@@ -141,3 +141,38 @@ test('mobile layout has no document-level horizontal overflow', async ({ page, i
   expect(dimensions.content, `Horizontal overflow: viewport=${dimensions.viewport}px, content=${dimensions.content}px`)
     .toBeLessThanOrEqual(dimensions.viewport + 1);
 });
+
+
+test('contact API rejects invalid project and engagement values', async ({ request }) => {
+  const response = await request.post('/api/contact', {
+    data: {
+      name: 'Test Client',
+      email: 'client@example.com',
+      company: '',
+      projectType: 'not-a-real-project-type',
+      engagementModel: 'invalid-model',
+      message: 'We need a responsive business website with a clear service catalogue.',
+      consent: true,
+      lang: 'en',
+    },
+  });
+  expect(response.status()).toBe(400);
+  await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
+});
+
+test('contact API reports missing Resend configuration rather than claiming delivery', async ({ request }) => {
+  const response = await request.post('/api/contact', {
+    data: {
+      name: 'Test Client',
+      email: 'client@example.com',
+      company: 'Example Ltd',
+      projectType: 'custom-software',
+      engagementModel: 'focused',
+      message: 'We need a responsive business website with a clear service catalogue.',
+      consent: true,
+      lang: 'en',
+    },
+  });
+  expect(response.status()).toBe(503);
+  await expect(response.json()).resolves.toMatchObject({ code: 'email_not_configured' });
+});
