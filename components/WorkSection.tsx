@@ -110,7 +110,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                 }`}
               >
                 <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
-                  <span className="font-mono-code text-[11px] tracking-[0.14em] text-[#8db4ff] tabular-nums">
+                  <span className="font-mono-code text-[11px] tracking-[0.14em] text-[#bdbcb6] tabular-nums">
                     {project.num}
                   </span>
                   <span
@@ -141,7 +141,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   {project.description}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#8db4ff]">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[#bdbcb6]">
                   {project.capabilities.map((cap, capIdx) => (
                     <span key={cap} className="inline-flex items-center gap-2">
                       {capIdx > 0 && (
@@ -158,11 +158,11 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   href={project.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="self-start inline-flex items-center gap-2 text-[14px] text-[#f3f2ee] pt-1 pb-1.5 border-b border-[var(--line-2)] hover:border-[#f3f2ee] transition-colors group"
+                  className="k-btn k-btn-solid self-start mt-1"
                 >
                   <span>{project.ctaLabel}</span>
                   <ArrowUpRight
-                    className="w-4 h-4 text-[#8db4ff] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    className="w-4 h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
                     aria-hidden="true"
                   />
                 </a>
