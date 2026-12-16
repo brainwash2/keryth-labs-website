@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, Check, Copy, Download, RotateCcw } from 'lucide-react';
+import { ArrowRight, Check, Copy, Download, Mail, RotateCcw } from 'lucide-react';
 import {
   formatEnquiryBrief,
   validateEnquiry,
@@ -11,6 +11,7 @@ import {
   type ProjectTypeKey,
 } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
+import { BUSINESS_EMAIL, buildEnquiryMailto } from '@/lib/contact';
 
 interface ContactSectionProps {
   dict: SiteDictionary;
@@ -162,6 +163,20 @@ export function ContactSection({
             ))}
           </dl>
 
+          <div className="flex flex-col gap-2.5 border-b border-[var(--line)] pb-5">
+            <span className="studio-label text-[#8f8e88]">{dict.contact.directContactLabel}</span>
+            <a
+              href={`mailto:${BUSINESS_EMAIL}`}
+              className="group inline-flex flex-wrap items-center gap-3 text-[#f3f2ee] transition-colors hover:text-white"
+            >
+              <Mail className="w-4 h-4 text-[#8db4ff]" aria-hidden="true" />
+              <span className="text-[14px]">{dict.contact.emailLinkLabel}</span>
+              <span className="ms-auto break-all text-[13px] text-[#bdbcb6] group-hover:text-[#f3f2ee]">
+                {BUSINESS_EMAIL}
+              </span>
+            </a>
+          </div>
+
           <div className="glass-surface rounded-[18px] p-5 border border-transparent">
             <p className="m-0 text-[13.5px] leading-[1.6] text-[#bdbcb6]">
               {dict.contact.locationNote}
@@ -188,10 +203,18 @@ export function ContactSection({
               </pre>
 
               <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={buildEnquiryMailto(preparedBrief)}
+                  className="k-btn k-btn-solid w-full sm:w-auto"
+                >
+                  <Mail className="w-4 h-4" aria-hidden="true" />
+                  <span>{dict.contact.form.sendEmailButton}</span>
+                </a>
+
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="k-btn k-btn-solid"
+                  className="k-btn k-btn-ghost glass-surface"
                 >
                   {copied ? (
                     <Check className="w-4 h-4" aria-hidden="true" />
