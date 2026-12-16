@@ -2,23 +2,31 @@
 @import "tw-animate-css";
 
 :root {
-  --black: #050811;
-  --font-serif: "Bodoni Moda Variable";
-  --font-sans: "Plus Jakarta Sans Variable";
-  --font-mono: "JetBrains Mono Variable";
-  --coal: #0a0f1e;
-  --raise: #0e1528;
-  --ink: #f3f2ee;
-  --silver: #bdbcb6;
-  --gray: #8f8e88;
-  --dim: #6e6d68;
-  --line: rgba(150, 180, 255, 0.14);
-  --line-2: rgba(150, 180, 255, 0.28);
-  --blue: #2f7bff;
-  --blue-2: #8db4ff;
-  --blue-3: #5ee1ff;
-  --blue-glow: rgba(47, 123, 255, 0.5);
-  --g-tint: rgba(16, 26, 52, 0.5);
+  /* KERYTH LABS — warm industrial palette */
+  --obsidian: #17191D;
+  --limestone: #EEECE5;
+  --copper: #C77C53;
+  --slate: #858A8E;
+
+  /* Functional surface and type tokens */
+  --black: var(--obsidian);
+  --coal: #202328;
+  --raise: #292D32;
+  --ink: var(--limestone);
+  --silver: #BDB7AE;
+  --gray: #938C83;
+  --dim: #716B63;
+  --line: rgba(238, 236, 229, 0.12);
+  --line-2: rgba(199, 124, 83, 0.30);
+
+  /* One signature accent, with restrained tonal steps */
+  --accent: var(--copper);
+  --accent-soft: #D99A76;
+  --accent-pale: #E9C8B3;
+  --accent-deep: #A65F3D;
+  --accent-glow: rgba(199, 124, 83, 0.28);
+
+  --g-tint: rgba(42, 36, 32, 0.48);
   --g-blur: 22px;
   --r-g: 22px;
   --ease: cubic-bezier(0.19, 1, 0.22, 1);
@@ -60,8 +68,8 @@ body::before {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(70% 45% at 85% -5%, rgba(47, 123, 255, 0.22), transparent 70%),
-    radial-gradient(60% 40% at -5% 105%, rgba(70, 80, 255, 0.16), transparent 70%);
+    radial-gradient(70% 45% at 85% -5%, rgba(199, 124, 83, 0.17), transparent 70%),
+    radial-gradient(60% 40% at -5% 105%, rgba(132, 103, 82, 0.11), transparent 70%);
 }
 
 a {
@@ -103,7 +111,7 @@ textarea {
   font-size: 11px;
   letter-spacing: var(--track);
   text-transform: uppercase;
-  color: var(--blue-2);
+  color: var(--accent-soft);
 }
 
 .font-display {
@@ -171,9 +179,9 @@ footer {
   padding: 1px;
   pointer-events: none;
   background:
-    radial-gradient(240px circle at var(--mx, 22%) var(--my, -40%), rgba(190, 215, 255, 0.85), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(150deg, rgba(170, 200, 255, 0.55), rgba(120, 160, 255, 0.12) 24%, rgba(120, 160, 255, 0.04) 50%, rgba(120, 160, 255, 0.16) 78%, rgba(150, 190, 255, 0.45)),
-    conic-gradient(from 210deg, rgba(47, 123, 255, 0.35), rgba(94, 225, 255, 0.3), rgba(120, 110, 255, 0.32), rgba(47, 123, 255, 0.35));
+    radial-gradient(240px circle at var(--mx, 22%) var(--my, -40%), rgba(233, 200, 179, 0.66), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(150deg, rgba(221, 160, 126, 0.48), rgba(199, 124, 83, 0.14) 24%, rgba(199, 124, 83, 0.035) 50%, rgba(199, 124, 83, 0.14) 78%, rgba(233, 200, 179, 0.38)),
+    conic-gradient(from 210deg, rgba(199, 124, 83, 0.24), rgba(233, 200, 179, 0.22), rgba(133, 138, 142, 0.16), rgba(199, 124, 83, 0.24));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -212,7 +220,7 @@ footer {
   background:
     radial-gradient(380px circle at var(--mx, 22%) var(--my, -40%), rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0) 62%),
     linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.012) 32%, rgba(255, 255, 255, 0) 58%, rgba(255, 255, 255, 0.03)),
-    rgba(10, 16, 34, 0.72);
+    rgba(23, 25, 29, 0.82);
   -webkit-backdrop-filter: blur(var(--g-blur)) saturate(1.7);
   backdrop-filter: blur(var(--g-blur)) saturate(1.7);
   box-shadow:
@@ -223,8 +231,8 @@ footer {
 .site-nav::after {
   padding: 1px;
   background:
-    radial-gradient(240px circle at var(--mx, 22%) var(--my, -40%), rgba(190, 215, 255, 0.85), rgba(255, 255, 255, 0) 70%),
-    linear-gradient(150deg, rgba(170, 200, 255, 0.48), rgba(120, 160, 255, 0.12) 24%, rgba(120, 160, 255, 0.04) 50%, rgba(120, 160, 255, 0.16) 78%, rgba(150, 190, 255, 0.42));
+    radial-gradient(240px circle at var(--mx, 22%) var(--my, -40%), rgba(233, 200, 179, 0.62), rgba(255, 255, 255, 0) 70%),
+    linear-gradient(150deg, rgba(221, 160, 126, 0.42), rgba(199, 124, 83, 0.12) 24%, rgba(199, 124, 83, 0.03) 50%, rgba(199, 124, 83, 0.12) 78%, rgba(233, 200, 179, 0.34));
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -257,14 +265,14 @@ footer {
   inset-inline: 0;
   bottom: 0;
   height: 1px;
-  background: var(--blue);
+  background: var(--accent);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.45s var(--ease);
 }
 
 .nav-links a:hover {
-  color: var(--blue-2);
+  color: var(--accent-soft);
 }
 
 .nav-links a:hover::after {
@@ -290,7 +298,7 @@ footer {
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  border: 1px solid rgba(150, 190, 255, 0.55);
+  border: 1px solid rgba(221, 160, 126, 0.55);
   transition: color 0.45s var(--ease), border-color 0.3s ease, transform 0.25s var(--ease), box-shadow 0.35s ease;
 }
 
@@ -299,13 +307,13 @@ footer {
 }
 
 .k-btn-solid {
-  background: linear-gradient(180deg, #5c98ff 0%, var(--blue) 55%, #1d5ee2 100%);
-  color: #fff;
+  background: linear-gradient(180deg, #D99A76 0%, var(--accent) 58%, var(--accent-deep) 100%);
+  color: var(--black);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 6px rgba(0, 20, 80, 0.35),
-    0 0 0 1px rgba(47, 123, 255, 0.3),
-    0 14px 38px -10px var(--blue-glow);
+    inset 0 1px 0 rgba(255, 244, 235, 0.42),
+    inset 0 -2px 6px rgba(78, 39, 22, 0.22),
+    0 0 0 1px rgba(199, 124, 83, 0.22),
+    0 14px 34px -12px var(--accent-glow);
 }
 
 .k-btn-solid::before {
@@ -314,7 +322,7 @@ footer {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: linear-gradient(180deg, #ffffff, #e4edff);
+  background: linear-gradient(180deg, #F5EDE4, #E7D6C7);
   transform: translateY(102%);
   transition: transform 0.55s var(--ease);
 }
@@ -324,9 +332,9 @@ footer {
 }
 
 .k-btn-solid:hover {
-  color: #0a1a3f;
-  border-color: #ffffff;
-  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5), 0 18px 46px -10px var(--blue-glow);
+  color: var(--black);
+  border-color: var(--limestone);
+  box-shadow: 0 0 0 1px rgba(238, 236, 229, 0.36), 0 18px 42px -12px var(--accent-glow);
 }
 
 @media (hover: none) {
@@ -335,13 +343,13 @@ footer {
   }
 
   .k-btn-solid:hover {
-    color: #fff;
-    border-color: rgba(150, 190, 255, 0.55);
+    color: var(--black);
+    border-color: rgba(221, 160, 126, 0.55);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.45),
-      inset 0 -2px 6px rgba(0, 20, 80, 0.35),
-      0 0 0 1px rgba(47, 123, 255, 0.3),
-      0 14px 38px -10px var(--blue-glow);
+      inset 0 1px 0 rgba(255, 244, 235, 0.42),
+      inset 0 -2px 6px rgba(78, 39, 22, 0.22),
+      0 0 0 1px rgba(199, 124, 83, 0.22),
+      0 14px 34px -12px var(--accent-glow);
   }
 }
 
@@ -379,13 +387,13 @@ footer {
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #5c98ff 0%, var(--blue) 55%, #1d5ee2 100%);
-  color: #fff;
-  border: 1px solid rgba(150, 190, 255, 0.55);
+  background: linear-gradient(180deg, #D99A76 0%, var(--accent) 58%, var(--accent-deep) 100%);
+  color: var(--black);
+  border: 1px solid rgba(233, 200, 179, 0.62);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.45),
-    inset 0 -2px 6px rgba(0, 20, 80, 0.35),
-    0 12px 30px -10px var(--blue-glow);
+    inset 0 1px 0 rgba(255, 244, 235, 0.42),
+    inset 0 -2px 6px rgba(78, 39, 22, 0.22),
+    0 12px 28px -10px var(--accent-glow);
   transition: filter 0.25s ease, transform 0.25s ease;
 }
 
@@ -407,9 +415,9 @@ footer {
   justify-content: flex-end;
   padding-block: calc(var(--nav-h) + 40px) 28px;
   background:
-    radial-gradient(48% 52% at 80% 30%, rgba(47, 123, 255, 0.34), transparent 70%),
-    radial-gradient(30% 34% at 64% 62%, rgba(94, 225, 255, 0.12), transparent 70%),
-    radial-gradient(45% 40% at 6% 92%, rgba(80, 70, 255, 0.2), transparent 70%);
+    radial-gradient(48% 52% at 80% 30%, rgba(199, 124, 83, 0.24), transparent 70%),
+    radial-gradient(30% 34% at 64% 62%, rgba(221, 160, 126, 0.09), transparent 70%),
+    radial-gradient(45% 40% at 6% 92%, rgba(112, 91, 75, 0.12), transparent 70%);
 }
 
 .hero-section::before {
@@ -419,8 +427,8 @@ footer {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(rgba(130, 165, 255, 0.075) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(130, 165, 255, 0.075) 1px, transparent 1px);
+    linear-gradient(rgba(199, 124, 83, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(199, 124, 83, 0.055) 1px, transparent 1px);
   background-size: 64px 64px;
   -webkit-mask: radial-gradient(65% 60% at 62% 38%, #000, transparent 78%);
   mask: radial-gradient(65% 60% at 62% 38%, #000, transparent 78%);
@@ -440,7 +448,7 @@ footer {
 .h-sec em {
   font-style: italic;
   color: transparent;
-  background-image: linear-gradient(100deg, var(--blue-2) 0%, var(--blue) 30%, var(--blue-3) 52%, var(--blue) 74%, var(--blue-2) 100%);
+  background-image: linear-gradient(100deg, var(--accent-soft) 0%, var(--accent) 30%, var(--accent-pale) 52%, var(--accent) 74%, var(--accent-soft) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   background-size: 200% 100%;
@@ -481,7 +489,7 @@ footer {
   inset-inline: 0;
   top: 0;
   height: 42%;
-  background: var(--blue);
+  background: var(--accent);
   animation: drip 2s var(--ease) infinite;
 }
 
@@ -499,7 +507,7 @@ footer {
   border-block: 1px solid var(--line);
   padding-block: clamp(18px, 2.4vw, 30px);
   overflow: hidden;
-  background: rgba(5, 8, 17, 0.55);
+  background: rgba(23, 25, 29, 0.62);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
 }
@@ -524,7 +532,7 @@ footer {
 .mq-item-outline b {
   font-weight: 400;
   color: transparent;
-  -webkit-text-stroke: 1px var(--blue-2);
+  -webkit-text-stroke: 1px var(--accent-soft);
 }
 
 .mq-item-solid b {
@@ -535,7 +543,7 @@ footer {
 .mq-sep {
   font-style: normal;
   font-size: 0.38em;
-  color: var(--blue);
+  color: var(--accent);
 }
 
 /* ---------- sections ---------- */
@@ -564,7 +572,7 @@ footer {
   content: "";
   width: 14px;
   height: 1px;
-  background: var(--blue);
+  background: var(--accent);
   display: inline-block;
 }
 
@@ -599,7 +607,7 @@ footer {
   overflow: hidden;
   background: var(--coal);
   border-radius: 16px;
-  box-shadow: 0 0 0 1px rgba(130, 165, 255, 0.16), 0 50px 100px -50px rgba(47, 123, 255, 0.52);
+  box-shadow: 0 0 0 1px rgba(199, 124, 83, 0.18), 0 42px 84px -54px rgba(74, 46, 31, 0.42);
 }
 
 .proj-media img {
@@ -616,9 +624,9 @@ footer {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(160deg, rgba(60, 130, 255, 0.82), rgba(20, 40, 120, 0.72));
+  background: linear-gradient(160deg, rgba(199, 124, 83, 0.46), rgba(79, 57, 43, 0.30));
   mix-blend-mode: color;
-  opacity: 0.65;
+  opacity: 0.38;
   transition: opacity 0.9s var(--ease);
 }
 
@@ -670,7 +678,7 @@ footer {
 
 /* ---------- featured engagement card animated edge ---------- */
 .plan-feat {
-  --g-tint: rgba(26, 52, 120, 0.5);
+  --g-tint: rgba(73, 48, 34, 0.34);
 }
 
 .plan-feat::after {
@@ -683,9 +691,9 @@ footer {
   background: linear-gradient(
       120deg,
       transparent 20%,
-      var(--blue) 42%,
+      var(--accent) 42%,
       rgba(255, 255, 255, 0.9) 50%,
-      var(--blue) 58%,
+      var(--accent) 58%,
       transparent 80%
     )
     0 0 / 250% 100%;
@@ -712,7 +720,7 @@ footer {
   font-size: clamp(60px, 16vw, 310px);
   margin: 0 0 clamp(30px, 4vw, 50px);
   color: transparent;
-  -webkit-text-stroke: 1px rgba(130, 165, 255, 0.4);
+  -webkit-text-stroke: 1px rgba(199, 124, 83, 0.42);
   user-select: none;
   overflow: hidden;
   padding-block: 0.04em 0.1em;
@@ -723,7 +731,7 @@ footer {
   position: fixed;
   inset: 0;
   z-index: 95;
-  background: rgba(5, 8, 17, 0.86);
+  background: rgba(23, 25, 29, 0.94);
   -webkit-backdrop-filter: blur(28px) saturate(1.5);
   backdrop-filter: blur(28px) saturate(1.5);
   padding: calc(var(--nav-h) + 24px) var(--gutter) 28px;
