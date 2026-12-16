@@ -217,9 +217,6 @@ test('French e-commerce offer keeps its localized price and call to action', asy
 
   await expect(offer).toContainText('Sur devis, dès 150 000 DZD');
   await page.locator('#engagement').getByRole('button', { name: 'International · USD' }).click();
-  await expect(offer).toContainText('Sur devis, dès 1 200 ;
-  await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
-});
-);
+  await expect(offer).toContainText('Sur devis, dès 1 200 $');
   await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
 });
