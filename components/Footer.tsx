@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { ArrowUp } from 'lucide-react';
+import { BUSINESS_EMAIL } from '@/lib/contact';
 import { BrandMark } from './BrandMark';
 import type { SiteDictionary } from '@/lib/i18n';
 
@@ -77,6 +78,13 @@ export function Footer({ dict }: FooterProps) {
         <div className="md:col-span-4 flex flex-col gap-3">
           <a href="#top" aria-label="KERYTH LABS" className="self-start">
             <BrandMark />
+          </a>
+          <span className="studio-label text-[#8f8e88]">{dict.footer.directLabel}</span>
+          <a
+            href={`mailto:${BUSINESS_EMAIL}`}
+            className="text-[14px] text-[#bdbcb6] hover:text-[#f3f2ee] transition-colors break-all"
+          >
+            {BUSINESS_EMAIL}
           </a>
           <p className="m-0 text-[13.5px] text-[#8f8e88] max-w-[34ch]">
             {dict.hero.availability}
