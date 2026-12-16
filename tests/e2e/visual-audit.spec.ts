@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
 const sectionTargets = [
   { name: 'hero', selector: '#top' },
@@ -13,8 +13,8 @@ const sectionTargets = [
 ] as const;
 
 async function captureSection(
-  page: Parameters<typeof test>[0] extends never ? never : import('@playwright/test').Page,
-  testInfo: import('@playwright/test').TestInfo,
+  page: Page,
+  testInfo: TestInfo,
   locale: 'en' | 'fr',
   device: string,
   sectionName: string,
@@ -79,24 +79,15 @@ test('captures visual audit evidence across locales and viewport sizes', async (
   await page.setViewportSize({ width: 360, height: 800 });
   await page.goto('/en');
   await page.route('**/api/contact', async (route) => {
-    const mode = route.request().headers()['x-qa-response-mode'];
-    if (mode === 'success') {
-      await route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ ok: true }),
-      });
-    } else {
-      await route.fulfill({
-        status: 503,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          ok: false,
-          code: 'email_not_configured',
-          error: 'Email delivery is not configured.',
-        }),
-      });
-    }
+    await route.fulfill({
+      status: 503,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        ok: false,
+        code: 'email_not_configured',
+        error: 'Email delivery is not configured.',
+      }),
+    });
   });
 
   const fillEnquiry = async () => {
@@ -125,7 +116,7 @@ test('captures visual audit evidence across locales and viewport sizes', async (
   await page.locator('#contact form').getByRole('button', { name: 'Prepare project brief' }).click();
   panel = page.locator('#contact [aria-live="polite"]');
 
-  // Replace the route with a success response for the second, separate UI state.
+  // Replace the route with a successful mocked response for a separate UI state.
   await page.unroute('**/api/contact');
   await page.route('**/api/contact', async (route) => {
     await route.fulfill({
