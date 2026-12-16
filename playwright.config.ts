@@ -32,5 +32,9 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
+    env: {
+      NEXT_PUBLIC_BUSINESS_EMAIL: 'studio@example.test',
+      NEXT_PUBLIC_WHATSAPP_NUMBER: '213555123456',
+    },
   },
 });
