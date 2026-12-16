@@ -50,7 +50,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
     <section id="top" data-shape="0" className="hero-section wrap">
       <div className="hidden md:flex flex-wrap items-center justify-between gap-x-7 gap-y-4 mb-[clamp(18px,3vw,34px)]">
         <p className="studio-label max-w-[52ch] m-0">{dict.hero.eyebrow}</p>
-        {featuredBuildCard('w-auto')}
+        <div className="hidden lg:block">{featuredBuildCard('w-auto')}</div>
       </div>
 
       <motion.h1
@@ -94,7 +94,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
         </motion.div>
       </div>
 
-      {featuredBuildCard('md:hidden mt-7 w-full', 'featured-build-mobile')}
+      {featuredBuildCard('lg:hidden mt-7 w-full', 'featured-build-mobile')}
 
       <div className="flex flex-wrap justify-between items-center gap-4 mt-[clamp(36px,6vw,72px)] pt-[18px] border-t border-[var(--line)]">
         <div className="hidden sm:flex items-center gap-3">
