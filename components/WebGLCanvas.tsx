@@ -120,7 +120,7 @@ export function WebGLCanvas() {
           float d = length(q);
           if (d > .5) discard;
           float a = vL * smoothstep(.5, .06, d);
-          gl_FragColor = vec4(vec3(.62, .77, 1.) * a, a);
+          gl_FragColor = vec4(vec3(.86, .64, .49) * a, a);
         }`;
 
       const compileShader = (type: number, src: string) => {
@@ -207,15 +207,15 @@ export function WebGLCanvas() {
             texture2D(uTex, (p + off * 1.16) / uRes).g,
             texture2D(uTex, (p + off * 1.32) / uRes).b
           );
-          col = col * 1.14 + vec3(0.015, 0.03, 0.07);
+          col = col * 1.12 + vec3(0.045, 0.026, 0.016);
           vec3 N = normalize(vec3(n * (1. - h), h + .02));
           float fres = pow(1. - max(N.z, 0.), 2.4);
           float env = smoothstep(-.1, .8, dot(N, normalize(vec3(-.5, .8, .4))));
           float spec = pow(max(dot(N, normalize(vec3(-.45, .75, .55))), 0.), 28.);
           float soft = pow(max(dot(N, normalize(vec3(.35, -.6, .65))), 0.), 6.);
-          vec3 irid = .5 + .5 * cos(6.28318 * (fres * .9 + uTime * .05 + vec3(0., .33, .67)));
+          vec3 irid = vec3(1.0, 0.76, 0.58) * (.72 + .28 * cos(6.28318 * (fres * .9 + uTime * .05)));
           float caus = (1. - h) * (1. - h) * max(dot(n, vec2(.62, -.78)), 0.);
-          col += env * fres * .9 + irid * (fres * .34 + caus * .45) + vec3(soft * .22 + spec + caus * .38);
+          col += env * fres * .78 + irid * (fres * .20 + caus * .28) + vec3(soft * .22 + spec + caus * .30);
           col *= 1. - .4 * (1. - h) * max(-n.y, 0.) * (1. - fres * .5);
           float line = 1. - smoothstep(0., 1.4 * uPx, abs(d));
           col += vec3(.5) * line * (.3 + .7 * max(dot(n, vec2(-.55, .83)), 0.));
