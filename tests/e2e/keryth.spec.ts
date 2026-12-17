@@ -467,3 +467,39 @@ test('contact privacy notice explains the prepare, review, and send sequence in 
     'Après l’avoir vérifiée, choisissez Envoyer la demande pour la transmettre à KERYTH LABS.'
   );
 });
+
+test('Process progress markers align with the four step columns', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const track = page.getByTestId('process-progress-track');
+  const markers = track.getByTestId('process-step-marker');
+  await expect(markers).toHaveCount(4);
+
+  const trackBox = await track.boundingBox();
+  const centers = await markers.evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect();
+      return box.left + box.width / 2;
+    })
+  );
+
+  if (!trackBox) throw new Error('Process progress track must be measurable.');
+  for (let index = 0; index < 4; index += 1) {
+    const expectedCenter = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
+    expect(Math.abs(centers[index] - expectedCenter)).toBeLessThanOrEqual(2);
+  }
+});
+
+test('French e-commerce offer price keeps balanced mobile card padding at 360px', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+
+  const offer = page.getByTestId('ecommerce-offer');
+  const price = offer.getByTestId('ecommerce-offer-price');
+  const offerBox = await offer.boundingBox();
+  const priceBox = await price.boundingBox();
+
+  if (!offerBox || !priceBox) throw new Error('French e-commerce offer and price must be measurable.');
+  expect(priceBox.x - offerBox.x).toBeGreaterThanOrEqual(18);
+  expect(offerBox.x + offerBox.width - priceBox.x - priceBox.width).toBeGreaterThanOrEqual(18);
+  await expect(price).toHaveCSS('font-size', '22px');
+});
