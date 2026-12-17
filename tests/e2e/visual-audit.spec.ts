@@ -12,14 +12,28 @@ const sectionTargets = [
   { name: 'footer', selector: 'footer' },
 ] as const;
 
-async function revealProcessSteps(page: Page) {
-  const steps = page.locator('#process article');
-  for (let index = 0; index < await steps.count(); index += 1) {
-    const step = steps.nth(index);
-    await step.scrollIntoViewIfNeeded();
-    await expect(step).toHaveCSS('opacity', '1');
+async function revealInViewAnimations(page: Page) {
+  // Full-page screenshots do not scroll naturally, so whileInView elements
+  // can remain at their initial opacity. Scroll each initially-hidden main
+  // content element into view and wait for its entrance animation to finish.
+  const animatedTargets = await page
+    .locator('main [style*="opacity: 0"], main [style*="opacity:0"]')
+    .all();
+
+  for (const target of animatedTargets) {
+    await target.scrollIntoViewIfNeeded();
+    await expect(target).toHaveCSS('opacity', '1');
   }
-  await page.evaluate(() => window.scrollTo(0, 0));
+
+  // Return instantly to the top so the full-page capture starts at the Hero.
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, 0);
+    root.style.scrollBehavior = previous;
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 }
 
 async function captureSection(
@@ -68,7 +82,7 @@ test('captures visual audit evidence across locales and viewport sizes', async (
       await page.evaluate(async () => {
         if (document.fonts?.ready) await document.fonts.ready;
       });
-      await revealProcessSteps(page);
+      await revealInViewAnimations(page);
 
       if (isMobile || viewport.width === 1280) {
         await page.screenshot({
