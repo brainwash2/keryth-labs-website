@@ -16,6 +16,10 @@ export async function generateMetadata({ params }: PrivacyPageProps): Promise<Me
   return {
     title: `${dict.legalPages.privacyTitle} — KERYTH LABS`,
     description: dict.meta.description,
+    alternates: {
+      canonical: `/${locale}/privacy`,
+      languages: { en: '/en/privacy', fr: '/fr/privacy' },
+    },
   };
 }
 

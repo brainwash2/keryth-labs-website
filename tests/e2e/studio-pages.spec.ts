@@ -154,3 +154,34 @@ test('sitemap and robots expose the localized routes and production canonical ho
   const robotsText = await robotsResponse.text();
   expect(robotsText).toContain('Sitemap: https://keryth-labs-website.vercel.app/sitemap.xml');
 });
+
+
+test('localized pages and case studies publish canonical and language-alternate metadata', async ({ page }) => {
+  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/fr'
+  );
+
+  await page.goto('/fr/work', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/fr/work'
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/work'
+  );
+
+  await page.goto('/en/work/radia-store', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/work/radia-store'
+  );
+
+  await page.goto('/fr/legal', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/legal'
+  );
+});

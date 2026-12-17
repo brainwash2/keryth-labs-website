@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
     title: dict.meta.title,
     description: dict.meta.description,
     alternates: {
+      canonical: `/${locale}`,
       languages: {
         en: '/en',
         fr: '/fr',
