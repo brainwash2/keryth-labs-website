@@ -21,6 +21,7 @@ interface ContactSectionProps {
   onProjectTypeChange: (value: ProjectTypeKey) => void;
   onEngagementModelChange: (value: EngagementModelKey) => void;
   onPreparedBriefChange: (brief: string | null) => void;
+  headingLevel?: 'h1' | 'h2';
 }
 
 export function ContactSection({
@@ -31,7 +32,9 @@ export function ContactSection({
   onProjectTypeChange,
   onEngagementModelChange,
   onPreparedBriefChange,
+  headingLevel = 'h2',
 }: ContactSectionProps) {
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -187,16 +190,16 @@ export function ContactSection({
   };
 
   const inputBaseClass =
-    'w-full rounded-[12px] bg-[var(--black)]/75 border border-[var(--line)] px-4 py-3.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--dim)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/45 transition-colors';
+    'w-full rounded-[12px] bg-[var(--black)]/75 border border-[var(--input-line)] px-4 py-3.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--gray)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/45 transition-colors';
 
   return (
     <section id="contact" data-shape="0" className="sec wrap">
       <div className="sec-head">
         <span className="sec-head-label studio-label">{dict.contact.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.contact.headingStart} </span>
           <em>{dict.contact.headingEmphasis}</em>
-        </h2>
+        </Heading>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

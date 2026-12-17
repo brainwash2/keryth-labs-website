@@ -7,12 +7,6 @@ interface LocalePageProps {
   params: Promise<{ locale: string }>;
 }
 
-const VALID_LOCALES = ['en', 'fr'] as const;
-
-export function generateStaticParams() {
-  return VALID_LOCALES.map((locale) => ({ locale }));
-}
-
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr') {
@@ -23,6 +17,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
     title: dict.meta.title,
     description: dict.meta.description,
     alternates: {
+      canonical: `/${locale}`,
       languages: {
         en: '/en',
         fr: '/fr',
@@ -33,6 +28,14 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
       description: dict.meta.description,
       type: 'website',
       locale: locale === 'fr' ? 'fr_FR' : 'en_US',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: 'KERYTH LABS — Independent software engineering studio',
+        },
+      ],
     },
   };
 }

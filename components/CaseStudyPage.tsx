@@ -2,7 +2,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, ArrowRight, ArrowUpRight } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
-import { CASE_STUDIES } from '@/lib/case-studies';
+import { CASE_STUDIES, type CaseStudySlug } from '@/lib/case-studies';
+import { getCaseStudyDetail } from '@/lib/case-study-details';
 import type { SiteDictionary } from '@/lib/i18n';
 
 type WorkProject = SiteDictionary['work']['projects'][number];
@@ -10,17 +11,19 @@ type WorkProject = SiteDictionary['work']['projects'][number];
 interface CaseStudyPageProps {
   dict: SiteDictionary;
   project: WorkProject;
-  slug: string;
+  slug: CaseStudySlug;
 }
 
 export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
   const isFrench = dict.lang === 'fr';
+  const preserveScreenshot = project.num === '02' || project.num === '03';
   const labels = isFrench
     ? {
         back: 'Réalisations',
         project: 'Projet',
         overview: 'Vue d’ensemble',
-        scope: 'Périmètre & capacités',
+        engineering: 'Architecture et flux',
+        foundation: 'Base technique',
         projectType: 'Type de projet',
         ownership: 'Statut',
         client: 'Projet client',
@@ -37,7 +40,8 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
         back: 'Selected work',
         project: 'Project',
         overview: 'Overview',
-        scope: 'Scope & capabilities',
+        engineering: 'Architecture and workflows',
+        foundation: 'Technical foundation',
         projectType: 'Project type',
         ownership: 'Engagement',
         client: 'Client project',
@@ -54,6 +58,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
   const currentIndex = CASE_STUDIES.findIndex((item) => item.slug === slug);
   const nextDefinition = CASE_STUDIES[(currentIndex + 1) % CASE_STUDIES.length];
   const nextProject = dict.work.projects.find((item) => item.num === nextDefinition.projectNum);
+  const detail = getCaseStudyDetail(dict.lang, slug);
 
   return (
     <div className="min-h-screen">
@@ -105,14 +110,15 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           </p>
         </section>
 
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
+        <div data-testid="case-study-media-frame" className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
           <Image
             src={project.image}
             alt={project.imageAlt}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 92vw"
-            className="object-cover object-top"
+            data-testid="case-study-media-image"
+            className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top'}
           />
         </div>
 
@@ -123,26 +129,12 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
               {project.title}
             </h2>
             <p className="m-0 max-w-[54ch] text-[15px] leading-[1.75] text-[var(--silver)]">
-              {project.description}
+              {detail.overview}
             </p>
           </div>
 
           <div className="lg:col-span-7">
-            <span className="studio-label">{labels.scope}</span>
-            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
-              {project.capabilities.map((capability, index) => (
-                <div key={capability} className="border-t border-[var(--line-2)] pt-4">
-                  <span className="font-mono-code text-[10px] tracking-[0.14em] text-[var(--accent-soft)]">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <p className="mt-2 mb-0 text-[15px] leading-[1.55] text-[var(--ink)]">
-                    {capability}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <dl className="mt-8 grid grid-cols-1 gap-4 border-t border-[var(--line)] pt-5 sm:grid-cols-2">
+            <dl className="grid grid-cols-1 gap-4 border-y border-[var(--line)] py-5 sm:grid-cols-2">
               <div>
                 <dt className="studio-label">{labels.projectType}</dt>
                 <dd className="mt-2 mb-0 text-[14px] text-[var(--ink)]">{project.kind}</dd>
@@ -164,6 +156,57 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
               <span>{labels.openProject}</span>
               <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
             </a>
+          </div>
+        </section>
+
+        <section
+          data-testid="case-study-engineering"
+          className="grid grid-cols-1 gap-10 border-b border-[var(--line)] py-12 lg:grid-cols-12 lg:py-16"
+          aria-labelledby="engineering-detail-title"
+        >
+          <div className="lg:col-span-3">
+            <h2 id="engineering-detail-title" className="m-0 max-w-[12ch] font-display text-[clamp(30px,3.6vw,46px)] font-normal leading-[1.08] text-[var(--ink)]">
+              {labels.engineering}
+            </h2>
+          </div>
+
+          <div className="lg:col-span-9">
+            <div className="divide-y divide-[var(--line)] border-y border-[var(--line)]">
+              {detail.workflows.map((workflow, index) => (
+                <article key={workflow.title} className="grid grid-cols-1 gap-4 py-6 sm:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] sm:gap-8">
+                  <div>
+                    <span className="font-mono-code text-[10px] tracking-[0.14em] text-[var(--accent-soft)]">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    <h3 className="mt-2 mb-2 font-display text-[clamp(23px,2.3vw,30px)] font-normal leading-[1.12] text-[var(--ink)]">
+                      {workflow.title}
+                    </h3>
+                    <p className="m-0 text-[14px] leading-[1.7] text-[var(--silver)]">
+                      {workflow.description}
+                    </p>
+                  </div>
+                  <ul className="m-0 flex list-none flex-col gap-2 self-center p-0">
+                    {workflow.points.map((point) => (
+                      <li key={point} className="flex items-start gap-3 text-[14px] leading-[1.6] text-[var(--ink)]">
+                        <span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
+                        <span>{point}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-6 flex flex-col gap-3">
+              <span className="studio-label">{labels.foundation}</span>
+              <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+                {detail.technicalFoundation.map((technology) => (
+                  <li key={technology} data-testid="case-study-stack-item" className="rounded-full border border-[var(--line-2)] bg-white/[0.025] px-3 py-1.5 font-mono-code text-[11px] text-[var(--silver)]">
+                    {technology}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 

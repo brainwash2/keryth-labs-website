@@ -7,17 +7,20 @@ import type { SiteDictionary } from '@/lib/i18n';
 interface ServicesSectionProps {
   dict: SiteDictionary;
   onSelectService: (projectType: ProjectTypeKey) => void;
+  headingLevel?: 'h1' | 'h2';
 }
 
-export function ServicesSection({ dict, onSelectService }: ServicesSectionProps) {
+export function ServicesSection({ dict, onSelectService, headingLevel = 'h2' }: ServicesSectionProps) {
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
+
   return (
     <section id="services" data-shape="2" className="sec wrap">
       <div className="sec-head services-head">
         <span className="sec-head-label studio-label">{dict.services.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.services.headingStart} </span>
           <em>{dict.services.headingEmphasis}</em>
-        </h2>
+        </Heading>
       </div>
 
       <div className="border-t border-[var(--line)]">

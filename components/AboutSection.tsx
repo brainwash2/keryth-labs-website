@@ -5,17 +5,20 @@ import type { SiteDictionary } from '@/lib/i18n';
 
 interface AboutSectionProps {
   dict: SiteDictionary;
+  headingLevel?: 'h1' | 'h2';
 }
 
-export function AboutSection({ dict }: AboutSectionProps) {
+export function AboutSection({ dict, headingLevel = 'h2' }: AboutSectionProps) {
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
+
   return (
     <section id="about" data-shape="2" className="sec wrap">
       <div className="sec-head">
         <span className="sec-head-label studio-label">{dict.about.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.about.headingStart} </span>
           <em>{dict.about.headingEmphasis}</em>
-        </h2>
+        </Heading>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 gap-y-10 lg:gap-y-16">
@@ -39,6 +42,15 @@ export function AboutSection({ dict }: AboutSectionProps) {
               {paragraph}
             </p>
           ))}
+          <div data-testid="engineering-toolkit" className="mt-3 border-t border-[var(--line)] pt-4">
+            <span className="font-mono-code text-[10px] tracking-[0.14em] uppercase text-[var(--accent-soft)]">
+              {dict.lang === 'fr' ? 'Environnement technique' : 'Engineering toolkit'}
+            </span>
+            <p className="m-0 mt-2 text-[13px] leading-[1.7] text-[var(--silver)]">
+              TypeScript · React · Next.js · Node.js · PostgreSQL · Supabase ·{' '}
+              {dict.lang === 'fr' ? 'intégrations IA' : 'AI integrations'}
+            </p>
+          </div>
         </div>
 
         <dl className="lg:col-start-10 lg:col-span-3 m-0 self-start min-w-0">

@@ -9,10 +9,6 @@ interface PrivacyPageProps {
   params: Promise<{ locale: string }>;
 }
 
-export function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'fr' }];
-}
-
 export async function generateMetadata({ params }: PrivacyPageProps): Promise<Metadata> {
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr') return {};
@@ -20,6 +16,10 @@ export async function generateMetadata({ params }: PrivacyPageProps): Promise<Me
   return {
     title: `${dict.legalPages.privacyTitle} — KERYTH LABS`,
     description: dict.meta.description,
+    alternates: {
+      canonical: `/${locale}/privacy`,
+      languages: { en: '/en/privacy', fr: '/fr/privacy' },
+    },
   };
 }
 

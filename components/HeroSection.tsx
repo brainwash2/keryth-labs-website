@@ -35,7 +35,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
         <strong className="font-medium text-[15px] text-[var(--ink)] truncate">
           {dict.hero.featuredTitle}
         </strong>
-        <span data-testid="featured-build-subtitle" className="text-[12.5px] text-[var(--silver)] truncate">
+        <span data-testid="featured-build-subtitle" className="text-[12px] leading-[1.3] text-[var(--silver)] whitespace-normal">
           {dict.hero.featuredSub}
         </span>
       </span>
@@ -57,41 +57,44 @@ export function HeroSection({ dict }: HeroSectionProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.19, 1, 0.22, 1] }}
-        className="h-hero max-w-[12ch]"
+        className="h-hero max-w-[10.5ch] xl:max-w-[12ch]"
       >
         <span className="block">{dict.hero.headlineLine1}</span>
         <em className="block">{dict.hero.headlineEmphasis}</em>
         <span className="block">{dict.hero.headlineLine3}</span>
       </motion.h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-[clamp(28px,4vw,56px)] items-end">
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
-          className="md:col-span-5 m-0 text-[var(--silver)] text-[clamp(15px,1.15vw,17px)] leading-[1.62] max-w-[46ch]"
-        >
-          {dict.hero.subtitle}
-        </motion.p>
-
-        <motion.div
-          data-testid="hero-actions"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.2, ease: [0.19, 1, 0.22, 1] }}
-          className="md:col-span-7 flex flex-wrap gap-3 md:justify-end"
-        >
-          <a href="#work" className="k-btn k-btn-solid w-full sm:w-auto">
-            <span>{dict.hero.primaryCta}</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </a>
-          <a
-            href="#contact"
-            className="k-btn k-btn-ghost glass-surface w-full sm:w-auto"
+      <div
+        data-testid="hero-support"
+        className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-[clamp(28px,4vw,56px)] items-end"
+      >
+        <div className="md:col-span-5 flex flex-col items-start gap-5">
+          <motion.p
+            data-testid="hero-support-copy"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
+            className="m-0 text-[var(--silver)] text-[clamp(15px,1.15vw,17px)] leading-[1.62] max-w-[46ch]"
           >
-            <span>{dict.hero.secondaryCta}</span>
-          </a>
-        </motion.div>
+            {dict.hero.subtitle}
+          </motion.p>
+
+          <motion.div
+            data-testid="hero-actions"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.2, ease: [0.19, 1, 0.22, 1] }}
+            className="flex flex-wrap gap-3"
+          >
+            <a href="#work" className="k-btn k-btn-solid w-full sm:w-auto">
+              <span>{dict.hero.primaryCta}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="#contact" className="k-btn k-btn-ghost glass-surface w-full sm:w-auto">
+              <span>{dict.hero.secondaryCta}</span>
+            </a>
+          </motion.div>
+        </div>
       </div>
 
       {featuredBuildCard('lg:hidden mt-7 w-full', 'featured-build-mobile')}

@@ -10,19 +10,21 @@ interface EngagementSectionProps {
   dict: SiteDictionary;
   onSelectEngagement: (model: EngagementModelKey) => void;
   onSelectEcommerce: () => void;
+  headingLevel?: 'h1' | 'h2';
 }
 
-export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce }: EngagementSectionProps) {
+export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce, headingLevel = 'h2' }: EngagementSectionProps) {
   const [market, setMarket] = useState<'algeria' | 'international'>('algeria');
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
 
   return (
     <section id="engagement" data-shape="1" className="sec wrap">
       <div className="sec-head">
         <span className="sec-head-label studio-label">{dict.engagement.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.engagement.headingStart} </span>
           <em>{dict.engagement.headingEmphasis}</em>
-        </h2>
+        </Heading>
         <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.engagement.note}</p>
       </div>
 
@@ -143,7 +145,10 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce 
           </p>
         </div>
         <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row md:items-end md:text-end gap-4 md:gap-3 shrink-0">
-          <strong className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-nowrap">
+          <strong
+            data-testid="ecommerce-offer-price"
+            className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-nowrap max-[400px]:text-[22px]"
+          >
             {market === 'algeria'
               ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : 'Quoted from 150,000 DZD')
               : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : 'Quoted from $1,200')}

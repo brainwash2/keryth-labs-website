@@ -75,6 +75,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
         {dict.work.projects.map((project, index) => {
           const isEven = index % 2 === 1;
           const caseStudy = getCaseStudyByProjectNum(project.num);
+          const preserveScreenshot = project.num === '02' || project.num === '03';
           return (
             <motion.article
               key={project.title}
@@ -103,7 +104,8 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   fill
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   referrerPolicy="no-referrer"
-                  className="object-cover object-top scale-[1.02] group-hover:scale-[1.04]"
+                  data-testid="project-media-image"
+                  className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top scale-[1.02] group-hover:scale-[1.04]'}
                 />
               </div>
 
@@ -161,6 +163,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   {caseStudy && (
                     <Link
                       href={`/${dict.lang}/work/${caseStudy.slug}`}
+                      data-testid="case-study-link"
                       className="k-btn k-btn-ghost glass-surface"
                     >
                       <span>{dict.work.caseStudyCta}</span>

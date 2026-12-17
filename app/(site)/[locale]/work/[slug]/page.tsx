@@ -8,12 +8,8 @@ interface CaseStudyRouteProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-const VALID_LOCALES = ['en', 'fr'] as const;
-
 export function generateStaticParams() {
-  return VALID_LOCALES.flatMap((locale) =>
-    CASE_STUDIES.map(({ slug }) => ({ locale, slug }))
-  );
+  return CASE_STUDIES.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: CaseStudyRouteProps): Promise<Metadata> {
@@ -28,6 +24,7 @@ export async function generateMetadata({ params }: CaseStudyRouteProps): Promise
     title: `${entry.project.title} — KERYTH LABS`,
     description: entry.project.description,
     alternates: {
+      canonical: `/${locale}/work/${slug}`,
       languages: {
         en: `/en/work/${slug}`,
         fr: `/fr/work/${slug}`,
@@ -50,5 +47,5 @@ export default async function CaseStudyRoute({ params }: CaseStudyRouteProps) {
   const entry = getCaseStudyBySlug(dict, slug);
   if (!entry) notFound();
 
-  return <CaseStudyPage dict={dict} project={entry.project} slug={slug} />;
+  return <CaseStudyPage dict={dict} project={entry.project} slug={entry.slug} />;
 }

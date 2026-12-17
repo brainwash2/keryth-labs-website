@@ -1,0 +1,255 @@
+import { expect, test } from '@playwright/test';
+
+for (const locale of ['en', 'fr'] as const) {
+  for (const route of ['work', 'services', 'pricing', 'about', 'contact'] as const) {
+    test(`${locale}/${route} renders with the correct document language and one page heading`, async ({ page }) => {
+      await page.goto(`/${locale}/${route}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('main h1')).toBeVisible();
+      await expect(page.locator('main h1')).toHaveCount(1);
+      await expect(page.locator('footer')).toBeAttached();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('main')).toHaveAttribute('lang', locale);
+    });
+  }
+}
+
+for (const locale of ['en', 'fr'] as const) {
+  test(`${locale} homepage uses the matching server-rendered document language`, async ({ page }) => {
+    await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+  });
+}
+
+test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  if (isMobile) {
+    const menuButton = page.getByRole('button', { name: 'Menu' });
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    const workLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' });
+    await expect(workLink).toHaveAttribute('href', '/en/work');
+    await workLink.click();
+  } else {
+    const workLink = page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' });
+    await expect(workLink).toBeVisible();
+    await expect(workLink).toHaveAttribute('href', '/en/work');
+    await workLink.click();
+  }
+
+  await page.waitForURL((url) => url.pathname === '/en/work', { timeout: 20_000 });
+  await expect(page.locator('main h1')).toContainText('Selected');
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    const frenchLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' });
+    await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+    await frenchLink.click();
+  } else {
+    const frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
+    await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+    await frenchLink.click();
+  }
+
+  await page.waitForURL((url) => url.pathname === '/fr/work', { timeout: 20_000 });
+  await expect(page.locator('main h1')).toBeVisible();
+});
+
+
+
+test('language switching preserves preselected contact query parameters', async ({ page, isMobile }) => {
+  await page.goto('/en/contact?projectType=ecommerce&engagement=product', { waitUntil: 'domcontentloaded' });
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+  } else {
+    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+  }
+
+  await page.waitForURL((url) =>
+    url.pathname === '/fr/contact' &&
+    url.searchParams.get('projectType') === 'ecommerce' &&
+    url.searchParams.get('engagement') === 'product'
+  );
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
+});
+
+test('language switching preserves homepage section anchors', async ({ page, isMobile }) => {
+  test.setTimeout(60_000);
+  await page.goto('/en#contact', { waitUntil: 'domcontentloaded' });
+
+  // The site hides the floating header while scrolling down. Return to its visible
+  // position before switching language; the hash itself remains part of the URL.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+
+  if (isMobile) {
+    const menuButton = page.locator('#nav .mobile-menu-trigger');
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+  } else {
+    await page.locator('#nav nav[aria-label="Language"]').getByRole('link', { name: 'FR' }).click();
+  }
+
+  await page.waitForURL(
+    (url) => url.pathname === '/fr' && url.hash === '#contact',
+    { timeout: 20_000 }
+  );
+  await expect(page.locator('#contact')).toBeVisible();
+});
+
+test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
+  await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
+  await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
+  await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+});
+
+test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
+  await page.goto('/fr/pricing', { waitUntil: 'domcontentloaded' });
+  await page.getByTestId('ecommerce-offer').getByRole('button', { name: 'Parlons de votre boutique' }).click();
+  await expect(page).toHaveURL(/\/fr\/contact\?projectType=ecommerce$/);
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+});
+
+test('work index exposes all four case studies and live project links', async ({ page }) => {
+  await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
+  const cards = page.locator('#work article');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first().getByRole('link', { name: 'Read case study: RADIA STORE' })).toHaveAttribute(
+    'href',
+    '/en/work/radia-store'
+  );
+  await expect(cards.nth(3).getByRole('link', { name: 'View prototype' })).toHaveAttribute(
+    'href',
+    'https://cryptobrainnews.vercel.app/'
+  );
+});
+
+
+test('desktop hero actions align directly beneath the supporting copy', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const copy = page.getByTestId('hero-support-copy');
+  const actions = page.getByTestId('hero-actions');
+  await expect(copy).toHaveCSS('opacity', '1');
+  await expect(actions).toHaveCSS('opacity', '1');
+  const copyBox = await copy.boundingBox();
+  const actionsBox = await actions.boundingBox();
+  expect(copyBox).not.toBeNull();
+  expect(actionsBox).not.toBeNull();
+  expect(Math.abs(actionsBox!.x - copyBox!.x)).toBeLessThan(2);
+  expect(actionsBox!.y).toBeGreaterThanOrEqual(copyBox!.y + copyBox!.height - 1);
+});
+
+test('muted text token meets WCAG AA contrast against the obsidian page surface', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const contrast = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const foreground = styles.getPropertyValue('--dim').trim();
+    const background = styles.getPropertyValue('--obsidian').trim();
+    const channels = (value: string) => {
+      const hex = value.replace('#', '');
+      return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+    };
+    const luminance = (value: string) => {
+      const [red, green, blue] = channels(value).map((channel) =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      );
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+});
+
+test('keyboard focus has a visible copper outline', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await page.keyboard.press('Tab');
+  const skipLink = page.locator('.skip-link');
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toHaveCSS('outline-style', 'solid');
+});
+
+test('reduced-motion preference disables smooth document scrolling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+});
+
+test('sitemap and robots expose the localized routes and production canonical host', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const sitemapResponse = await page.request.get('/sitemap.xml');
+  expect(sitemapResponse.status()).toBe(200);
+  const sitemapXml = await sitemapResponse.text();
+  for (const route of [
+    '/en/work',
+    '/fr/work',
+    '/en/services',
+    '/fr/services',
+    '/en/pricing',
+    '/fr/pricing',
+    '/en/about',
+    '/fr/about',
+    '/en/contact',
+    '/fr/contact',
+    '/en/work/radia-store',
+    '/fr/work/radia-store',
+    '/en/work/abc-store',
+    '/fr/work/abc-store',
+    '/en/work/dzwire-news',
+    '/fr/work/dzwire-news',
+    '/en/work/cryptobrainnews',
+    '/fr/work/cryptobrainnews',
+  ]) {
+    expect(sitemapXml).toContain(`https://keryth-labs-website.vercel.app${route}`);
+  }
+
+  const robotsResponse = await page.request.get('/robots.txt');
+  expect(robotsResponse.status()).toBe(200);
+  const robotsText = await robotsResponse.text();
+  expect(robotsText).toContain('Sitemap: https://keryth-labs-website.vercel.app/sitemap.xml');
+});
+
+
+test('localized pages and case studies publish canonical and language-alternate metadata', async ({ page }) => {
+  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/fr'
+  );
+
+  await page.goto('/fr/work', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/fr/work'
+  );
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/work'
+  );
+
+  await page.goto('/en/work/radia-store', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/work/radia-store'
+  );
+
+  await page.goto('/fr/legal', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/legal'
+  );
+});
+
+
+test('homepage publishes the generated KERYTH LABS social-card image', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /opengraph-image/);
+});

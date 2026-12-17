@@ -9,10 +9,6 @@ interface LegalPageProps {
   params: Promise<{ locale: string }>;
 }
 
-export function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'fr' }];
-}
-
 export async function generateMetadata({ params }: LegalPageProps): Promise<Metadata> {
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr') return {};
@@ -20,6 +16,10 @@ export async function generateMetadata({ params }: LegalPageProps): Promise<Meta
   return {
     title: `${dict.legalPages.legalTitle} — KERYTH LABS`,
     description: dict.meta.description,
+    alternates: {
+      canonical: `/${locale}/legal`,
+      languages: { en: '/en/legal', fr: '/fr/legal' },
+    },
   };
 }
 

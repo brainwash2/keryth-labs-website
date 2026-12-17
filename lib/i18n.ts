@@ -588,11 +588,11 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Founder', value: 'Aissa Mohammed' },
-        { label: 'Location', value: 'Algeria · Local & international' },
-        { label: 'Languages', value: 'English · Français' },
+        { label: 'Location', value: 'Algeria · Local and international clients' },
+        { label: 'Languages', value: 'English · French' },
       ],
       locationNote:
-        'Your details stay in this browser while you prepare the brief. They are sent to KERYTH LABS only when you choose Send enquiry in the review step. Copying or downloading the brief does not send it.',
+        'Your details stay in this browser while you prepare the brief. After reviewing it, choose Send enquiry to submit it to KERYTH LABS. Copying or downloading the brief does not send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -1079,7 +1079,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Langues', value: 'Français · Anglais' },
       ],
       locationNote:
-        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Elles ne sont transmises à KERYTH LABS que lorsque vous choisissez Envoyer la demande à l’étape de vérification. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Après vérification, choisissez « Envoyer la demande » pour la transmettre à KERYTH LABS. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
