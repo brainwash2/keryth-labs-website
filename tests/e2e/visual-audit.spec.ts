@@ -13,24 +13,40 @@ const sectionTargets = [
 ] as const;
 
 async function revealInViewAnimations(page: Page) {
-  // This helper prepares static visual evidence; functional reveal behavior is
-  // verified separately by the Process visibility test. Full-page screenshots
-  // do not scroll through Framer Motion's whileInView threshold, and some tall
-  // project cards remain below that threshold even after centered scrolling.
-  // Force only the screenshot DOM into its final visual state, without changing
-  // the actual component behavior or the production page.
-  const animatedTargets = await page
-    .locator('main [style*="opacity: 0"], main [style*="opacity:0"]')
-    .all();
+  // Prepare only the screenshot DOM. The Process visibility test separately
+  // verifies the real Framer Motion reveal behavior.
+  const hiddenTargets = page.locator(
+    'main [style*="opacity: 0"], main [style*="opacity:0"]'
+  );
+  const hiddenCount = await hiddenTargets.count();
 
-  for (const target of animatedTargets) {
-    await target.evaluate((element) => {
-      const node = element as HTMLElement;
-      node.style.setProperty('opacity', '1', 'important');
-      node.style.setProperty('transform', 'none', 'important');
-      node.style.setProperty('transition', 'none', 'important');
+  if (hiddenCount > 0) {
+    // Framer Motion continuously updates inline styles, so mutating style
+    // directly is not stable. Mark the targets and use a persistent CSS rule
+    // that wins over those inline values for this test page only.
+    await hiddenTargets.evaluateAll((elements) => {
+      elements.forEach((element) => {
+        element.setAttribute('data-visual-audit-reveal', 'true');
+      });
     });
-    await expect(target).toHaveCSS('opacity', '1');
+
+    await page.addStyleTag({
+      content: `
+        main [data-visual-audit-reveal="true"] {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+      `,
+    });
+
+    const revealedTargets = page.locator(
+      'main [data-visual-audit-reveal="true"]'
+    );
+    await expect(revealedTargets).toHaveCount(hiddenCount);
+    for (const target of await revealedTargets.all()) {
+      await expect(target).toHaveCSS('opacity', '1');
+    }
   }
 
   // Return instantly to the top so the full-page capture starts at the Hero.
@@ -39,7 +55,6 @@ async function revealInViewAnimations(page: Page) {
   });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 }
-
 async function captureSection(
   page: Page,
   testInfo: TestInfo,
