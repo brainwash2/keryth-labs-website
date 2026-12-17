@@ -377,6 +377,7 @@ test('all project case-study routes render localized project details', async ({ 
   for (const locale of ['en', 'fr'] as const) {
     for (const project of cases) {
       await page.goto(`/${locale}/work/${project.slug}`);
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.getByTestId('case-study-root')).toHaveAttribute('lang', locale);
       await expect(page.getByRole('heading', { level: 1, name: project.title })).toBeVisible();
       await expect(page.locator('main img')).toBeVisible();
