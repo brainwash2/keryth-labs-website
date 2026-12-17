@@ -357,6 +357,7 @@ test('project cards link to localized case-study pages', async ({ page }) => {
   }
 });
 
+// The PR merge-ref run exercises these routes together with the latest main (Phase 1) changes.
 test('all project case-study routes render localized project details', async ({ page }) => {
   const cases = [
     { slug: 'radia-store', title: 'RADIA STORE', url: 'https://radia-store.vercel.app/', enCta: 'Visit live site', frCta: 'Visiter le site' },
