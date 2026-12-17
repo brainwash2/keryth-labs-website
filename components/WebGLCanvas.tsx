@@ -10,6 +10,7 @@ export function WebGLCanvas() {
     if (!canvas) return;
 
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
     let gl: WebGLRenderingContext | null = null;
     try {
       gl = canvas.getContext('webgl', {
