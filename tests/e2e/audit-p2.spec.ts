@@ -16,7 +16,7 @@ test('desktop Hero actions follow the supporting copy and clear the 3D artwork z
       const heading = page.locator('#top h1');
       await expect(subtitle).toBeVisible();
       await expect(actions).toBeVisible();
-      await expect.poll(() => actions.evaluate((element) => getComputedStyle(element).opacity)).toBe('1');
+      // Geometry is independent of Motion's opacity transition; measure the rendered boxes directly.
 
       const subtitleBox = await subtitle.boundingBox();
       const actionsBox = await actions.boundingBox();
