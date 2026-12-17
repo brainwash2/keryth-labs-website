@@ -97,12 +97,20 @@ test('muted copy, placeholders and project borders meet the revised contrast tok
 });
 
 test('portfolio project imagery uses a clean widescreen crop across the three work surfaces', async ({ page }) => {
+  const ratioOf = async (selector: string) => {
+    const ratio = await page.locator(selector).evaluate((element) => {
+      const [width, height] = getComputedStyle(element).aspectRatio.split('/').map(Number);
+      return width / height;
+    });
+    expect(ratio).toBeCloseTo(16 / 9, 3);
+  };
+
   await page.goto('/en');
-  await expect(page.locator('#project-02 .proj-media')).toHaveCSS('aspect-ratio', '16 / 9');
+  await ratioOf('#project-02 .proj-media');
 
   await page.goto('/en/work');
-  await expect(page.locator('#work article a[aria-label="Read case study: RADIA STORE"]')).toHaveCSS('aspect-ratio', '16 / 9');
+  await ratioOf('#work article a[aria-label="Read case study: RADIA STORE"]');
 
   await page.goto('/en/work/abc-store');
-  await expect(page.locator('main > div.relative')).toHaveCSS('aspect-ratio', '16 / 9');
+  await ratioOf('main > div.relative');
 });
