@@ -1,24 +1,7 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
-const sectionTargets = [
-  { name: 'hero', selector: '#top' },
-  { name: 'work', selector: '#work' },
-  { name: 'about', selector: '#about' },
-  { name: 'services', selector: '#services' },
-  { name: 'pricing', selector: '#engagement' },
-  { name: 'process', selector: '#process' },
-  { name: 'faq', selector: '#faq' },
-  { name: 'contact', selector: '#contact' },
-  { name: 'footer', selector: 'footer' },
-] as const;
-
-async function revealInViewAnimations(page: Page) {
-  // Prepare only the screenshot DOM. Functional reveal behavior is tested
-  // separately by the Process visibility test.
-  // Match the style attribute, not a specific opacity value: Framer Motion
-  // updates that value while animating, which made target-count snapshots race.
-  // A persistent test-page CSS rule wins over those inline updates without
-  // changing the actual components or production behavior.
+async function prepareVisualCapture(page: Page) {
+  // Disable entrance transforms only in the QA page so screenshots are stable.
   await page.addStyleTag({
     content: `
       main [style*="opacity"] {
@@ -28,142 +11,96 @@ async function revealInViewAnimations(page: Page) {
       }
     `,
   });
-
-  // The injected rule is only for deterministic screenshots; avoid polling
-  // Framer Motion's changing inline styles or waiting on scroll animation.
-  await page.evaluate(() => window.scrollTo(0, 0));
 }
+
+async function captureViewport(
+  page: Page,
+  testInfo: TestInfo,
+  filename: string
+) {
+  await page.screenshot({
+    path: testInfo.outputPath(filename),
+    fullPage: false,
+    animations: 'disabled',
+    caret: 'hide',
+    timeout: 20_000,
+  });
+}
+
 async function captureSection(
   page: Page,
   testInfo: TestInfo,
-  locale: 'en' | 'fr',
-  device: string,
-  sectionName: string,
-  selector: string
+  selector: string,
+  filename: string
 ) {
   const section = page.locator(selector);
   await expect(section).toBeVisible();
   await section.scrollIntoViewIfNeeded();
-
-  // Capture the viewport after scrolling rather than the entire element.
-  // This avoids unstable-element waits from sticky navigation and animated
-  // sections while preserving the actual in-page viewing context.
-  await page.screenshot({
-    path: testInfo.outputPath(`${locale}-${device}-${sectionName}.png`),
-    fullPage: false,
-    animations: 'disabled',
-    caret: 'hide',
-    timeout: 60_000,
-  });
+  await captureViewport(page, testInfo, filename);
 }
 
-test('captures localized project case-study page evidence', async ({ page, isMobile }, testInfo) => {
+test('captures localized case-study first views on desktop and mobile', async ({ page, isMobile }, testInfo) => {
   test.skip(
     process.env.CAPTURE_VISUAL_EVIDENCE !== 'true',
     'Run manually with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
   );
   test.setTimeout(120_000);
-  const viewport = isMobile
-    ? { width: 360, height: 800, label: 'mobile-360' }
-    : { width: 1280, height: 900, label: 'desktop-1280' };
-  await page.setViewportSize({ width: viewport.width, height: viewport.height });
-
-  const projects = [
-    'radia-store',
-    'abc-store',
-    'dzwire-news',
-    'cryptobrainnews',
-  ] as const;
+  const viewport = isMobile ? { width: 360, height: 800, label: 'mobile-360' } : { width: 1280, height: 900, label: 'desktop-1280' };
+  await page.setViewportSize(viewport);
 
   for (const locale of ['en', 'fr'] as const) {
-    for (const slug of projects) {
-      await page.goto(`/${locale}/work/${slug}`);
-      await page.evaluate(async () => {
-        if (document.fonts?.ready) await document.fonts.ready;
-      });
+    for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const) {
+      await page.goto(`/${locale}/work/${slug}`, { waitUntil: 'domcontentloaded' });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(page.locator('main img')).toBeVisible();
-      await page.screenshot({
-        path: testInfo.outputPath(`case-study-${locale}-${viewport.label}-${slug}.png`),
-        fullPage: true,
-        animations: 'disabled',
-        caret: 'hide',
-        timeout: 60_000,
-      });
+      await expect(page.getByTestId('case-study-media-image')).toBeVisible();
+      await prepareVisualCapture(page);
+      await captureViewport(page, testInfo, `case-study-${locale}-${viewport.label}-${slug}.png`);
     }
   }
 });
 
-test('captures visual audit evidence across locales and viewport sizes', async ({ page, isMobile }, testInfo) => {
+test('captures the homepage across key responsive breakpoints and both locales', async ({ page, isMobile }, testInfo) => {
   test.skip(
     process.env.CAPTURE_VISUAL_EVIDENCE !== 'true',
     'Run manually with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
   );
-  // This is an evidence-collection test, so allow enough time for full-page
-  // screenshots of the long page when explicitly requested.
-  test.setTimeout(180_000);
-
-  const device = isMobile ? 'mobile-360' : 'desktop';
+  test.setTimeout(120_000);
   const widths = isMobile
     ? [{ width: 360, height: 800, label: 'mobile-360' }]
     : [
-        { width: 1280, height: 900, label: 'desktop-1280' },
-        { width: 1024, height: 900, label: 'desktop-1024' },
+        { width: 1440, height: 900, label: 'desktop-1440' },
+        { width: 1024, height: 900, label: 'laptop-1024' },
         { width: 768, height: 900, label: 'tablet-768' },
       ];
 
   for (const viewport of widths) {
-    await page.setViewportSize({ width: viewport.width, height: viewport.height });
-
+    await page.setViewportSize(viewport);
     for (const locale of ['en', 'fr'] as const) {
-      await page.goto(`/${locale}`);
-      await page.evaluate(async () => {
-        if (document.fonts?.ready) await document.fonts.ready;
-      });
-      await revealInViewAnimations(page);
+      await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('#top h1')).toBeVisible();
+      await prepareVisualCapture(page);
+      await captureViewport(page, testInfo, `homepage-${locale}-${viewport.label}.png`);
 
-      if (isMobile || viewport.width === 1280) {
-        await page.screenshot({
-          path: testInfo.outputPath(`${locale}-${viewport.label}-full-page.png`),
-          fullPage: true,
-          animations: 'disabled',
-          caret: 'hide',
-          timeout: 60_000,
-        });
-      } else {
-        await page.screenshot({
-          path: testInfo.outputPath(`${locale}-${viewport.label}-viewport.png`),
-          fullPage: false,
-          animations: 'disabled',
-          caret: 'hide',
-          timeout: 60_000,
-        });
-      }
-
-      // Detailed section viewport captures at the primary desktop and narrow
-      // mobile widths. These are less expensive and more representative than
-      // cropping tall elements that contain sticky/fixed UI.
-      if (
-        (isMobile && viewport.width === 360) ||
-        (!isMobile && viewport.width === 1280)
-      ) {
-        for (const target of sectionTargets) {
-          await captureSection(
-            page,
-            testInfo,
-            locale,
-            device,
-            target.name,
-            target.selector
-          );
-        }
+      // Capture the two most important long-page conversion and process sections
+      // at primary desktop and narrow mobile widths, not every section at every size.
+      if (viewport.width === 1440 || viewport.width === 360) {
+        const device = viewport.label;
+        await captureSection(page, testInfo, '#process', `process-${locale}-${device}.png`);
+        await captureSection(page, testInfo, '#contact', `contact-${locale}-${device}.png`);
       }
     }
   }
+});
 
-  // Exercise both visible UI outcomes with a mocked API. This never calls Resend.
-  await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto('/en');
+test('captures honest contact fallback and success states without calling Resend', async ({ page }, testInfo) => {
+  test.skip(
+    process.env.CAPTURE_VISUAL_EVIDENCE !== 'true',
+    'Run manually with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
+  );
+  test.setTimeout(60_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
   await page.route('**/api/contact', async (route) => {
     await route.fulfill({
       status: 503,
@@ -193,19 +130,12 @@ test('captures visual audit evidence across locales and viewport sizes', async (
   await panel.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(panel.getByRole('alert')).toContainText('Online email delivery is not configured yet');
   await panel.scrollIntoViewIfNeeded();
-  await page.screenshot({
-    path: testInfo.outputPath('en-mobile-360-contact-unconfigured-fallback.png'),
-    fullPage: false,
-    animations: 'disabled',
-    caret: 'hide',
-    timeout: 60_000,
-  });
+  await captureViewport(page, testInfo, 'contact-email-unconfigured.png');
 
   await panel.getByRole('button', { name: 'Edit enquiry' }).click();
   await page.locator('#contact form').getByRole('button', { name: 'Prepare project brief' }).click();
   panel = page.locator('#contact [aria-live="polite"]');
 
-  // Replace the route with a successful mocked response for a separate UI state.
   await page.unroute('**/api/contact');
   await page.route('**/api/contact', async (route) => {
     await route.fulfill({
@@ -218,11 +148,5 @@ test('captures visual audit evidence across locales and viewport sizes', async (
   await panel.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(panel.getByRole('status')).toContainText('submitted successfully');
   await panel.scrollIntoViewIfNeeded();
-  await page.screenshot({
-    path: testInfo.outputPath('en-mobile-360-contact-success-mocked.png'),
-    fullPage: false,
-    animations: 'disabled',
-    caret: 'hide',
-    timeout: 60_000,
-  });
+  await captureViewport(page, testInfo, 'contact-submission-success.png');
 });

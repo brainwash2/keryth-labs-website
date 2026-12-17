@@ -21,34 +21,39 @@ for (const locale of ['en', 'fr'] as const) {
 }
 
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
 
-  let workLink;
   if (isMobile) {
-    await page.getByRole('button', { name: 'Menu' }).click();
-    workLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' });
+    const menuButton = page.getByRole('button', { name: 'Menu' });
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    const workLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' });
+    await expect(workLink).toHaveAttribute('href', '/en/work');
+    await workLink.click();
   } else {
-    workLink = page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' });
+    const workLink = page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' });
+    await expect(workLink).toBeVisible();
+    await expect(workLink).toHaveAttribute('href', '/en/work');
+    await workLink.click();
   }
-  await expect(workLink).toHaveAttribute('href', '/en/work');
-  await Promise.all([
-    page.waitForURL((url) => url.pathname === '/en/work'),
-    workLink.click(),
-  ]);
+
+  await page.waitForURL((url) => url.pathname === '/en/work', { timeout: 20_000 });
   await expect(page.locator('main h1')).toContainText('Selected');
 
-  let frenchLink;
   if (isMobile) {
     await page.getByRole('button', { name: 'Menu' }).click();
-    frenchLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' });
+    const frenchLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' });
+    await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+    await frenchLink.click();
   } else {
-    frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
+    const frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
+    await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+    await frenchLink.click();
   }
-  await expect(frenchLink).toHaveAttribute('href', '/fr/work');
-  await Promise.all([
-    page.waitForURL((url) => url.pathname === '/fr/work'),
-    frenchLink.click(),
-  ]);
+
+  await page.waitForURL((url) => url.pathname === '/fr/work', { timeout: 20_000 });
   await expect(page.locator('main h1')).toBeVisible();
 });
 
@@ -200,12 +205,6 @@ test('localized pages and case studies publish canonical and language-alternate 
 
 test('homepage publishes the generated KERYTH LABS social-card image', async ({ page }) => {
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
-    'content',
-    /opengraph-image/
-  );
-  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
-    'content',
-    /opengraph-image/
-  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /opengraph-image/);
 });

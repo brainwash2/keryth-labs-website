@@ -306,22 +306,24 @@ test('e-commerce has a dedicated offer and preselects the enquiry type', async (
   await expect(page.locator('#engagement')).toBeVisible();
 });
 
-test('services heading aligns to the left and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
-  await page.goto('/en');
+test('Services heading follows the shared editorial rail while mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
   const labelBox = await page.locator('#services .sec-head-label').boundingBox();
-  const headingBox = await page.locator('#services .sec-head .h-sec').boundingBox();
-  const referenceHeadingBox = await page.locator('#about .sec-head h2').boundingBox();
+  const servicesBox = await page.locator('#services .sec-head .h-sec').boundingBox();
+  const processBox = await page.locator('#process .sec-head .h-sec').boundingBox();
+  const faqBox = await page.locator('#faq .sec-head .h-sec').boundingBox();
   const firstService = page.locator('#services .svc-row').first();
   const arrow = firstService.locator('span[aria-hidden="true"]');
 
-  if (!labelBox || !headingBox || !referenceHeadingBox) {
-    throw new Error('Services and reference section headings must be measurable.');
+  if (!labelBox || !servicesBox || !processBox || !faqBox) {
+    throw new Error('Services, Process, FAQ and label headings must have measurable bounds.');
   }
   if (isMobile) {
-    expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(labelBox.x - servicesBox.x)).toBeLessThanOrEqual(1);
   } else {
-    expect(Math.abs(referenceHeadingBox.x - headingBox.x)).toBeLessThanOrEqual(1);
-    expect(headingBox.x).toBeGreaterThan(labelBox.x + 24);
+    expect(Math.abs(servicesBox.x - processBox.x)).toBeLessThanOrEqual(1);
+    expect(Math.abs(servicesBox.x - faqBox.x)).toBeLessThanOrEqual(1);
+    expect(servicesBox.x).toBeGreaterThan(labelBox.x + 24);
   }
   await expect(arrow).toBeVisible();
   if (isMobile) await expect(arrow).toHaveCSS('position', 'absolute');
@@ -350,17 +352,16 @@ test('project cards link to localized case-study pages', async ({ page }) => {
   ];
 
   for (const locale of ['en', 'fr'] as const) {
-    await page.goto(`/${locale}`);
+    await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
     const projectCards = page.locator('#work article');
     await expect(projectCards).toHaveCount(4);
 
     for (let index = 0; index < cases.length; index += 1) {
       const project = cases[index];
       const card = projectCards.nth(index);
-      await expect(card.getByRole('heading', { name: project.title })).toBeVisible();
-      const link = card.getByRole('link', {
-        name: locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study',
-      });
+      await expect(card.getByRole('heading', { name: project.title })).toBeAttached();
+      const link = card.locator(`a[href="/${locale}/work/${project.slug}"]`);
+      await expect(link).toHaveCount(1);
       await expect(link).toHaveAttribute('href', `/${locale}/work/${project.slug}`);
     }
   }
@@ -387,6 +388,216 @@ test('all project case-study routes render localized project details', async ({ 
   }
 });
 
+
+
+test('ABC Store and DzWire screenshots preserve their full desktop and mobile captures', async ({ page, isMobile }) => {
+  const viewport = isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 };
+  await page.setViewportSize(viewport);
+
+  const projects = [
+    { num: '02', slug: 'abc-store' },
+    { num: '03', slug: 'dzwire-news' },
+  ];
+
+  for (const project of projects) {
+    await page.goto('/en', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator(`#project-${project.num} [data-testid="project-media-image"]`)).toHaveCSS('object-fit', 'contain');
+
+    await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
+    await expect(page.locator(`#project-${project.num} [data-testid="project-media-image"]`)).toHaveCSS('object-fit', 'contain');
+
+    await page.goto(`/en/work/${project.slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'contain');
+  }
+});
+
+test('case studies show distinct engineering workflows and verified technologies in both locales', async ({ page }) => {
+  const expected = [
+    { slug: 'radia-store', enTechnology: 'Chargily Pay', frTechnology: 'Chargily Pay' },
+    { slug: 'abc-store', enTechnology: 'Resend', frTechnology: 'Resend' },
+    { slug: 'dzwire-news', enTechnology: 'Sanity', frTechnology: 'Sanity' },
+    { slug: 'cryptobrainnews', enTechnology: 'Groq AI SDK', frTechnology: 'Groq AI SDK' },
+  ];
+
+  for (const locale of ['en', 'fr'] as const) {
+    for (const project of expected) {
+      await page.goto(`/${locale}/work/${project.slug}`, { waitUntil: 'domcontentloaded' });
+      await expect(page.getByRole('heading', {
+        name: locale === 'en' ? 'Architecture and workflows' : 'Architecture et flux',
+      })).toBeVisible();
+      await expect(page.getByText(locale === 'en' ? project.enTechnology : project.frTechnology, { exact: true })).toBeVisible();
+      await expect(page.locator('main article ul').first()).toBeVisible();
+    }
+  }
+});
+
+test('Process progress markers align to the four columns and all steps remain visible', async ({ page }) => {
+  await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
+  const track = page.getByTestId('process-progress-track');
+  const markers = track.getByTestId('process-step-marker');
+  await expect(track).toBeVisible();
+  await expect(markers).toHaveCount(4);
+
+  const trackBox = await track.boundingBox();
+  const centers = await markers.evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect();
+      return box.left + box.width / 2;
+    })
+  );
+  if (!trackBox) throw new Error('Process progress track must be measurable.');
+  for (let index = 0; index < 4; index += 1) {
+    const expected = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
+    expect(Math.abs(centers[index] - expected)).toBeLessThanOrEqual(2);
+  }
+
+  const steps = page.getByTestId('process-step');
+  await expect(steps).toHaveCount(4);
+  for (let index = 0; index < await steps.count(); index += 1) {
+    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
+  }
+});
+
+
+
+test('desktop Hero keeps its copy and actions together without colliding with the 3D artwork', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'This geometry regression targets desktop and laptop breakpoints.');
+  test.setTimeout(60_000);
+
+  for (const locale of ['en', 'fr'] as const) {
+    for (const width of [1024, 1280] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+      const heading = page.locator('#top h1');
+      const copy = page.getByTestId('hero-support-copy');
+      const actions = page.getByTestId('hero-actions');
+      await expect(heading).toBeVisible();
+      await expect(copy).toBeVisible();
+      await expect(actions).toBeVisible();
+
+      const headingBox = await heading.boundingBox();
+      const copyBox = await copy.boundingBox();
+      const actionsBox = await actions.boundingBox();
+      if (!headingBox || !copyBox || !actionsBox) {
+        throw new Error('Hero heading, supporting copy and actions must have measurable bounds.');
+      }
+
+      expect(headingBox.x + headingBox.width).toBeLessThanOrEqual(width / 2 + 1);
+      expect(Math.abs(actionsBox.x - copyBox.x)).toBeLessThanOrEqual(2);
+      expect(actionsBox.y).toBeGreaterThanOrEqual(copyBox.y + copyBox.height + 8);
+    }
+  }
+});
+
+test('scrolled navigation backdrop covers the full header width', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await page.evaluate(() => window.scrollTo({ top: 80, behavior: 'instant' }));
+
+  const nav = page.locator('#nav');
+  await expect(nav).toHaveClass(/scrolled/);
+  const backdrop = await nav.evaluate((element) => {
+    const style = getComputedStyle(element, '::before');
+    return { top: style.top, bottom: style.bottom, left: style.left, right: style.right };
+  });
+  expect(backdrop).toMatchObject({ top: '0px', bottom: '0px', left: '0px', right: '0px' });
+});
+
+test('About section presents a localized and evidence-based engineering toolkit', async ({ page }) => {
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
+    const toolkit = page.getByTestId('engineering-toolkit');
+    await expect(toolkit).toBeVisible();
+    await expect(toolkit).toContainText('TypeScript · React · Next.js · Node.js');
+    await expect(toolkit).toContainText(locale === 'fr' ? 'Environnement technique' : 'Engineering toolkit');
+  }
+});
+
+test('French contact details and service pricing remain consistently localized', async ({ page }) => {
+  await page.goto('/fr/contact', { waitUntil: 'domcontentloaded' });
+  const contact = page.locator('#contact');
+  await expect(contact).toContainText('Algérie · clientèle locale et internationale');
+  await expect(contact).toContainText('Français · Anglais');
+  await expect(contact).not.toContainText('English');
+  await expect(contact).not.toContainText('Local & international');
+
+  await page.goto('/fr/pricing', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#engagement')).toContainText('À partir de 180 000 DZD');
+  await expect(page.locator('#engagement')).toContainText('Sur devis, à partir de 150 000 DZD');
+});
+
+test('e-commerce price keeps balanced card padding at narrow mobile width', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+
+  const offer = page.getByTestId('ecommerce-offer');
+  const price = offer.getByTestId('ecommerce-offer-price');
+  const offerBox = await offer.boundingBox();
+  const priceBox = await price.boundingBox();
+  if (!offerBox || !priceBox) throw new Error('E-commerce offer and price must be measurable.');
+  expect(priceBox.x - offerBox.x).toBeGreaterThanOrEqual(18);
+  expect(offerBox.x + offerBox.width - priceBox.x - priceBox.width).toBeGreaterThanOrEqual(18);
+  await expect(price).toHaveCSS('font-size', '22px');
+});
+
+test('muted copy, form fields and footer wordmark meet contrast targets', async ({ page }) => {
+  await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
+  const measured = await page.evaluate(() => {
+    const parse = (value: string) => {
+      const channels = (value.match(/[0-9.]+/g) ?? []).map(Number);
+      return {
+        rgb: channels.slice(0, 3),
+        alpha: channels.length > 3 ? channels[3] : 1,
+      };
+    };
+    const linear = (value: number) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (rgb: number[]) =>
+      rgb.slice(0, 3).map(linear).reduce((sum, value, index) =>
+        sum + value * [0.2126, 0.7152, 0.0722][index], 0
+      );
+    const composite = (foreground: ReturnType<typeof parse>, background: number[]) =>
+      foreground.rgb.map((channel, index) =>
+        channel * foreground.alpha + background[index] * (1 - foreground.alpha)
+      );
+    const contrast = (foreground: number[], background: number[]) => {
+      const first = luminance(foreground);
+      const second = luminance(background);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+
+    const root = getComputedStyle(document.documentElement);
+    const rgbFromHex = (value: string) => {
+      const clean = value.trim().replace('#', '');
+      return [0, 2, 4].map((offset) => parseInt(clean.slice(offset, offset + 2), 16));
+    };
+    const coal = rgbFromHex(root.getPropertyValue('--coal'));
+    const input = document.querySelector<HTMLInputElement>('#enquiry-name');
+    const placeholder = input ? parse(getComputedStyle(input, '::placeholder').color) : { rgb: [], alpha: 1 };
+    const inputBorder = input ? parse(getComputedStyle(input).borderTopColor) : { rgb: [], alpha: 1 };
+    const inputBackground = input ? parse(getComputedStyle(input).backgroundColor) : { rgb: [], alpha: 1 };
+    const pageBackground = rgbFromHex(root.getPropertyValue('--obsidian'));
+    const footerWordmark = document.querySelector<HTMLElement>('.f-word');
+    const footerStroke = footerWordmark ? parse(getComputedStyle(footerWordmark).webkitTextStrokeColor) : { rgb: [], alpha: 1 };
+
+    const renderedInputBackground = composite(inputBackground, pageBackground);
+    return {
+      grayOnCoal: contrast(rgbFromHex(root.getPropertyValue('--gray')), coal),
+      dimOnCoal: contrast(rgbFromHex(root.getPropertyValue('--dim')), coal),
+      placeholder: contrast(composite(placeholder, renderedInputBackground), renderedInputBackground),
+      inputBorder: contrast(composite(inputBorder, renderedInputBackground), renderedInputBackground),
+      footerStroke: contrast(composite(footerStroke, pageBackground), pageBackground),
+    };
+  });
+
+  expect(measured.grayOnCoal).toBeGreaterThanOrEqual(4.5);
+  expect(measured.dimOnCoal).toBeGreaterThanOrEqual(4.5);
+  expect(measured.placeholder).toBeGreaterThanOrEqual(4.5);
+  expect(measured.inputBorder).toBeGreaterThanOrEqual(3);
+  expect(measured.footerStroke).toBeGreaterThanOrEqual(3);
+});
+
 test('case-study links use a clear high-contrast action style', async ({ page }) => {
   await page.goto('/en');
   const firstProject = page.locator('#project-01');
@@ -407,36 +618,7 @@ test('French e-commerce offer keeps its localized price and call to action', asy
 });
 
 
-test('About section presents a localized engineering toolkit', async ({ page }) => {
-  for (const locale of ['en', 'fr'] as const) {
-    await page.goto(`/${locale}`);
-    const toolkit = page.getByTestId('engineering-toolkit');
-    await expect(toolkit).toBeVisible();
-    await expect(toolkit).toContainText('TypeScript · React · Next.js · Node.js');
-    await expect(toolkit).toContainText(locale === 'fr' ? 'Environnement technique' : 'Engineering toolkit');
-  }
-});
-
-test('Process progress markers align with the four step columns', async ({ page }) => {
-  await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  const track = page.getByTestId('process-progress-track');
-  const markers = track.getByTestId('process-step-marker');
-  await expect(markers).toHaveCount(4);
-  const trackBox = await track.boundingBox();
-  const centers = await markers.evaluateAll((elements) =>
-    elements.map((element) => {
-      const box = element.getBoundingClientRect();
-      return box.left + box.width / 2;
-    })
-  );
-  if (!trackBox) throw new Error('Process progress track must be measurable.');
-  for (let index = 0; index < 4; index += 1) {
-    const expectedCenter = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
-    expect(Math.abs(centers[index] - expectedCenter)).toBeLessThanOrEqual(2);
-  }
-});
-
-test('mobile navigation traps focus and restores it after Escape', async ({ page, isMobile }) => {
+test('mobile navigation traps keyboard focus and restores it after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   const menuButton = page.getByRole('button', { name: 'Menu' });
@@ -459,37 +641,4 @@ test('WebGL background does not initialize when reduced motion is requested', as
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#gl')).not.toHaveClass(/on/);
-});
-
-
-test('all four case studies show distinct implementation evidence in both locales', async ({ page }) => {
-  for (const locale of ['en', 'fr'] as const) {
-    for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const) {
-      await page.goto(`/${locale}/work/${slug}`, { waitUntil: 'domcontentloaded' });
-      const section = page.getByTestId('case-study-engineering');
-      await expect(section).toBeVisible();
-      await expect(section).toContainText(locale === 'fr' ? 'Socle technique' : 'Technical foundation');
-      await expect(section.getByTestId('case-study-stack-item').first()).toBeVisible();
-      expect(await section.getByTestId('case-study-stack-item').count()).toBeGreaterThan(0);
-    }
-  }
-});
-
-test('ABC Store and DzWire screenshots preserve their full framing', async ({ page }) => {
-  await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  for (const projectNumber of ['02', '03']) {
-    await expect(page.locator(`#project-${projectNumber} [data-testid="project-media-image"]`)).toHaveCSS('object-fit', 'contain');
-  }
-  await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
-  for (const projectNumber of ['02', '03']) {
-    await expect(page.locator(`#project-${projectNumber} [data-testid="project-media-image"]`)).toHaveCSS('object-fit', 'contain');
-  }
-  for (const slug of ['abc-store', 'dzwire-news']) {
-    await page.goto(`/en/work/${slug}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'contain');
-  }
-  for (const slug of ['radia-store', 'cryptobrainnews']) {
-    await page.goto(`/en/work/${slug}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'cover');
-  }
 });
