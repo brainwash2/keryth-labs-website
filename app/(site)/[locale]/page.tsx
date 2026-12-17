@@ -7,12 +7,6 @@ interface LocalePageProps {
   params: Promise<{ locale: string }>;
 }
 
-const VALID_LOCALES = ['en', 'fr'] as const;
-
-export function generateStaticParams() {
-  return VALID_LOCALES.map((locale) => ({ locale }));
-}
-
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr') {

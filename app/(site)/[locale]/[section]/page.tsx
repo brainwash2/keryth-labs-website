@@ -25,9 +25,7 @@ interface StudioRouteProps {
 }
 
 export function generateStaticParams() {
-  return (['en', 'fr'] as const).flatMap((locale) =>
-    STUDIO_SECTIONS.map((section) => ({ locale, section }))
-  );
+  return STUDIO_SECTIONS.map((section) => ({ section }));
 }
 
 export async function generateMetadata({ params }: StudioRouteProps): Promise<Metadata> {

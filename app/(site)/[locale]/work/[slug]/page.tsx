@@ -8,12 +8,8 @@ interface CaseStudyRouteProps {
   params: Promise<{ locale: string; slug: string }>;
 }
 
-const VALID_LOCALES = ['en', 'fr'] as const;
-
 export function generateStaticParams() {
-  return VALID_LOCALES.flatMap((locale) =>
-    CASE_STUDIES.map(({ slug }) => ({ locale, slug }))
-  );
+  return CASE_STUDIES.map(({ slug }) => ({ slug }));
 }
 
 export async function generateMetadata({ params }: CaseStudyRouteProps): Promise<Metadata> {

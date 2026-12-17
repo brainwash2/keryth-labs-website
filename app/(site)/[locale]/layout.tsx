@@ -1,9 +1,11 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import { notFound } from 'next/navigation';
 import '@fontsource-variable/bodoni-moda/wght.css';
 import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
-import './globals.css';
+import '../../globals.css';
 
 export const metadata: Metadata = {
   title: 'KERYTH LABS — Independent Software Engineering Studio',
@@ -23,17 +25,21 @@ export const metadata: Metadata = {
   },
 };
 
-interface RootLayoutProps {
-  children: React.ReactNode;
-  params?: Promise<{ locale?: string }>;
+interface LocaleRootLayoutProps {
+  children: ReactNode;
+  params: Promise<{ locale: string }>;
 }
 
-export default async function RootLayout({ children, params }: RootLayoutProps) {
-  const { locale } = params ? await params : {};
-  const lang = locale === 'fr' ? 'fr' : 'en';
+export function generateStaticParams() {
+  return [{ locale: 'en' }, { locale: 'fr' }];
+}
+
+export default async function LocaleRootLayout({ children, params }: LocaleRootLayoutProps) {
+  const { locale } = await params;
+  if (locale !== 'en' && locale !== 'fr') notFound();
 
   return (
-    <html lang={lang}>
+    <html lang={locale}>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

@@ -5,25 +5,21 @@ import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { getDictionary } from '@/lib/i18n';
 
-interface LegalPageProps {
+interface PrivacyPageProps {
   params: Promise<{ locale: string }>;
 }
 
-export function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'fr' }];
-}
-
-export async function generateMetadata({ params }: LegalPageProps): Promise<Metadata> {
+export async function generateMetadata({ params }: PrivacyPageProps): Promise<Metadata> {
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr') return {};
   const dict = getDictionary(locale);
   return {
-    title: `${dict.legalPages.legalTitle} — KERYTH LABS`,
+    title: `${dict.legalPages.privacyTitle} — KERYTH LABS`,
     description: dict.meta.description,
   };
 }
 
-export default async function LegalNoticePage({ params }: LegalPageProps) {
+export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr') {
     notFound();
@@ -41,7 +37,7 @@ export default async function LegalNoticePage({ params }: LegalPageProps) {
 
         <div className="flex items-center gap-4">
           <Link
-            href={`/${altLocale}/legal`}
+            href={`/${altLocale}/privacy`}
             className="text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors"
           >
             {locale === 'en' ? 'Français' : 'English'}
@@ -57,11 +53,11 @@ export default async function LegalNoticePage({ params }: LegalPageProps) {
       </header>
 
       <main className="max-w-[78ch] pt-14 pb-20">
-        <span className="studio-label">{dict.legalPages.legalUpdated}</span>
-        <h1 className="h-sec mt-4 mb-12">{dict.legalPages.legalTitle}</h1>
+        <span className="studio-label">{dict.legalPages.privacyUpdated}</span>
+        <h1 className="h-sec mt-4 mb-12">{dict.legalPages.privacyTitle}</h1>
 
         <div className="flex flex-col gap-8">
-          {dict.legalPages.legalSections.map((sec) => (
+          {dict.legalPages.privacySections.map((sec) => (
             <section
               key={sec.heading}
               className="glass-surface rounded-[var(--r-g)] p-6 md:p-8 border border-transparent"
