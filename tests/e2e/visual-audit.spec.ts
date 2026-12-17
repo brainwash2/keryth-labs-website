@@ -13,40 +13,25 @@ const sectionTargets = [
 ] as const;
 
 async function revealInViewAnimations(page: Page) {
-  // Prepare only the screenshot DOM. The Process visibility test separately
-  // verifies the real Framer Motion reveal behavior.
-  const hiddenTargets = page.locator(
-    'main [style*="opacity: 0"], main [style*="opacity:0"]'
-  );
-  const hiddenCount = await hiddenTargets.count();
+  // Prepare only the screenshot DOM. Functional reveal behavior is tested
+  // separately by the Process visibility test.
+  // Match the style attribute, not a specific opacity value: Framer Motion
+  // updates that value while animating, which made target-count snapshots race.
+  // A persistent test-page CSS rule wins over those inline updates without
+  // changing the actual components or production behavior.
+  await page.addStyleTag({
+    content: `
+      main [style*="opacity"] {
+        opacity: 1 !important;
+        transform: none !important;
+        transition: none !important;
+      }
+    `,
+  });
 
-  if (hiddenCount > 0) {
-    // Framer Motion continuously updates inline styles, so mutating style
-    // directly is not stable. Mark the targets and use a persistent CSS rule
-    // that wins over those inline values for this test page only.
-    await hiddenTargets.evaluateAll((elements) => {
-      elements.forEach((element) => {
-        element.setAttribute('data-visual-audit-reveal', 'true');
-      });
-    });
-
-    await page.addStyleTag({
-      content: `
-        main [data-visual-audit-reveal="true"] {
-          opacity: 1 !important;
-          transform: none !important;
-          transition: none !important;
-        }
-      `,
-    });
-
-    const revealedTargets = page.locator(
-      'main [data-visual-audit-reveal="true"]'
-    );
-    await expect(revealedTargets).toHaveCount(hiddenCount);
-    for (const target of await revealedTargets.all()) {
-      await expect(target).toHaveCSS('opacity', '1');
-    }
+  const animatedTargets = page.locator('main [style*="opacity"]');
+  for (const target of await animatedTargets.all()) {
+    await expect(target).toHaveCSS('opacity', '1');
   }
 
   // Return instantly to the top so the full-page capture starts at the Hero.
