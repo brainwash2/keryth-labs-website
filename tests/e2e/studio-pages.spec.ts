@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+test('all localized standalone studio pages render with a single page heading', async ({ page }) => {
+  for (const locale of ['en', 'fr'] as const) {
+    for (const route of ['work', 'services', 'pricing', 'about', 'contact'] as const) {
+      await page.goto(`/${locale}/${route}`);
+      await expect(page.locator('main h1')).toBeVisible();
+      await expect(page.locator('main h1')).toHaveCount(1);
+      await expect(page.locator('footer')).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    }
+  }
+});
+
+test('primary navigation opens standalone pages and language switching preserves the page', async ({ page }) => {
+  await page.goto('/en');
+  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
+  await navigation.getByRole('link', { name: 'Work' }).click();
+  await expect(page).toHaveURL(/\/en\/work$/);
+  await expect(page.locator('main h1')).toContainText('Selected');
+
+  await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+  await expect(page).toHaveURL(/\/fr\/work$/);
+  await expect(page.locator('main h1')).toBeVisible();
+});
+
+test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
+  await page.goto('/en/services');
+  await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
+  await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+});
+
+test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
+  await page.goto('/fr/pricing');
+  await page.getByTestId('ecommerce-offer').getByRole('button', { name: 'Parlons de votre boutique' }).click();
+  await expect(page).toHaveURL(/\/fr\/contact\?projectType=ecommerce$/);
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+});
+
+test('work index exposes all four case studies and live project links', async ({ page }) => {
+  await page.goto('/en/work');
+  const cards = page.locator('#work article');
+  await expect(cards).toHaveCount(4);
+  await expect(cards.first().getByRole('link', { name: 'Read case study: RADIA STORE' })).toHaveAttribute(
+    'href',
+    '/en/work/radia-store'
+  );
+  await expect(cards.nth(3).getByRole('link', { name: 'View prototype' })).toHaveAttribute(
+    'href',
+    'https://cryptobrainnews.vercel.app/'
+  );
+});

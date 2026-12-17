@@ -5,17 +5,20 @@ import type { SiteDictionary } from '@/lib/i18n';
 
 interface AboutSectionProps {
   dict: SiteDictionary;
+  headingLevel?: 'h1' | 'h2';
 }
 
-export function AboutSection({ dict }: AboutSectionProps) {
+export function AboutSection({ dict, headingLevel = 'h2' }: AboutSectionProps) {
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
+
   return (
     <section id="about" data-shape="2" className="sec wrap">
       <div className="sec-head">
         <span className="sec-head-label studio-label">{dict.about.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.about.headingStart} </span>
           <em>{dict.about.headingEmphasis}</em>
-        </h2>
+        </Heading>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 gap-y-10 lg:gap-y-16">

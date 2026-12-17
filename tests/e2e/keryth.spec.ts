@@ -226,7 +226,8 @@ test('mobile navigation opens, navigates to contact, and closes', async ({ page,
   await menuButton.click();
   await expect(page.locator('#mobile-menu-drawer')).toHaveClass(/open/);
   await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Contact' }).click();
-  await expect(page).toHaveURL(/#contact$/);
+  await expect(page).toHaveURL(/\/en\/contact$/);
+  await expect(page.locator('#contact form')).toBeVisible();
   await expect(page.locator('#mobile-menu-drawer')).not.toHaveClass(/open/);
 });
 

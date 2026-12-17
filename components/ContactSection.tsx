@@ -21,6 +21,7 @@ interface ContactSectionProps {
   onProjectTypeChange: (value: ProjectTypeKey) => void;
   onEngagementModelChange: (value: EngagementModelKey) => void;
   onPreparedBriefChange: (brief: string | null) => void;
+  headingLevel?: 'h1' | 'h2';
 }
 
 export function ContactSection({
@@ -31,7 +32,9 @@ export function ContactSection({
   onProjectTypeChange,
   onEngagementModelChange,
   onPreparedBriefChange,
+  headingLevel = 'h2',
 }: ContactSectionProps) {
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
@@ -193,10 +196,10 @@ export function ContactSection({
     <section id="contact" data-shape="0" className="sec wrap">
       <div className="sec-head">
         <span className="sec-head-label studio-label">{dict.contact.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.contact.headingStart} </span>
           <em>{dict.contact.headingEmphasis}</em>
-        </h2>
+        </Heading>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">

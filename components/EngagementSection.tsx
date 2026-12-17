@@ -10,19 +10,21 @@ interface EngagementSectionProps {
   dict: SiteDictionary;
   onSelectEngagement: (model: EngagementModelKey) => void;
   onSelectEcommerce: () => void;
+  headingLevel?: 'h1' | 'h2';
 }
 
-export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce }: EngagementSectionProps) {
+export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce, headingLevel = 'h2' }: EngagementSectionProps) {
   const [market, setMarket] = useState<'algeria' | 'international'>('algeria');
+  const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
 
   return (
     <section id="engagement" data-shape="1" className="sec wrap">
       <div className="sec-head">
         <span className="sec-head-label studio-label">{dict.engagement.label}</span>
-        <h2 className="h-sec">
+        <Heading className="h-sec">
           <span>{dict.engagement.headingStart} </span>
           <em>{dict.engagement.headingEmphasis}</em>
-        </h2>
+        </Heading>
         <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.engagement.note}</p>
       </div>
 
