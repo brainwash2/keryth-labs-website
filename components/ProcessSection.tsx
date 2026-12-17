@@ -74,10 +74,7 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
         <div className="absolute inset-0 grid grid-cols-4">
           {dict.process.steps.map((step) => (
             <span key={step.num} className="relative flex justify-center">
-              <span
-                data-testid="process-step-marker"
-                className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full border border-[var(--accent-soft)] bg-[var(--black)] shadow-[0_0_0_2px_var(--black)]"
-              />
+              <span data-testid="process-step-marker" className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full border border-[var(--accent-soft)] bg-[var(--black)] shadow-[0_0_0_2px_var(--black)]" />
             </span>
           ))}
         </div>
@@ -87,8 +84,9 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
         {dict.process.steps.map((step, idx) => (
           <motion.article
             key={step.num}
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            data-testid="process-step"
+            initial={{ y: 16 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.55, delay: idx * 0.08, ease: [0.19, 1, 0.22, 1] }}
             className={`py-[clamp(28px,3.6vw,48px)] md:px-6 flex flex-col gap-4 border-b md:border-b-0 border-[var(--line)] last:border-b-0 ${

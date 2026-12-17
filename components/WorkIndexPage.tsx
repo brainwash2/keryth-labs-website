@@ -36,8 +36,8 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
       <div className="flex flex-col gap-[clamp(58px,8vw,112px)]">
         {dict.work.projects.map((project, index) => {
           const caseStudy = getCaseStudyByProjectNum(project.num);
-          const preserveScreenshot = project.num === '02' || project.num === '03';
           const reversed = index % 2 === 1;
+          const preserveScreenshot = project.num === '02' || project.num === '03';
           return (
             <article
               key={project.num}
@@ -58,9 +58,7 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                     fill
                     sizes="(max-width: 1024px) 100vw, 64vw"
                     data-testid="project-media-image"
-                    className={preserveScreenshot
-                      ? 'object-contain object-top'
-                      : 'object-cover object-top transition-transform duration-700 group-hover:scale-[1.025]'}
+                    className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top transition-transform duration-700 group-hover:scale-[1.025]'}
                   />
                   <span className="absolute bottom-4 start-4 rounded-full border border-white/20 bg-[rgba(23,25,29,0.82)] px-3 py-2 font-mono-code text-[10px] tracking-[0.12em] text-[var(--limestone)] backdrop-blur">
                     {project.num} / 04

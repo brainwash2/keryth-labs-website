@@ -74,8 +74,8 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
       <div className="flex flex-col gap-[clamp(64px,9vw,136px)]">
         {dict.work.projects.map((project, index) => {
           const isEven = index % 2 === 1;
-          const preserveScreenshot = project.num === '02' || project.num === '03';
           const caseStudy = getCaseStudyByProjectNum(project.num);
+          const preserveScreenshot = project.num === '02' || project.num === '03';
           return (
             <motion.article
               key={project.title}
@@ -105,9 +105,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   referrerPolicy="no-referrer"
                   data-testid="project-media-image"
-                  className={preserveScreenshot
-                    ? 'object-contain object-top'
-                    : 'object-cover object-top scale-[1.02] group-hover:scale-[1.04]'}
+                  className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top scale-[1.02] group-hover:scale-[1.04]'}
                 />
               </div>
 
