@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import { notFound } from 'next/navigation';
@@ -69,7 +70,7 @@ export default async function StudioSectionRoute({ params, searchParams }: Studi
   const projectType = dict.contact.form.projectTypes.find((item) => item.value === rawProjectType)?.value ?? 'custom-software';
   const engagementModel = dict.contact.form.engagementOptions.find((item) => item.value === rawEngagement)?.value ?? 'focused';
 
-  let content;
+  let content: ReactNode;
   switch (section as StudioSection) {
     case 'work':
       content = <WorkIndexPage dict={dict} />;

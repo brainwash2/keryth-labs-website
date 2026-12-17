@@ -12,18 +12,26 @@ test('all localized standalone studio pages render with a single page heading', 
   }
 });
 
-test('primary navigation opens standalone pages and language switching preserves the page', async ({ page }) => {
+test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
   await page.goto('/en');
-  const navigation = page.getByRole('navigation', { name: 'Main navigation' });
-  await navigation.getByRole('link', { name: 'Work' }).click();
-  await expect(page).toHaveURL(/\/en\/work$/);
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' }).click();
+  } else {
+    await page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' }).click();
+  }
+  await expect(page).toHaveURL(/\\/en\\/work$/);
   await expect(page.locator('main h1')).toContainText('Selected');
 
-  await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
-  await expect(page).toHaveURL(/\/fr\/work$/);
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+  } else {
+    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+  }
+  await expect(page).toHaveURL(/\\/fr\\/work$/);
   await expect(page.locator('main h1')).toBeVisible();
 });
-
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services');
   await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
