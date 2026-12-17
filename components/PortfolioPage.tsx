@@ -100,7 +100,7 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
   );
 
   return (
-    <>
+    <div lang={dict.lang}>
       <WebGLCanvas />
       <div className="grain-layer" aria-hidden="true" />
 
@@ -135,6 +135,6 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
       </main>
 
       <Footer dict={dict} />
-    </>
+    </div>
   );
 }

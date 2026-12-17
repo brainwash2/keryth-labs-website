@@ -8,6 +8,7 @@ test('all localized standalone studio pages render with a single page heading', 
       await expect(page.locator('main h1')).toHaveCount(1);
       await expect(page.locator('footer')).toBeVisible();
       await expect(page.locator('html')).toHaveAttribute('lang', locale);
+      await expect(page.locator('#top')).toHaveAttribute('lang', locale);
     }
   }
 });
@@ -20,7 +21,7 @@ test('primary navigation opens standalone pages and language switching preserves
   } else {
     await page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' }).click();
   }
-  await expect(page).toHaveURL((url) => url.pathname === '/en/work');
+  await expect(page).toHaveURL(/\\/en\\/work$/);
   await expect(page.locator('main h1')).toContainText('Selected');
 
   if (isMobile) {
@@ -29,7 +30,7 @@ test('primary navigation opens standalone pages and language switching preserves
   } else {
     await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
   }
-  await expect(page).toHaveURL((url) => url.pathname === '/fr/work');
+  await expect(page).toHaveURL(/\\/fr\\/work$/);
   await expect(page.locator('main h1')).toBeVisible();
 });
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {

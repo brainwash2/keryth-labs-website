@@ -47,7 +47,7 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                 <Link
                   href={`/${dict.lang}/work/${caseStudy.slug}`}
                   aria-label={`${dict.work.caseStudyCta}: ${project.title}`}
-                  className={`group relative block aspect-[16/10] overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)] min-w-0 lg:col-span-7 ${
+                  className={`group relative block aspect-[16/9] overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)] min-w-0 lg:col-span-7 ${
                     reversed ? 'lg:col-start-6 lg:order-2' : 'lg:col-start-1'
                   }`}
                 >

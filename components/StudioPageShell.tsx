@@ -17,7 +17,7 @@ export function StudioPageShell({ dict, children }: StudioPageShellProps) {
   }, [dict.lang]);
 
   return (
-    <div id="top" className="relative isolate min-h-screen">
+    <div id="top" lang={dict.lang} className="relative isolate min-h-screen">
       <WebGLCanvas />
       <div className="grain-layer" aria-hidden="true" />
       <a href="#main" className="skip-link">{dict.skipToContent}</a>
