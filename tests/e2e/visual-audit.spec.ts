@@ -13,18 +13,18 @@ const sectionTargets = [
 ] as const;
 
 async function revealInViewAnimations(page: Page) {
-  // The visual audit is a static evidence capture, not an animation test.
-  // Framer Motion's whileInView cards can be taller than the viewport and
-  // remain below their intersection threshold even after centered scrolling.
-  // Force only the screenshot DOM copy into its final visual state here;
-  // dedicated functional tests still verify real Process-section reveals.
+  // This helper prepares static visual evidence; functional reveal behavior is
+  // verified separately by the Process visibility test. Full-page screenshots
+  // do not scroll through Framer Motion's whileInView threshold, and some tall
+  // project cards remain below that threshold even after centered scrolling.
+  // Force only the screenshot DOM into its final visual state, without changing
+  // the actual component behavior or the production page.
   const animatedTargets = await page
     .locator('main [style*="opacity: 0"], main [style*="opacity:0"]')
     .all();
 
   for (const target of animatedTargets) {
     await target.evaluate((element) => {
-      element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
       const node = element as HTMLElement;
       node.style.setProperty('opacity', '1', 'important');
       node.style.setProperty('transform', 'none', 'important');
