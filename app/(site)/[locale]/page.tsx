@@ -28,6 +28,14 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
       description: dict.meta.description,
       type: 'website',
       locale: locale === 'fr' ? 'fr_FR' : 'en_US',
+      images: [
+        {
+          url: '/opengraph-image',
+          width: 1200,
+          height: 630,
+          alt: 'KERYTH LABS — Independent software engineering studio',
+        },
+      ],
     },
   };
 }
