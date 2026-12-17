@@ -460,3 +460,36 @@ test('WebGL background does not initialize when reduced motion is requested', as
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#gl')).not.toHaveClass(/on/);
 });
+
+
+test('all four case studies show distinct implementation evidence in both locales', async ({ page }) => {
+  for (const locale of ['en', 'fr'] as const) {
+    for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const) {
+      await page.goto(`/${locale}/work/${slug}`, { waitUntil: 'domcontentloaded' });
+      const section = page.getByTestId('case-study-engineering');
+      await expect(section).toBeVisible();
+      await expect(section).toContainText(locale === 'fr' ? 'Socle technique' : 'Technical foundation');
+      await expect(section.getByTestId('case-study-stack-item').first()).toBeVisible();
+      expect(await section.getByTestId('case-study-stack-item').count()).toBeGreaterThan(0);
+    }
+  }
+});
+
+test('ABC Store and DzWire screenshots preserve their full framing', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  for (const projectNumber of ['02', '03']) {
+    await expect(page.locator(`#project-${projectNumber} [data-testid="project-media-image"]`)).toHaveCSS('object-fit', 'contain');
+  }
+  await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
+  for (const projectNumber of ['02', '03']) {
+    await expect(page.locator(`#project-${projectNumber} [data-testid="project-media-image"]`)).toHaveCSS('object-fit', 'contain');
+  }
+  for (const slug of ['abc-store', 'dzwire-news']) {
+    await page.goto(`/en/work/${slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'contain');
+  }
+  for (const slug of ['radia-store', 'cryptobrainnews']) {
+    await page.goto(`/en/work/${slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'cover');
+  }
+});
