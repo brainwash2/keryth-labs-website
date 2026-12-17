@@ -345,9 +345,13 @@ test('project cards link to localized case-study pages', async ({ page }) => {
     const projectCards = page.locator('#work article');
     await expect(projectCards).toHaveCount(4);
 
-    for (const project of cases) {
-      const card = projectCards.filter({ has: page.getByRole('heading', { name: project.title }) });
-      const link = card.getByRole('link', { name: locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study' });
+    for (let index = 0; index < cases.length; index += 1) {
+      const project = cases[index];
+      const card = projectCards.nth(index);
+      await expect(card.getByRole('heading', { name: project.title })).toBeVisible();
+      const link = card.getByRole('link', {
+        name: locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study',
+      });
       await expect(link).toHaveAttribute('href', `/${locale}/work/${project.slug}`);
     }
   }
