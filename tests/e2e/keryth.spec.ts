@@ -309,12 +309,20 @@ test('e-commerce has a dedicated offer and preselects the enquiry type', async (
 test('services heading aligns to the left and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
   await page.goto('/en');
   const labelBox = await page.locator('#services .sec-head-label').boundingBox();
-  const headingBox = await page.locator('#services .sec-head h2').boundingBox();
+  const headingBox = await page.locator('#services .sec-head .h-sec').boundingBox();
+  const referenceHeadingBox = await page.locator('#about .sec-head h2').boundingBox();
   const firstService = page.locator('#services .svc-row').first();
   const arrow = firstService.locator('span[aria-hidden="true"]');
 
-  if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
-  expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  if (!labelBox || !headingBox || !referenceHeadingBox) {
+    throw new Error('Services and reference section headings must be measurable.');
+  }
+  if (isMobile) {
+    expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  } else {
+    expect(Math.abs(referenceHeadingBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+    expect(headingBox.x).toBeGreaterThan(labelBox.x + 24);
+  }
   await expect(arrow).toBeVisible();
   if (isMobile) await expect(arrow).toHaveCSS('position', 'absolute');
   await firstService.click();
@@ -396,4 +404,59 @@ test('French e-commerce offer keeps its localized price and call to action', asy
   await page.locator('#engagement').getByRole('button', { name: 'International · USD' }).click();
   await expect(offer).toContainText('Sur devis, dès 1 200 $');
   await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
+});
+
+
+test('About section presents a localized engineering toolkit', async ({ page }) => {
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`);
+    const toolkit = page.getByTestId('engineering-toolkit');
+    await expect(toolkit).toBeVisible();
+    await expect(toolkit).toContainText('TypeScript · React · Next.js · Node.js');
+    await expect(toolkit).toContainText(locale === 'fr' ? 'Environnement technique' : 'Engineering toolkit');
+  }
+});
+
+test('Process progress markers align with the four step columns', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const track = page.getByTestId('process-progress-track');
+  const markers = track.getByTestId('process-step-marker');
+  await expect(markers).toHaveCount(4);
+  const trackBox = await track.boundingBox();
+  const centers = await markers.evaluateAll((elements) =>
+    elements.map((element) => {
+      const box = element.getBoundingClientRect();
+      return box.left + box.width / 2;
+    })
+  );
+  if (!trackBox) throw new Error('Process progress track must be measurable.');
+  for (let index = 0; index < 4; index += 1) {
+    const expectedCenter = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
+    expect(Math.abs(centers[index] - expectedCenter)).toBeLessThanOrEqual(2);
+  }
+});
+
+test('mobile navigation traps focus and restores it after Escape', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const menuButton = page.getByRole('button', { name: 'Menu' });
+  const drawer = page.getByRole('dialog', { name: 'Main navigation' });
+  await menuButton.click();
+  await expect(drawer).toBeVisible();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+  const firstLink = drawer.getByRole('link', { name: 'Work' });
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press('Shift+Tab');
+  await expect(drawer.getByRole('link', { name: 'Start a project' })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(firstLink).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).toBeFocused();
+});
+
+test('WebGL background does not initialize when reduced motion is requested', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#gl')).not.toHaveClass(/on/);
 });

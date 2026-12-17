@@ -22,22 +22,33 @@ for (const locale of ['en', 'fr'] as const) {
 
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  let workLink;
   if (isMobile) {
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' }).click();
+    workLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' });
   } else {
-    await page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' }).click();
+    workLink = page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' });
   }
-  await expect(page).toHaveURL((url) => url.pathname === '/en/work');
+  await expect(workLink).toHaveAttribute('href', '/en/work');
+  await Promise.all([
+    page.waitForURL((url) => url.pathname === '/en/work'),
+    workLink.click(),
+  ]);
   await expect(page.locator('main h1')).toContainText('Selected');
 
+  let frenchLink;
   if (isMobile) {
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+    frenchLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' });
   } else {
-    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+    frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
   }
-  await expect(page).toHaveURL((url) => url.pathname === '/fr/work');
+  await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+  await Promise.all([
+    page.waitForURL((url) => url.pathname === '/fr/work'),
+    frenchLink.click(),
+  ]);
   await expect(page.locator('main h1')).toBeVisible();
 });
 

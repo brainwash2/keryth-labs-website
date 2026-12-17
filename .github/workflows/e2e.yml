@@ -9,6 +9,12 @@ on:
     branches:
       - main
   workflow_dispatch:
+    inputs:
+      capture_visual_evidence:
+        description: 'Capture the full visual evidence pack (slower)'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -27,6 +33,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Lint application
+        run: npm run lint
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
       - name: Build production app
@@ -35,6 +43,8 @@ jobs:
           NEXT_PUBLIC_WHATSAPP_NUMBER: "213555123456"
         run: npm run build
       - name: Run Playwright suite
+        env:
+          CAPTURE_VISUAL_EVIDENCE: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence }}
         run: npm run test:e2e
       - name: Upload Playwright report and failure artifacts
         if: always()

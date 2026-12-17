@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
@@ -14,6 +14,9 @@ export function Navbar({ dict }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef<HTMLButtonElement | null>(null);
+  const drawerRef = useRef<HTMLDivElement | null>(null);
+  const hadOpenMenu = useRef(false);
   const enHref = pathname.replace(/^\/(en|fr)(?=\/|$)/, '/en');
   const frHref = pathname.replace(/^\/(en|fr)(?=\/|$)/, '/fr');
   const navItems = [
@@ -49,9 +52,46 @@ export function Navbar({ dict }: NavbarProps) {
   }, [menuOpen]);
 
   useEffect(() => {
+    if (menuOpen) {
+      hadOpenMenu.current = true;
+      drawerRef.current
+        ?.querySelector<HTMLElement>('a[href], button:not([disabled])')
+        ?.focus();
+    } else if (hadOpenMenu.current) {
+      menuButtonRef.current?.focus();
+      hadOpenMenu.current = false;
+    }
+  }, [menuOpen]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && menuOpen) setMenuOpen(false);
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setMenuOpen(false);
+        return;
+      }
+      if (event.key !== 'Tab') return;
+
+      const focusable = Array.from(
+        drawerRef.current?.querySelectorAll<HTMLElement>('a[href], button:not([disabled])') ?? []
+      );
+      if (focusable.length === 0) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     };
+
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
@@ -98,8 +138,9 @@ export function Navbar({ dict }: NavbarProps) {
         </Link>
 
         <button
+          ref={menuButtonRef}
           type="button"
-          onClick={() => setMenuOpen((previous) => !previous)}
+          onClick={() => setMenuOpen((previous) => !previous)
           aria-expanded={menuOpen}
           aria-controls="mobile-menu-drawer"
           aria-label={menuOpen ? dict.nav.close : dict.nav.menu}
@@ -110,7 +151,16 @@ export function Navbar({ dict }: NavbarProps) {
         </button>
       </header>
 
-      <div id="mobile-menu-drawer" aria-hidden={!menuOpen} className={`mobile-menu-drawer ${menuOpen ? 'open' : ''}`}>
+      <div
+        ref={drawerRef}
+        id="mobile-menu-drawer"
+        role="dialog"
+        aria-label={dict.nav.mainLabel}
+        aria-modal={menuOpen}
+        aria-hidden={!menuOpen}
+        inert={!menuOpen}
+        className={`mobile-menu-drawer ${menuOpen ? 'open' : ''}`}
+      >
         <nav aria-label={dict.nav.mainLabel} className="flex flex-col mt-2">
           {navItems.map((item, index) => (
             <Link
