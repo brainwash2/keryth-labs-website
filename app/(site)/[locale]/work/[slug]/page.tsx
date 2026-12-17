@@ -47,5 +47,5 @@ export default async function CaseStudyRoute({ params }: CaseStudyRouteProps) {
   const entry = getCaseStudyBySlug(dict, slug);
   if (!entry) notFound();
 
-  return <CaseStudyPage dict={dict} project={entry.project} slug={slug} />;
+  return <CaseStudyPage dict={dict} project={entry.project} slug={entry.slug} />;
 }
