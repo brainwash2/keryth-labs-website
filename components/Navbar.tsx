@@ -144,7 +144,7 @@ export function Navbar({ dict }: NavbarProps) {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu-drawer"
           aria-label={menuOpen ? dict.nav.close : dict.nav.menu}
-          className="mobile-menu-trigger hidden ms-auto items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] font-medium text-[var(--ink)] glass-surface border border-transparent cursor-pointer whitespace-nowrap shrink-0"
+          className="mobile-menu-trigger hidden ms-auto min-h-11 items-center gap-2.5 px-3 rounded-lg text-[13px] font-medium text-[var(--ink)] bg-transparent hover:bg-white/[0.045] transition-colors cursor-pointer whitespace-nowrap shrink-0"
         >
           <span>{menuOpen ? dict.nav.close : dict.nav.menu}</span>
           {menuOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}

@@ -618,6 +618,19 @@ test('French e-commerce offer keeps its localized price and call to action', asy
 });
 
 
+test('mobile menu trigger is a simple control with a 44px touch target', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The menu trigger is specific to the mobile layout.');
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const menuButton = page.getByRole('button', { name: 'Menu' });
+  await expect(menuButton).toBeVisible();
+  await expect(menuButton).not.toHaveClass(/glass-surface/);
+  const bounds = await menuButton.boundingBox();
+  if (!bounds) throw new Error('Mobile menu trigger must have measurable bounds.');
+  expect(bounds.height).toBeGreaterThanOrEqual(44);
+  expect(bounds.width).toBeGreaterThanOrEqual(44);
+});
+
 test('mobile navigation traps keyboard focus and restores it after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
