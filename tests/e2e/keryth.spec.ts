@@ -642,3 +642,37 @@ test('WebGL background does not initialize when reduced motion is requested', as
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#gl')).not.toHaveClass(/on/);
 });
+
+
+test('contact endpoint enforces the streamed body limit without Content-Length', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const result = await page.evaluate(async () => {
+    const payload = {
+      name: 'Streamed Test',
+      email: 'streamed@example.test',
+      company: '',
+      projectType: 'custom-software',
+      engagementModel: 'focused',
+      message: 'x'.repeat(12_100),
+      consent: true,
+    };
+    const bytes = new TextEncoder().encode(JSON.stringify(payload));
+    const body = new ReadableStream<Uint8Array>({
+      start(controller) {
+        controller.enqueue(bytes);
+        controller.close();
+      },
+    });
+    const init = {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body,
+      duplex: 'half',
+    } as RequestInit & { duplex: 'half' };
+    const response = await fetch('/api/contact', init);
+    return { status: response.status, body: await response.json() };
+  });
+
+  expect(result.status).toBe(413);
+  expect(result.body.code).toBe('payload_too_large');
+});

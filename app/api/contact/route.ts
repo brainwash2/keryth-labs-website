@@ -59,13 +59,53 @@ function isRateLimited(key: string): boolean {
   return false;
 }
 
+const MAX_REQUEST_BYTES = 12_000;
+
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ ok: false, code, error: message }, { status });
 }
 
+async function readJsonWithinLimit(
+  request: NextRequest
+): Promise<{ ok: true; value: unknown } | { ok: false; reason: 'too_large' | 'invalid_json' }> {
+  const reader = request.body?.getReader();
+  if (!reader) return { ok: false, reason: 'invalid_json' };
+
+  const chunks: Uint8Array[] = [];
+  let totalBytes = 0;
+
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      totalBytes += value.byteLength;
+      if (totalBytes > MAX_REQUEST_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        return { ok: false, reason: 'too_large' };
+      }
+      chunks.push(value);
+    }
+
+    const bytes = new Uint8Array(totalBytes);
+    let offset = 0;
+    for (const chunk of chunks) {
+      bytes.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { ok: true, value: JSON.parse(text) as unknown };
+  } catch {
+    return { ok: false, reason: 'invalid_json' };
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export async function POST(request: NextRequest) {
-  const contentLength = Number(request.headers.get('content-length') || 0);
-  if (contentLength > 12_000) {
+  const contentLengthHeader = request.headers.get('content-length');
+  const contentLength = contentLengthHeader ? Number(contentLengthHeader) : 0;
+  if (Number.isFinite(contentLength) && contentLength > MAX_REQUEST_BYTES) {
     return jsonError(413, 'payload_too_large', 'The enquiry is too large.');
   }
 
@@ -86,12 +126,14 @@ export async function POST(request: NextRequest) {
     return jsonError(429, 'rate_limited', 'Please wait before sending another enquiry.');
   }
 
-  let parsedPayload: unknown;
-  try {
-    parsedPayload = await request.json();
-  } catch {
+  const parsed = await readJsonWithinLimit(request);
+  if (!parsed.ok && parsed.reason === 'too_large') {
+    return jsonError(413, 'payload_too_large', 'The enquiry is too large.');
+  }
+  if (!parsed.ok) {
     return jsonError(400, 'invalid_json', 'The request body must be valid JSON.');
   }
+  const parsedPayload = parsed.value;
 
   if (
     parsedPayload === null ||
