@@ -1,6 +1,5 @@
 {
   "name": "KERYTH LABS",
   "description": "Independent software engineering studio founded by Aissa Mohammed. Custom software, e-commerce platforms, AI engineering, automation, and digital products.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "requestFramePermissions": []
 }
