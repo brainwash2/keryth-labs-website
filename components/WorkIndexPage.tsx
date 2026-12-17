@@ -74,7 +74,13 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                   <span className="font-mono-code text-[10px] tracking-[0.12em] text-[var(--gray)] uppercase text-end">{project.classification}</span>
                 </div>
                 <div>
-                  <h2 className="m-0 font-display text-[clamp(34px,4vw,58px)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--ink)]">
+                  <h2
+                    className={`m-0 break-words font-display text-[clamp(34px,4vw,58px)] font-normal leading-[1.02] tracking-[-0.025em] text-[var(--ink)] ${
+                      project.title === 'CRYPTOBRAINNEWS'
+                        ? 'max-[400px]:text-[clamp(22px,7vw,28px)] max-[400px]:tracking-[-0.04em]'
+                        : ''
+                    }`}
+                  >
                     {project.title}
                   </h2>
                   <p className="mt-2 mb-0 font-mono-code text-[11px] uppercase tracking-[0.12em] text-[var(--gray)]">{project.kind}</p>

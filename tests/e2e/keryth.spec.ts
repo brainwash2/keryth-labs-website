@@ -694,3 +694,18 @@ test('contact endpoint enforces the streamed body limit without Content-Length',
   expect(result.status).toBe(413);
   expect(result.body.code).toBe('payload_too_large');
 });
+
+
+test('CryptoBrainNews title fits the standalone Work index at 360px in both locales', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}/work`, { waitUntil: 'domcontentloaded' });
+    const article = page.locator('#project-04');
+    const title = article.getByRole('heading', { level: 2, name: 'CRYPTOBRAINNEWS' });
+    await expect(title).toBeVisible();
+    const [titleBox, articleBox] = await Promise.all([title.boundingBox(), article.boundingBox()]);
+    if (!titleBox || !articleBox) throw new Error('CryptoBrainNews title must have measurable bounds.');
+    expect(titleBox.x).toBeGreaterThanOrEqual(articleBox.x - 1);
+    expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(articleBox.x + articleBox.width + 1);
+  }
+});
