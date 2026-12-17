@@ -19,9 +19,11 @@
   --raise: #292D32;
   --ink: var(--limestone);
   --silver: #BDB7AE;
-  --gray: var(--slate);
-  --dim: #716B63;
+  /* Muted text remains distinct from the brand slate while meeting WCAG AA on dark surfaces. */
+  --gray: #969087;
+  --dim: var(--gray);
   --line: rgba(238, 236, 229, 0.12);
+  --input-line: rgba(238, 236, 229, 0.22);
   --line-2: rgba(199, 124, 83, 0.30);
 
   /* One signature accent, with restrained tonal steps */
@@ -449,6 +451,15 @@ footer {
   text-wrap: balance;
 }
 
+/* Preserve the large editorial headline while leaving a deliberate right-side
+   buffer for the 3D artwork at laptop and desktop widths. */
+@media (min-width: 861px) {
+  .h-hero {
+    font-size: clamp(48px, 6.6vw, 120px);
+    max-width: calc(50vw - var(--gutter) - 24px);
+  }
+}
+
 .h-hero em,
 .h-sec em {
   font-style: italic;
@@ -581,7 +592,7 @@ footer {
   display: inline-block;
 }
 
-.sec-head h2 {
+.sec-head :is(h1, h2) {
   grid-column: 4 / span 9;
 }
 
@@ -592,22 +603,16 @@ footer {
   max-width: 54ch;
 }
 
-/* Services section gets a left-aligned editorial heading, distinct from the split section headers. */
-.services-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.services-head h2 {
-  width: 100%;
+/* Keep the Services headline on the same editorial rail as the other sections. */
+.services-head :is(h1, h2) {
   max-width: 12ch;
 }
 
 /* ---------- work ---------- */
 .proj-media {
   position: relative;
+  /* Project captures are native 16:10 screenshots. Preserve their full
+     viewport instead of cropping additional interface content with cover. */
   aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--coal);
@@ -725,7 +730,7 @@ footer {
   font-size: clamp(60px, 16vw, 310px);
   margin: 0 0 clamp(30px, 4vw, 50px);
   color: transparent;
-  -webkit-text-stroke: 1px rgba(217, 154, 118, 0.72);
+  -webkit-text-stroke: 1px rgba(217, 154, 118, 0.82);
   user-select: none;
   overflow: hidden;
   padding-block: 0.04em 0.1em;
@@ -774,7 +779,7 @@ footer {
     gap: 16px;
   }
   .sec-head-label,
-  .sec-head h2,
+  .sec-head :is(h1, h2),
   .sec-head-note {
     grid-column: 1 / -1;
   }
