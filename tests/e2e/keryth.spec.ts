@@ -531,3 +531,47 @@ test('ABC Store and DzWire screenshots preserve their complete captured frame', 
     await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'cover');
   }
 });
+
+
+test('About muted copy and the large footer wordmark meet their contrast thresholds', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const measured = await page.evaluate(() => {
+    const parse = (value: string) => {
+      const channels = (value.match(/[0-9.]+/g) ?? []).map(Number);
+      return {
+        rgb: channels.slice(0, 3),
+        alpha: channels.length > 3 ? channels[3] : 1,
+      };
+    };
+    const linear = (value: number) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (rgb: number[]) =>
+      rgb.map(linear).reduce((sum, value, index) =>
+        sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const composite = (foreground: ReturnType<typeof parse>, background: number[]) =>
+      foreground.rgb.map((channel, index) =>
+        channel * foreground.alpha + background[index] * (1 - foreground.alpha)
+      );
+    const contrast = (foreground: number[], background: number[]) => {
+      const first = luminance(foreground);
+      const second = luminance(background);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+
+    const background = parse(getComputedStyle(document.body).backgroundColor).rgb;
+    const mutedCopy = parse(getComputedStyle(document.querySelector('#about p span')!).color);
+    const footerStroke = parse(
+      getComputedStyle(document.querySelector('footer .f-word')!).getPropertyValue('-webkit-text-stroke-color')
+    );
+
+    return {
+      aboutMutedCopy: contrast(composite(mutedCopy, background), background),
+      footerWordmark: contrast(composite(footerStroke, background), background),
+    };
+  });
+
+  expect(measured.aboutMutedCopy).toBeGreaterThanOrEqual(4.5);
+  expect(measured.footerWordmark).toBeGreaterThanOrEqual(3);
+});
