@@ -21,8 +21,13 @@ async function revealInViewAnimations(page: Page) {
     .all();
 
   for (const target of animatedTargets) {
-    await target.scrollIntoViewIfNeeded();
-    await expect(target).toHaveCSS('opacity', '1');
+    // A tall card may be partially visible enough for Playwright's
+    // scrollIntoViewIfNeeded() to do nothing, while still below Framer Motion's
+    // whileInView threshold. Center it deliberately to trigger the observer.
+    await target.evaluate((element) => {
+      element.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+    });
+    await expect(target).toHaveCSS('opacity', '1', { timeout: 8_000 });
   }
 
   // Return instantly to the top so the full-page capture starts at the Hero.
