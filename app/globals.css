@@ -619,9 +619,9 @@ footer {
 /* ---------- work ---------- */
 .proj-media {
   position: relative;
-  /* The source captures are 16:10; a 16:9 frame trims the unfinished
-     bottom card sliver while keeping the top navigation and hero intact. */
-  aspect-ratio: 16 / 9;
+  /* Project captures are native 16:10 screenshots. Preserve their full
+     viewport instead of cropping additional interface content with cover. */
+  aspect-ratio: 16 / 10;
   overflow: hidden;
   background: var(--coal);
   border-radius: 16px;

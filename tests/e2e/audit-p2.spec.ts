@@ -96,13 +96,13 @@ test('muted copy, placeholders and project borders meet the revised contrast tok
   expect(values.footerStroke).toContain('0.82');
 });
 
-test('portfolio project imagery uses a clean widescreen crop across the three work surfaces', async ({ page }) => {
+test('portfolio project imagery preserves the native 16:10 source capture across all work surfaces', async ({ page }) => {
   const ratioOf = async (selector: string) => {
     const ratio = await page.locator(selector).evaluate((element) => {
       const [width, height] = getComputedStyle(element).aspectRatio.split('/').map(Number);
       return width / height;
     });
-    expect(ratio).toBeCloseTo(16 / 9, 3);
+    expect(ratio).toBeCloseTo(16 / 10, 3);
   };
 
   await page.goto('/en');

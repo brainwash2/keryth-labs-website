@@ -105,7 +105,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           </p>
         </section>
 
-        <div className="relative aspect-[16/9] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
+        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
           <Image
             src={project.image}
             alt={project.imageAlt}
