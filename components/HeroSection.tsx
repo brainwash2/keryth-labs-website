@@ -57,40 +57,43 @@ export function HeroSection({ dict }: HeroSectionProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.19, 1, 0.22, 1] }}
-        className="h-hero max-w-[12ch]"
+        className="h-hero max-w-[10.5ch] xl:max-w-[12ch]"
       >
         <span className="block">{dict.hero.headlineLine1}</span>
         <em className="block">{dict.hero.headlineEmphasis}</em>
         <span className="block">{dict.hero.headlineLine3}</span>
       </motion.h1>
 
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-[clamp(28px,4vw,56px)] items-end">
-        <motion.p
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
-          className="md:col-span-5 m-0 text-[var(--silver)] text-[clamp(15px,1.15vw,17px)] leading-[1.62] max-w-[46ch]"
-        >
-          {dict.hero.subtitle}
-        </motion.p>
-
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-[clamp(28px,4vw,56px)] items-start">
         <motion.div
-          data-testid="hero-actions"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.2, ease: [0.19, 1, 0.22, 1] }}
-          className="md:col-span-7 flex flex-wrap gap-3 md:justify-end"
+          data-testid="hero-copy-column"
+          className="md:col-span-5 flex flex-col items-start gap-5 min-w-0"
         >
-          <a href="#work" className="k-btn k-btn-solid w-full sm:w-auto">
-            <span>{dict.hero.primaryCta}</span>
-            <ArrowRight className="w-4 h-4" aria-hidden="true" />
-          </a>
-          <a
-            href="#contact"
-            className="k-btn k-btn-ghost glass-surface w-full sm:w-auto"
+          <motion.p
+            data-testid="hero-subtitle"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
+            className="m-0 text-[var(--silver)] text-[clamp(15px,1.15vw,17px)] leading-[1.62] max-w-[46ch]"
           >
-            <span>{dict.hero.secondaryCta}</span>
-          </a>
+            {dict.hero.subtitle}
+          </motion.p>
+
+          <motion.div
+            data-testid="hero-actions"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.2, ease: [0.19, 1, 0.22, 1] }}
+            className="flex flex-wrap items-start gap-3"
+          >
+            <a href="#work" className="k-btn k-btn-solid w-full sm:w-auto">
+              <span>{dict.hero.primaryCta}</span>
+              <ArrowRight className="w-4 h-4" aria-hidden="true" />
+            </a>
+            <a href="#contact" className="k-btn k-btn-ghost glass-surface w-full sm:w-auto">
+              <span>{dict.hero.secondaryCta}</span>
+            </a>
+          </motion.div>
         </motion.div>
       </div>
 
@@ -101,7 +104,6 @@ export function HeroSection({ dict }: HeroSectionProps) {
           <span className="scroll-drip" aria-hidden="true" />
           <span className="studio-label text-[var(--silver)]">{dict.hero.scrollCue}</span>
         </div>
-
         <p className="studio-label text-[var(--silver)] m-0 text-start sm:text-end ms-auto">
           {dict.hero.availability}
         </p>

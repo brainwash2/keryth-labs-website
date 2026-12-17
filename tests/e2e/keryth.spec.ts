@@ -309,12 +309,20 @@ test('e-commerce has a dedicated offer and preselects the enquiry type', async (
 test('services heading aligns to the left and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
   await page.goto('/en');
   const labelBox = await page.locator('#services .sec-head-label').boundingBox();
-  const headingBox = await page.locator('#services .sec-head h2').boundingBox();
+  const headingBox = await page.locator('#services .sec-head .h-sec').boundingBox();
+  const referenceHeadingBox = await page.locator('#about .sec-head h2').boundingBox();
   const firstService = page.locator('#services .svc-row').first();
   const arrow = firstService.locator('span[aria-hidden="true"]');
 
-  if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
-  expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  if (!labelBox || !headingBox || !referenceHeadingBox) {
+    throw new Error('Services and reference section headings must be measurable.');
+  }
+  if (isMobile) {
+    expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  } else {
+    expect(Math.abs(referenceHeadingBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+    expect(headingBox.x).toBeGreaterThan(labelBox.x + 24);
+  }
   await expect(arrow).toBeVisible();
   if (isMobile) await expect(arrow).toHaveCSS('position', 'absolute');
   await firstService.click();
@@ -396,4 +404,66 @@ test('French e-commerce offer keeps its localized price and call to action', asy
   await page.locator('#engagement').getByRole('button', { name: 'International · USD' }).click();
   await expect(offer).toContainText('Sur devis, dès 1 200 $');
   await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
+});
+
+test('desktop hero actions follow the supporting copy in the left column', async ({ page }) => {
+  for (const width of [1024, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto('/en', { waitUntil: 'domcontentloaded' });
+    const copyBox = await page.getByTestId('hero-copy-column').boundingBox();
+    const subtitleBox = await page.getByTestId('hero-subtitle').boundingBox();
+    const actionsBox = await page.getByTestId('hero-actions').boundingBox();
+    if (!copyBox || !subtitleBox || !actionsBox) {
+      throw new Error('Hero copy, subtitle, and actions must be measurable.');
+    }
+    expect(Math.abs(actionsBox.x - subtitleBox.x)).toBeLessThanOrEqual(2);
+    expect(actionsBox.y).toBeGreaterThan(subtitleBox.y + subtitleBox.height - 1);
+    expect(actionsBox.x + actionsBox.width).toBeLessThanOrEqual(copyBox.x + copyBox.width + 1);
+  }
+});
+
+test('contact placeholders and input outlines meet contrast targets', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const contrast = await page.locator('#enquiry-name').evaluate((element) => {
+    const parse = (value: string) => (value.match(/[\\d.]+/g) ?? []).slice(0, 4).map(Number);
+    const linear = (value: number) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (rgb: number[]) =>
+      rgb.slice(0, 3).map(linear).reduce((sum, value, index) =>
+        sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const ratio = (a: number[], b: number[]) => {
+      const first = luminance(a);
+      const second = luminance(b);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+
+    const background = parse(getComputedStyle(document.body).backgroundColor);
+    const placeholder = parse(getComputedStyle(element, '::placeholder').color);
+    const border = parse(getComputedStyle(element).borderTopColor);
+    const alpha = border[3] ?? 1;
+    const borderOnBackground = border.slice(0, 3).map((channel, index) =>
+      channel * alpha + background[index] * (1 - alpha)
+    );
+    return {
+      placeholder: ratio(placeholder, background),
+      border: ratio(borderOnBackground, background),
+    };
+  });
+
+  expect(contrast.placeholder).toBeGreaterThanOrEqual(4.5);
+  expect(contrast.border).toBeGreaterThanOrEqual(3);
+});
+
+test('contact privacy notice explains the prepare, review, and send sequence in both languages', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#contact')).toContainText(
+    'After reviewing it, choose Send enquiry to transmit it to KERYTH LABS.'
+  );
+
+  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#contact')).toContainText(
+    'Après l’avoir vérifiée, choisissez Envoyer la demande pour la transmettre à KERYTH LABS.'
+  );
 });
