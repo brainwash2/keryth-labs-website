@@ -245,6 +245,10 @@ footer {
 
 .site-nav.scrolled::before,
 .site-nav.scrolled::after {
+  top: 0;
+  bottom: 0;
+  inset-inline: 0;
+  border-radius: 0;
   opacity: 1;
   transform: none;
 }
