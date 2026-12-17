@@ -16,6 +16,7 @@ interface CaseStudyPageProps {
 
 export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
   const isFrench = dict.lang === 'fr';
+  const preserveScreenshot = project.num === '02' || project.num === '03';
   const labels = isFrench
     ? {
         back: 'Réalisations',
@@ -109,14 +110,15 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           </p>
         </section>
 
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
+        <div data-testid="case-study-media-frame" className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
           <Image
             src={project.image}
             alt={project.imageAlt}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 92vw"
-            className="object-cover object-top"
+            data-testid="case-study-media-image"
+            className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top'}
           />
         </div>
 
