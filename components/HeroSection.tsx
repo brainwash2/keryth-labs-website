@@ -79,7 +79,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.2, ease: [0.19, 1, 0.22, 1] }}
-          className="md:col-span-7 flex flex-wrap gap-3 md:justify-end"
+          className="md:col-start-1 md:col-span-5 flex flex-wrap gap-3 md:justify-start"
         >
           <a href="#work" className="k-btn k-btn-solid w-full sm:w-auto">
             <span>{dict.hero.primaryCta}</span>
