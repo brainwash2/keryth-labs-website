@@ -425,7 +425,7 @@ test('desktop hero actions follow the supporting copy in the left column', async
 test('contact placeholders and input outlines meet contrast targets', async ({ page }) => {
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   const contrast = await page.locator('#enquiry-name').evaluate((element) => {
-    const parse = (value: string) => (value.match(/[\\d.]+/g) ?? []).slice(0, 4).map(Number);
+    const parse = (value: string) => (value.match(/[\d.]+/g) ?? []).slice(0, 4).map(Number);
     const linear = (value: number) => {
       const channel = value / 255;
       return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
