@@ -396,3 +396,57 @@ test('French e-commerce offer keeps its localized price and call to action', asy
   await expect(offer).toContainText('Sur devis, dès 1 200 $');
   await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
 });
+
+
+test('desktop hero actions align with the supporting copy', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'This editorial alignment applies to the desktop hero composition.');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/en');
+
+  const subtitle = await page.locator('#top').locator('p').first().boundingBox();
+  const actions = await page.getByTestId('hero-actions').boundingBox();
+  if (!subtitle || !actions) throw new Error('Hero copy and actions must have measurable layout boxes.');
+
+  expect(Math.abs(subtitle.x - actions.x)).toBeLessThanOrEqual(1);
+  await expect(page.getByTestId('hero-actions').getByRole('link')).toHaveCount(2);
+});
+
+test('Process progress rail exposes four aligned step markers', async ({ page }) => {
+  await page.goto('/en');
+  const rail = page.getByTestId('process-progress');
+  const markers = rail.getByTestId('process-marker');
+  await expect(markers).toHaveCount(4);
+
+  const centers = [];
+  for (const marker of await markers.all()) {
+    const box = await marker.boundingBox();
+    if (!box) throw new Error('Each Process marker must have a visible layout box.');
+    centers.push(box.x + box.width / 2);
+  }
+  expect(centers[0]).toBeLessThan(centers[1]);
+  expect(centers[1]).toBeLessThan(centers[2]);
+  expect(centers[2]).toBeLessThan(centers[3]);
+});
+
+test('scrolled navigation backdrop closes the gap above the header', async ({ page }) => {
+  await page.goto('/en');
+  await page.evaluate(() => window.scrollTo({ top: 80, behavior: 'instant' }));
+
+  const nav = page.locator('#nav');
+  await expect(nav).toHaveClass(/scrolled/);
+  const backdrop = await nav.evaluate((element) => {
+    const style = getComputedStyle(element, '::before');
+    return { top: style.top, bottom: style.bottom, left: style.left, right: style.right };
+  });
+  expect(backdrop).toMatchObject({ top: '0px', bottom: '0px', left: '0px', right: '0px' });
+});
+
+test('About section presents a localized engineering toolkit', async ({ page }) => {
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`);
+    const toolkit = page.getByTestId('engineering-toolkit');
+    await expect(toolkit).toBeVisible();
+    await expect(toolkit).toContainText('TypeScript · React · Next.js · Node.js');
+    await expect(toolkit).toContainText(locale === 'fr' ? 'Environnement technique' : 'Engineering toolkit');
+  }
+});
