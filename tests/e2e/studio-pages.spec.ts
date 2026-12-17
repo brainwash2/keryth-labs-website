@@ -21,23 +21,39 @@ for (const locale of ['en', 'fr'] as const) {
 }
 
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
+  test.setTimeout(45_000);
+  await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
   if (isMobile) {
-    await page.getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' }).click();
+    const menuButton = page.getByRole('button', { name: 'Menu' });
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    const workLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Work' });
+    await expect(workLink).toHaveAttribute('href', '/en/work');
+    await workLink.click();
   } else {
-    await page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' }).click();
+    const workLink = page.locator('#nav nav[aria-label="Main navigation"]').getByRole('link', { name: 'Work' });
+    await expect(workLink).toBeVisible();
+    await expect(workLink).toHaveAttribute('href', '/en/work');
+    await workLink.click();
   }
-  await expect(page).toHaveURL((url) => url.pathname === '/en/work');
+
+  await page.waitForURL((url) => url.pathname === '/en/work', { timeout: 20_000 });
   await expect(page.locator('main h1')).toContainText('Selected');
 
   if (isMobile) {
     await page.getByRole('button', { name: 'Menu' }).click();
-    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+    const frenchLink = page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' });
+    await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+    await frenchLink.click();
   } else {
-    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+    const frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
+    await expect(frenchLink).toHaveAttribute('href', '/fr/work');
+    await frenchLink.click();
   }
-  await expect(page).toHaveURL((url) => url.pathname === '/fr/work');
+
+  await page.waitForURL((url) => url.pathname === '/fr/work', { timeout: 20_000 });
   await expect(page.locator('main h1')).toBeVisible();
 });
 

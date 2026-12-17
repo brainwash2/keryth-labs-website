@@ -145,7 +145,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
           </p>
         </div>
         <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row md:items-end md:text-end gap-4 md:gap-3 shrink-0">
-          <strong className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-nowrap">
+          <strong data-testid="ecommerce-offer-price" className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-nowrap max-[400px]:text-[22px]">
             {market === 'algeria'
               ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : 'Quoted from 150,000 DZD')
               : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : 'Quoted from $1,200')}
