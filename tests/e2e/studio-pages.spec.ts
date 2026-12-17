@@ -7,8 +7,17 @@ test('all localized standalone studio pages render with a single page heading', 
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page.locator('main h1')).toHaveCount(1);
       await expect(page.locator('footer')).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', locale);
       await expect(page.locator('main')).toHaveAttribute('lang', locale);
     }
+  }
+});
+
+
+test('homepage document language matches its selected locale', async ({ page }) => {
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
   }
 });
 
