@@ -39,6 +39,18 @@ export function AboutSection({ dict }: AboutSectionProps) {
               {paragraph}
             </p>
           ))}
+
+          <div data-testid="engineering-toolkit" className="mt-3 border-t border-[var(--line)] pt-4">
+            <span className="font-mono-code text-[10px] tracking-[0.14em] uppercase text-[var(--accent-soft)]">
+              {dict.lang === 'fr' ? 'Environnement technique' : 'Engineering toolkit'}
+            </span>
+            <p className="m-0 mt-2 text-[13px] leading-[1.7] text-[var(--silver)]">
+              TypeScript · React · Next.js · Node.js · REST / GraphQL ·{' '}
+              {dict.lang === 'fr'
+                ? 'données relationnelles et documentaires · SDK d’IA'
+                : 'relational & document data · AI SDKs'}
+            </p>
+          </div>
         </div>
 
         <dl className="lg:col-start-10 lg:col-span-3 m-0 self-start min-w-0">
