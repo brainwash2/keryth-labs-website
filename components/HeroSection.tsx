@@ -69,6 +69,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
           initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.75, delay: 0.12, ease: [0.19, 1, 0.22, 1] }}
+          data-testid="hero-subtitle"
           className="md:col-span-5 m-0 text-[var(--silver)] text-[clamp(15px,1.15vw,17px)] leading-[1.62] max-w-[46ch]"
         >
           {dict.hero.subtitle}
