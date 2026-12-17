@@ -225,3 +225,29 @@ test('captures visual audit evidence across locales and viewport sizes', async (
     timeout: 60_000,
   });
 });
+
+
+test('captures standalone studio pages in both locales at desktop and mobile widths', async ({ page, isMobile }, testInfo) => {
+  test.setTimeout(120_000);
+  const viewport = isMobile
+    ? { width: 360, height: 800, label: 'mobile-360' }
+    : { width: 1280, height: 900, label: 'desktop-1280' };
+  await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+  for (const locale of ['en', 'fr'] as const) {
+    for (const route of ['work', 'services', 'pricing', 'about', 'contact'] as const) {
+      await page.goto(`/${locale}/${route}`);
+      await page.evaluate(async () => {
+        if (document.fonts?.ready) await document.fonts.ready;
+      });
+      await expect(page.locator('main h1')).toBeVisible();
+      await page.screenshot({
+        path: testInfo.outputPath(`standalone-${locale}-${viewport.label}-${route}.png`),
+        fullPage: false,
+        animations: 'disabled',
+        caret: 'hide',
+        timeout: 60_000,
+      });
+    }
+  }
+});
