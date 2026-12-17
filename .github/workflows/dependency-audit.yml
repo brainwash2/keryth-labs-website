@@ -1,0 +1,67 @@
+name: Dependency Audit
+
+on:
+  push:
+    branches:
+      - chore/dependency-hardening
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: Resolve and audit dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Resolve dependencies and generate lockfile
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Capture full and production-only npm audit reports
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-full.json || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          for (const [label, path] of [
+            ['FULL', 'npm-audit-full.json'],
+            ['PRODUCTION ONLY', 'npm-audit-production.json'],
+          ]) {
+            const report = JSON.parse(fs.readFileSync(path, 'utf8'));
+            const metadata = report.metadata?.vulnerabilities ?? {};
+            console.log(`\n=== ${label} ===`);
+            console.log(JSON.stringify(metadata));
+            for (const [name, advisory] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({
+                package: name,
+                severity: advisory.severity,
+                direct: advisory.isDirect,
+                range: advisory.range,
+                fixAvailable: advisory.fixAvailable,
+                via: advisory.via,
+                nodes: advisory.nodes,
+              }));
+            }
+          }
+          NODE
+          printf '\n=== RESOLVED DIRECT VERSIONS ===\n'
+          npm ls --depth=0 || true
+      - name: Upload audit evidence and generated lockfile
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-evidence
+          path: |
+            package-lock.json
+            npm-audit-full.json
+            npm-audit-production.json
+          if-no-files-found: error
+          retention-days: 7
