@@ -196,3 +196,16 @@ test('localized pages and case studies publish canonical and language-alternate 
     'https://keryth-labs-website.vercel.app/en/legal'
   );
 });
+
+
+test('homepage publishes the generated KERYTH LABS social-card image', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    'content',
+    /opengraph-image/
+  );
+  await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+    'content',
+    /opengraph-image/
+  );
+});

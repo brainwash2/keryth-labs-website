@@ -18,12 +18,21 @@ export const metadata: Metadata = {
     description:
       'Complex ideas. Engineered into reality. Custom software, digital products, e-commerce, and intelligent workflows.',
     type: 'website',
+    images: [
+      {
+        url: '/opengraph-image',
+        width: 1200,
+        height: 630,
+        alt: 'KERYTH LABS — Independent software engineering studio',
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'KERYTH LABS — Independent Software Engineering Studio',
     description:
       'Complex ideas. Engineered into reality. Custom software, digital products, e-commerce, and intelligent workflows.',
+    images: ['/opengraph-image'],
   },
 };
 
