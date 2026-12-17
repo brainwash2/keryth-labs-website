@@ -332,6 +332,52 @@ test('selected work category cards jump to the matching case studies', async ({ 
   await expect(page.locator('#project-01')).toBeVisible();
 });
 
+test('project cards link to localized case-study pages', async ({ page }) => {
+  const cases = [
+    { slug: 'radia-store', title: 'RADIA STORE' },
+    { slug: 'abc-store', title: 'ABC STORE' },
+    { slug: 'dzwire-news', title: 'DZWIRE NEWS' },
+    { slug: 'cryptobrainnews', title: 'CRYPTOBRAINNEWS' },
+  ];
+
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`);
+    const projectCards = page.locator('#work article');
+    await expect(projectCards).toHaveCount(4);
+
+    for (let index = 0; index < cases.length; index += 1) {
+      const project = cases[index];
+      const card = projectCards.nth(index);
+      await expect(card.getByRole('heading', { name: project.title })).toBeVisible();
+      const link = card.getByRole('link', {
+        name: locale === 'fr' ? 'Lire l’étude de cas' : 'Read case study',
+      });
+      await expect(link).toHaveAttribute('href', `/${locale}/work/${project.slug}`);
+    }
+  }
+});
+
+// The PR merge-ref run exercises these routes together with the latest main (Phase 1) changes.
+test('all project case-study routes render localized project details', async ({ page }) => {
+  const cases = [
+    { slug: 'radia-store', title: 'RADIA STORE', url: 'https://radia-store.vercel.app/', enCta: 'Visit live site', frCta: 'Visiter le site' },
+    { slug: 'abc-store', title: 'ABC STORE', url: 'https://abc-store-seven.vercel.app/', enCta: 'Visit live site', frCta: 'Visiter le site' },
+    { slug: 'dzwire-news', title: 'DZWIRE NEWS', url: 'https://dzwire-news.vercel.app/', enCta: 'Visit live product', frCta: 'Voir le produit' },
+    { slug: 'cryptobrainnews', title: 'CRYPTOBRAINNEWS', url: 'https://cryptobrainnews.vercel.app/', enCta: 'View prototype', frCta: 'Voir le prototype' },
+  ];
+
+  for (const locale of ['en', 'fr'] as const) {
+    for (const project of cases) {
+      await page.goto(`/${locale}/work/${project.slug}`);
+      await expect(page.getByRole('heading', { level: 1, name: project.title })).toBeVisible();
+      await expect(page.locator('main img')).toBeVisible();
+      await expect(
+        page.getByRole('link', { name: locale === 'fr' ? project.frCta : project.enCta, exact: true })
+      ).toHaveAttribute('href', project.url);
+    }
+  }
+});
+
 test('case-study links use a clear high-contrast action style', async ({ page }) => {
   await page.goto('/en');
   const firstProject = page.locator('#project-01');

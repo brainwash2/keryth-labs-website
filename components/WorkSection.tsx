@@ -1,6 +1,8 @@
 'use client';
 
 import Image from 'next/image';
+import Link from 'next/link';
+import { getCaseStudyByProjectNum } from '@/lib/case-studies';
 import { motion } from 'motion/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
@@ -72,6 +74,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
       <div className="flex flex-col gap-[clamp(64px,9vw,136px)]">
         {dict.work.projects.map((project, index) => {
           const isEven = index % 2 === 1;
+          const caseStudy = getCaseStudyByProjectNum(project.num);
           return (
             <motion.article
               key={project.title}
@@ -154,18 +157,29 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   ))}
                 </div>
 
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="k-btn k-btn-solid self-start mt-1"
-                >
-                  <span>{project.ctaLabel}</span>
-                  <ArrowUpRight
-                    className="w-4 h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                    aria-hidden="true"
-                  />
-                </a>
+                <div className="mt-1 flex flex-wrap items-center gap-3">
+                  {caseStudy && (
+                    <Link
+                      href={`/${dict.lang}/work/${caseStudy.slug}`}
+                      className="k-btn k-btn-ghost glass-surface"
+                    >
+                      <span>{dict.work.caseStudyCta}</span>
+                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                    </Link>
+                  )}
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="k-btn k-btn-solid"
+                  >
+                    <span>{project.ctaLabel}</span>
+                    <ArrowUpRight
+                      className="w-4 h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
               </div>
             </motion.article>
           );

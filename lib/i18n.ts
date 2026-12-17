@@ -102,6 +102,7 @@ export interface SiteDictionary {
     projects: ProjectItem[];
     bottomPrompt: string;
     bottomCta: string;
+    caseStudyCta: string;
   };
   about: {
     label: string;
@@ -351,6 +352,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       ],
       bottomPrompt: 'Ready to turn an operational challenge into dependable software?',
       bottomCta: 'Start a project',
+      caseStudyCta: 'Read case study',
     },
     about: {
       label: 'About',
@@ -837,6 +839,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       ],
       bottomPrompt: 'Un défi opérationnel ou une idée de produit à concrétiser ?',
       bottomCta: 'Démarrer un projet',
+      caseStudyCta: 'Lire l’étude de cas',
     },
     about: {
       label: 'À propos',

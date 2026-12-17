@@ -64,6 +64,39 @@ async function captureSection(
   });
 }
 
+test('captures localized project case-study page evidence', async ({ page, isMobile }, testInfo) => {
+  test.setTimeout(120_000);
+  const viewport = isMobile
+    ? { width: 360, height: 800, label: 'mobile-360' }
+    : { width: 1280, height: 900, label: 'desktop-1280' };
+  await page.setViewportSize({ width: viewport.width, height: viewport.height });
+
+  const projects = [
+    'radia-store',
+    'abc-store',
+    'dzwire-news',
+    'cryptobrainnews',
+  ] as const;
+
+  for (const locale of ['en', 'fr'] as const) {
+    for (const slug of projects) {
+      await page.goto(`/${locale}/work/${slug}`);
+      await page.evaluate(async () => {
+        if (document.fonts?.ready) await document.fonts.ready;
+      });
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await expect(page.locator('main img')).toBeVisible();
+      await page.screenshot({
+        path: testInfo.outputPath(`case-study-${locale}-${viewport.label}-${slug}.png`),
+        fullPage: true,
+        animations: 'disabled',
+        caret: 'hide',
+        timeout: 60_000,
+      });
+    }
+  }
+});
+
 test('captures visual audit evidence across locales and viewport sizes', async ({ page, isMobile }, testInfo) => {
   // This is an evidence-collection test, so allow enough time for full-page
   // screenshots of the long, WebGL-enhanced page in CI.
