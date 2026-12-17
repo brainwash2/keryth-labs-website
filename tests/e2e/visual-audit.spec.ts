@@ -13,29 +13,48 @@ const sectionTargets = [
 ] as const;
 
 async function revealInViewAnimations(page: Page) {
-  // Full-page screenshots do not scroll naturally, so whileInView elements
-  // can remain at their initial opacity. Scroll each initially-hidden main
-  // content element into view and wait for its entrance animation to finish.
-  const animatedTargets = await page
-    .locator('main [style*="opacity: 0"], main [style*="opacity:0"]')
-    .all();
+  // Prepare only the screenshot DOM. The Process visibility test separately
+  // verifies the real Framer Motion reveal behavior.
+  const hiddenTargets = page.locator(
+    'main [style*="opacity: 0"], main [style*="opacity:0"]'
+  );
+  const hiddenCount = await hiddenTargets.count();
 
-  for (const target of animatedTargets) {
-    await target.scrollIntoViewIfNeeded();
-    await expect(target).toHaveCSS('opacity', '1');
+  if (hiddenCount > 0) {
+    // Framer Motion continuously updates inline styles, so mutating style
+    // directly is not stable. Mark the targets and use a persistent CSS rule
+    // that wins over those inline values for this test page only.
+    await hiddenTargets.evaluateAll((elements) => {
+      elements.forEach((element) => {
+        element.setAttribute('data-visual-audit-reveal', 'true');
+      });
+    });
+
+    await page.addStyleTag({
+      content: `
+        main [data-visual-audit-reveal="true"] {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+      `,
+    });
+
+    const revealedTargets = page.locator(
+      'main [data-visual-audit-reveal="true"]'
+    );
+    await expect(revealedTargets).toHaveCount(hiddenCount);
+    for (const target of await revealedTargets.all()) {
+      await expect(target).toHaveCSS('opacity', '1');
+    }
   }
 
   // Return instantly to the top so the full-page capture starts at the Hero.
   await page.evaluate(() => {
-    const root = document.documentElement;
-    const previous = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    window.scrollTo(0, 0);
-    root.style.scrollBehavior = previous;
+    window.scrollTo({ top: 0, behavior: 'instant' });
   });
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 }
-
 async function captureSection(
   page: Page,
   testInfo: TestInfo,
