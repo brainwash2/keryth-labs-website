@@ -140,7 +140,7 @@ export function Navbar({ dict }: NavbarProps) {
         <button
           ref={menuButtonRef}
           type="button"
-          onClick={() => setMenuOpen((previous) => !previous)
+          onClick={() => setMenuOpen((previous) => !previous)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu-drawer"
           aria-label={menuOpen ? dict.nav.close : dict.nav.menu}
