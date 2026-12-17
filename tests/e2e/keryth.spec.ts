@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { request as nodeHttpRequest } from 'node:http';
 
 test('English landing page renders and exposes primary sections', async ({ page }) => {
   await page.goto('/en');
@@ -658,35 +659,46 @@ test('WebGL background does not initialize when reduced motion is requested', as
 
 test('contact endpoint enforces the streamed body limit without Content-Length', async ({ page }) => {
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  const result = await page.evaluate(async () => {
-    const payload = {
-      name: 'Streamed Test',
-      email: 'streamed@example.test',
-      company: '',
-      projectType: 'custom-software',
-      engagementModel: 'focused',
-      message: 'x'.repeat(12_100),
-      consent: true,
-    };
-    const bytes = new TextEncoder().encode(JSON.stringify(payload));
-    const body = new ReadableStream<Uint8Array>({
-      start(controller) {
-        controller.enqueue(bytes);
-        controller.close();
+  const payload = {
+    name: 'Streamed Test',
+    email: 'streamed@example.test',
+    company: '',
+    projectType: 'custom-software',
+    engagementModel: 'focused',
+    message: 'x'.repeat(12_100),
+    consent: true,
+  };
+  const bytes = Buffer.from(JSON.stringify(payload), 'utf8');
+  const result = await new Promise<{ status?: number; body: string }>((resolve, reject) => {
+    const outgoing = nodeHttpRequest(
+      new URL('/api/contact', page.url()),
+      {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          'transfer-encoding': 'chunked',
+        },
       },
-    });
-    const init = {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body,
-      duplex: 'half',
-    } as RequestInit & { duplex: 'half' };
-    const response = await fetch('/api/contact', init);
-    return { status: response.status, body: await response.json() };
+      (response) => {
+        const chunks: Buffer[] = [];
+        response.on('data', (chunk: Buffer | string) => chunks.push(Buffer.from(chunk)));
+        response.on('error', reject);
+        response.on('end', () => {
+          resolve({
+            status: response.statusCode,
+            body: Buffer.concat(chunks).toString('utf8'),
+          });
+        });
+      }
+    );
+    outgoing.on('error', reject);
+    // Two writes exercise the HTTP/1.1 chunked body path without Content-Length.
+    outgoing.write(bytes.subarray(0, 1_024));
+    outgoing.end(bytes.subarray(1_024));
   });
 
   expect(result.status).toBe(413);
-  expect(result.body.code).toBe('payload_too_large');
+  expect(JSON.parse(result.body)).toMatchObject({ code: 'payload_too_large' });
 });
 
 
