@@ -57,7 +57,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.75, ease: [0.19, 1, 0.22, 1] }}
-        className="h-hero max-w-[12ch]"
+        className="h-hero max-w-[10.5ch] xl:max-w-[12ch]"
       >
         <span className="block">{dict.hero.headlineLine1}</span>
         <em className="block">{dict.hero.headlineEmphasis}</em>

@@ -63,14 +63,24 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
         </h2>
       </div>
 
-      {/* Scroll-linked progress hairline */}
-      <div className="relative h-[2px] w-full bg-[var(--line)] overflow-hidden">
+      {/* Scroll-linked progress rail with one marker for each process step. */}
+      <div data-testid="process-progress-track" className="relative h-3 w-full" aria-hidden="true">
+        <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[var(--line)]" />
         <div
           ref={barRef}
-          className="h-full w-full bg-gradient-to-r from-[var(--accent)] via-[var(--accent-pale)] to-[var(--accent-soft)] origin-left transition-transform duration-150 ease-out"
+          className="absolute inset-x-0 top-1/2 h-[2px] w-full -translate-y-1/2 origin-left bg-gradient-to-r from-[var(--accent)] via-[var(--accent-pale)] to-[var(--accent-soft)] transition-transform duration-150 ease-out"
           style={{ transform: 'scaleX(0.25)' }}
-          aria-hidden="true"
         />
+        <div className="absolute inset-0 grid grid-cols-4">
+          {dict.process.steps.map((step) => (
+            <span key={step.num} className="relative flex justify-center">
+              <span
+                data-testid="process-step-marker"
+                className="absolute top-1/2 size-2 -translate-y-1/2 rounded-full border border-[var(--accent-soft)] bg-[var(--black)] shadow-[0_0_0_2px_var(--black)]"
+              />
+            </span>
+          ))}
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 border-b border-[var(--line)]">

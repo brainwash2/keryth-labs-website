@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import "tw-animate-css";
 
 :root {
   /* KERYTH LABS — warm industrial palette */
@@ -21,6 +20,7 @@
   --silver: #BDB7AE;
   --gray: var(--slate);
   --dim: #8D877F;
+  --input-line: rgba(238, 236, 229, 0.38);
   --line: rgba(238, 236, 229, 0.12);
   --line-2: rgba(199, 124, 83, 0.30);
 
@@ -216,10 +216,10 @@ footer {
 .site-nav::after {
   content: "";
   position: absolute;
-  top: 9px;
-  bottom: 9px;
-  inset-inline: max(8px, calc(var(--gutter) - 18px));
-  border-radius: 999px;
+  top: 0;
+  bottom: 0;
+  inset-inline: 0;
+  border-radius: 0;
   opacity: 0;
   transform: scale(0.97);
   transition: opacity 0.45s var(--ease), transform 0.75s var(--ease);
@@ -598,15 +598,9 @@ footer {
   max-width: 54ch;
 }
 
-/* Services section gets a left-aligned editorial heading, distinct from the split section headers. */
-.services-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.services-head h2 {
+/* Keep the Services heading on the same editorial column rail as the other sections. */
+.services-head .h-sec {
+  grid-column: 4 / span 9;
   width: 100%;
   max-width: 12ch;
 }
@@ -781,6 +775,7 @@ footer {
   }
   .sec-head-label,
   .sec-head h2,
+  .sec-head .h-sec,
   .sec-head-note {
     grid-column: 1 / -1;
   }

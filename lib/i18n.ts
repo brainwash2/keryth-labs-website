@@ -592,7 +592,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Languages', value: 'English · Français' },
       ],
       locationNote:
-        'Your details stay in this browser while you prepare the brief. They are sent to KERYTH LABS only when you choose Send enquiry in the review step. Copying or downloading the brief does not send it.',
+        'Your details stay in this browser while you prepare your brief. After reviewing it, choose Send enquiry to transmit it to KERYTH LABS. Copying or downloading the brief does not send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -1079,7 +1079,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Langues', value: 'Français · Anglais' },
       ],
       locationNote:
-        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Elles ne sont transmises à KERYTH LABS que lorsque vous choisissez Envoyer la demande à l’étape de vérification. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Après l’avoir vérifiée, choisissez Envoyer la demande pour la transmettre à KERYTH LABS. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
