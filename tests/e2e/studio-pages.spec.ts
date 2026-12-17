@@ -7,7 +7,7 @@ test('all localized standalone studio pages render with a single page heading', 
       await expect(page.locator('main h1')).toBeVisible();
       await expect(page.locator('main h1')).toHaveCount(1);
       await expect(page.locator('footer')).toBeVisible();
-      await expect(page.locator('#top')).toHaveAttribute('lang', locale);
+      await expect(page.locator('main')).toHaveAttribute('lang', locale);
     }
   }
 });
