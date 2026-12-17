@@ -6,8 +6,10 @@ import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '../../globals.css';
+import { SITE_URL } from '@/lib/site';
 
 export const metadata: Metadata = {
+  metadataBase: SITE_URL,
   title: 'KERYTH LABS — Independent Software Engineering Studio',
   description:
     'Independent software engineering studio founded by Aissa Mohammed in Algeria. Custom software, e-commerce platforms, AI engineering, automation, and digital products.',

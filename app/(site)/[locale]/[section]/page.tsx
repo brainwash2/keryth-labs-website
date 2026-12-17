@@ -50,6 +50,7 @@ export async function generateMetadata({ params }: StudioRouteProps): Promise<Me
     title: `${titles[section as StudioSection]} — KERYTH LABS`,
     description: descriptions[section as StudioSection],
     alternates: {
+      canonical: `/${locale}/${section}`,
       languages: {
         en: `/en/${section}`,
         fr: `/fr/${section}`,

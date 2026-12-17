@@ -20,7 +20,7 @@
   --ink: var(--limestone);
   --silver: #BDB7AE;
   --gray: var(--slate);
-  --dim: #716B63;
+  --dim: #8D877F;
   --line: rgba(238, 236, 229, 0.12);
   --line-2: rgba(199, 124, 83, 0.30);
 
@@ -109,6 +109,12 @@ textarea {
 }
 .skip-link:focus {
   inset-inline-start: 14px;
+}
+
+/* Keep keyboard focus clearly visible against the warm industrial surfaces. */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 4px;
 }
 
 .studio-label {
@@ -821,4 +827,21 @@ footer {
 
 #contact [aria-live="polite"] {
   scroll-margin-top: calc(var(--nav-h) + 24px);
+}
+
+
+/* Respect operating-system motion preferences without removing essential state changes. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

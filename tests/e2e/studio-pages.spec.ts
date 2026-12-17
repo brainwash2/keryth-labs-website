@@ -68,3 +68,89 @@ test('work index exposes all four case studies and live project links', async ({
     'https://cryptobrainnews.vercel.app/'
   );
 });
+
+
+test('desktop hero actions align directly beneath the supporting copy', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const copy = page.getByTestId('hero-support-copy');
+  const actions = page.getByTestId('hero-actions');
+  await expect(copy).toHaveCSS('opacity', '1');
+  await expect(actions).toHaveCSS('opacity', '1');
+  const copyBox = await copy.boundingBox();
+  const actionsBox = await actions.boundingBox();
+  expect(copyBox).not.toBeNull();
+  expect(actionsBox).not.toBeNull();
+  expect(Math.abs(actionsBox!.x - copyBox!.x)).toBeLessThan(2);
+  expect(actionsBox!.y).toBeGreaterThanOrEqual(copyBox!.y + copyBox!.height - 1);
+});
+
+test('muted text token meets WCAG AA contrast against the obsidian page surface', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const contrast = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    const foreground = styles.getPropertyValue('--dim').trim();
+    const background = styles.getPropertyValue('--obsidian').trim();
+    const channels = (value: string) => {
+      const hex = value.replace('#', '');
+      return [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16) / 255);
+    };
+    const luminance = (value: string) => {
+      const [red, green, blue] = channels(value).map((channel) =>
+        channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+      );
+      return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+    };
+    const values = [luminance(foreground), luminance(background)].sort((a, b) => b - a);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  });
+  expect(contrast).toBeGreaterThanOrEqual(4.5);
+});
+
+test('keyboard focus has a visible copper outline', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await page.keyboard.press('Tab');
+  const skipLink = page.locator('.skip-link');
+  await expect(skipLink).toBeFocused();
+  await expect(skipLink).toHaveCSS('outline-style', 'solid');
+});
+
+test('reduced-motion preference disables smooth document scrolling', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
+});
+
+test('sitemap and robots expose the localized routes and production canonical host', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const sitemapResponse = await page.request.get('/sitemap.xml');
+  expect(sitemapResponse.status()).toBe(200);
+  const sitemapXml = await sitemapResponse.text();
+  for (const route of [
+    '/en/work',
+    '/fr/work',
+    '/en/services',
+    '/fr/services',
+    '/en/pricing',
+    '/fr/pricing',
+    '/en/about',
+    '/fr/about',
+    '/en/contact',
+    '/fr/contact',
+    '/en/work/radia-store',
+    '/fr/work/radia-store',
+    '/en/work/abc-store',
+    '/fr/work/abc-store',
+    '/en/work/dzwire-news',
+    '/fr/work/dzwire-news',
+    '/en/work/cryptobrainnews',
+    '/fr/work/cryptobrainnews',
+  ]) {
+    expect(sitemapXml).toContain(`https://keryth-labs-website.vercel.app${route}`);
+  }
+
+  const robotsResponse = await page.request.get('/robots.txt');
+  expect(robotsResponse.status()).toBe(200);
+  const robotsText = await robotsResponse.text();
+  expect(robotsText).toContain('Sitemap: https://keryth-labs-website.vercel.app/sitemap.xml');
+});

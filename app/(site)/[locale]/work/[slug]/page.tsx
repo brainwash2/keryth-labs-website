@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: CaseStudyRouteProps): Promise
     title: `${entry.project.title} — KERYTH LABS`,
     description: entry.project.description,
     alternates: {
+      canonical: `/${locale}/work/${slug}`,
       languages: {
         en: `/en/work/${slug}`,
         fr: `/fr/work/${slug}`,
