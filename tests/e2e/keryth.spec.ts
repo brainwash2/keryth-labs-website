@@ -403,7 +403,7 @@ test('desktop hero actions align with the supporting copy', async ({ page, isMob
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/en');
 
-  const subtitle = await page.locator('#top').locator('p').first().boundingBox();
+  const subtitle = await page.getByTestId('hero-subtitle').boundingBox();
   const actions = await page.getByTestId('hero-actions').boundingBox();
   if (!subtitle || !actions) throw new Error('Hero copy and actions must have measurable layout boxes.');
 
