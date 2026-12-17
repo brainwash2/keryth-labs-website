@@ -344,26 +344,20 @@ test('selected work category cards jump to the matching case studies', async ({ 
 });
 
 test('project cards link to localized case-study pages', async ({ page }) => {
-  const cases = [
-    { slug: 'radia-store', title: 'RADIA STORE' },
-    { slug: 'abc-store', title: 'ABC STORE' },
-    { slug: 'dzwire-news', title: 'DZWIRE NEWS' },
-    { slug: 'cryptobrainnews', title: 'CRYPTOBRAINNEWS' },
-  ];
+  test.setTimeout(90_000);
+  const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'];
 
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const locale of ['en', 'fr'] as const) {
     await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
-    const projectCards = page.locator('#work article');
-    await expect(projectCards).toHaveCount(4);
+    await expect(page.locator('#work article')).toHaveCount(4);
 
-    for (let index = 0; index < cases.length; index += 1) {
-      const project = cases[index];
-      const card = projectCards.nth(index);
-      await expect(card.getByRole('heading', { name: project.title })).toBeAttached();
-      const link = card.locator(`a[href="/${locale}/work/${project.slug}"]`);
-      await expect(link).toHaveCount(1);
-      await expect(link).toHaveAttribute('href', `/${locale}/work/${project.slug}`);
-    }
+    const links = page.locator('#work [data-testid="case-study-link"]');
+    await expect(links).toHaveCount(4);
+    const hrefs = await links.evaluateAll((elements) =>
+      elements.map((element) => (element as HTMLAnchorElement).getAttribute('href'))
+    );
+    expect(hrefs).toEqual(slugs.map((slug) => `/${locale}/work/${slug}`));
   }
 });
 

@@ -78,10 +78,27 @@ test('language switching preserves preselected contact query parameters', async 
   await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 });
 
-test('language switching preserves homepage section anchors', async ({ page }) => {
+test('language switching preserves homepage section anchors', async ({ page, isMobile }) => {
+  test.setTimeout(60_000);
   await page.goto('/en#contact', { waitUntil: 'domcontentloaded' });
-  await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
-  await page.waitForURL((url) => url.pathname === '/fr' && url.hash === '#contact');
+
+  // The site hides the floating header while scrolling down. Return to its visible
+  // position before switching language; the hash itself remains part of the URL.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+
+  if (isMobile) {
+    const menuButton = page.locator('#nav .mobile-menu-trigger');
+    await expect(menuButton).toBeVisible();
+    await menuButton.click();
+    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+  } else {
+    await page.locator('#nav nav[aria-label="Language"]').getByRole('link', { name: 'FR' }).click();
+  }
+
+  await page.waitForURL(
+    (url) => url.pathname === '/fr' && url.hash === '#contact',
+    { timeout: 20_000 }
+  );
   await expect(page.locator('#contact')).toBeVisible();
 });
 

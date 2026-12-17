@@ -163,6 +163,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   {caseStudy && (
                     <Link
                       href={`/${dict.lang}/work/${caseStudy.slug}`}
+                      data-testid="case-study-link"
                       className="k-btn k-btn-ghost glass-surface"
                     >
                       <span>{dict.work.caseStudyCta}</span>

@@ -60,6 +60,10 @@ function isRateLimited(key: string): boolean {
 }
 
 const MAX_REQUEST_BYTES = 12_000;
+// Drain modest overruns so HTTP clients can receive the 413 response cleanly.
+// The body is never buffered beyond MAX_REQUEST_BYTES; requests beyond this
+// bounded drain ceiling are cancelled to limit bandwidth and request occupancy.
+const MAX_DRAIN_BYTES = 64 * 1024;
 
 function jsonError(status: number, code: string, message: string) {
   return NextResponse.json({ ok: false, code, error: message }, { status });
@@ -73,18 +77,26 @@ async function readJsonWithinLimit(
 
   const chunks: Uint8Array[] = [];
   let totalBytes = 0;
+  let tooLarge = false;
 
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
       totalBytes += value.byteLength;
-      if (totalBytes > MAX_REQUEST_BYTES) {
+
+      if (totalBytes > MAX_DRAIN_BYTES) {
         await reader.cancel().catch(() => undefined);
         return { ok: false, reason: 'too_large' };
       }
-      chunks.push(value);
+      if (totalBytes > MAX_REQUEST_BYTES) {
+        tooLarge = true;
+        continue;
+      }
+      if (!tooLarge) chunks.push(value);
     }
+
+    if (tooLarge) return { ok: false, reason: 'too_large' };
 
     const bytes = new Uint8Array(totalBytes);
     let offset = 0;
