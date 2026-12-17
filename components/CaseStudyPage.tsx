@@ -56,7 +56,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
   const nextProject = dict.work.projects.find((item) => item.num === nextDefinition.projectNum);
 
   return (
-    <div className="min-h-screen">
+    <div data-testid="case-study-root" lang={dict.lang} className="min-h-screen">
       <header className="wrap border-b border-[var(--line)]">
         <div className="flex min-h-[76px] flex-wrap items-center justify-between gap-4 py-4">
           <Link href={`/${dict.lang}`} aria-label="KERYTH LABS home" className="shrink-0">
