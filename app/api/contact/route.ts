@@ -1,0 +1,198 @@
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  formatEnquiryBrief,
+  validateEnquiry,
+  type EngagementModelKey,
+  type EnquiryInput,
+  type Locale,
+  type ProjectTypeKey,
+} from '@/lib/enquiry';
+import { getDictionary } from '@/lib/i18n';
+
+export const runtime = 'nodejs';
+export const dynamic = 'force-dynamic';
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX = 4;
+const requestWindows = new Map<string, { count: number; resetAt: number }>();
+
+const projectTypes = new Set<ProjectTypeKey>([
+  'custom-software',
+  'ecommerce',
+  'ai-engineering',
+  'automation',
+  'digital-product',
+  'other',
+]);
+const engagementModels = new Set<EngagementModelKey>([
+  'focused',
+  'product',
+  'ongoing',
+  'undecided',
+]);
+const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+function getRateLimitKey(request: NextRequest): string {
+  return (
+    request.headers.get('x-real-ip') ||
+    request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
+    'unknown'
+  );
+}
+
+function isRateLimited(key: string): boolean {
+  const now = Date.now();
+  const current = requestWindows.get(key);
+
+  if (!current || current.resetAt <= now) {
+    requestWindows.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return false;
+  }
+  if (current.count >= RATE_LIMIT_MAX) return true;
+  current.count += 1;
+
+  if (requestWindows.size > 1000) {
+    for (const [entryKey, entry] of requestWindows) {
+      if (entry.resetAt <= now) requestWindows.delete(entryKey);
+    }
+  }
+  return false;
+}
+
+function jsonError(status: number, code: string, message: string) {
+  return NextResponse.json({ ok: false, code, error: message }, { status });
+}
+
+export async function POST(request: NextRequest) {
+  const contentLength = Number(request.headers.get('content-length') || 0);
+  if (contentLength > 12_000) {
+    return jsonError(413, 'payload_too_large', 'The enquiry is too large.');
+  }
+
+  const origin = request.headers.get('origin');
+  const host = request.headers.get('host');
+  if (origin && host) {
+    try {
+      if (new URL(origin).host !== host) {
+        return jsonError(403, 'invalid_origin', 'The request origin is not allowed.');
+      }
+    } catch {
+      return jsonError(403, 'invalid_origin', 'The request origin is not allowed.');
+    }
+  }
+
+  const key = getRateLimitKey(request);
+  if (isRateLimited(key)) {
+    return jsonError(429, 'rate_limited', 'Please wait before sending another enquiry.');
+  }
+
+  let parsedPayload: unknown;
+  try {
+    parsedPayload = await request.json();
+  } catch {
+    return jsonError(400, 'invalid_json', 'The request body must be valid JSON.');
+  }
+
+  if (
+    parsedPayload === null ||
+    typeof parsedPayload !== 'object' ||
+    Array.isArray(parsedPayload)
+  ) {
+    return jsonError(400, 'invalid_payload', 'The request body must be a JSON object.');
+  }
+  const payload = parsedPayload as Record<string, unknown>;
+
+  // Honeypot: return a generic success response without sending email to automated spam.
+  if (typeof payload.website === 'string' && payload.website.trim()) {
+    return NextResponse.json({ ok: true });
+  }
+
+  const lang: Locale = payload.lang === 'fr' ? 'fr' : 'en';
+  const dict = getDictionary(lang);
+  const hasValidProjectType =
+    typeof payload.projectType === 'string' &&
+    projectTypes.has(payload.projectType as ProjectTypeKey);
+  const hasValidEngagementModel =
+    typeof payload.engagementModel === 'string' &&
+    engagementModels.has(payload.engagementModel as EngagementModelKey);
+  const input: EnquiryInput = {
+    name: typeof payload.name === 'string' ? payload.name.trim() : '',
+    email: typeof payload.email === 'string' ? payload.email.trim() : '',
+    company: typeof payload.company === 'string' ? payload.company.trim() : '',
+    projectType:
+      typeof payload.projectType === 'string' && projectTypes.has(payload.projectType as ProjectTypeKey)
+        ? (payload.projectType as ProjectTypeKey)
+        : 'other',
+    engagementModel:
+      typeof payload.engagementModel === 'string' &&
+      engagementModels.has(payload.engagementModel as EngagementModelKey)
+        ? (payload.engagementModel as EngagementModelKey)
+        : 'undecided',
+    message: typeof payload.message === 'string' ? payload.message.trim() : '',
+    consent: payload.consent === true,
+  };
+
+  if (
+    input.name.length < 2 ||
+    input.name.length > 120 ||
+    !emailPattern.test(input.email) ||
+    input.email.length > 254 ||
+    input.company.length > 160 ||
+    input.message.length < 15 ||
+    input.message.length > 5000 ||
+    !input.consent ||
+    !hasValidProjectType ||
+    !hasValidEngagementModel
+  ) {
+    return jsonError(400, 'invalid_enquiry', 'Please review the required enquiry fields.');
+  }
+
+  const validation = validateEnquiry(input, dict.contact.form.validation);
+  if (!validation.valid) {
+    return jsonError(400, 'invalid_enquiry', 'Please review the required enquiry fields.');
+  }
+
+  const recipient = process.env.NEXT_PUBLIC_BUSINESS_EMAIL?.trim();
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL?.trim();
+  if (!recipient || !apiKey || !from) {
+    return jsonError(503, 'email_not_configured', 'Email delivery is not configured. Use an alternative contact channel.');
+  }
+
+  const projectTypeLabel =
+    dict.contact.form.projectTypes.find((item) => item.value === input.projectType)?.label ??
+    input.projectType;
+  const engagementModelLabel =
+    dict.contact.form.engagementOptions.find((item) => item.value === input.engagementModel)?.label ??
+    input.engagementModel;
+
+  const brief = formatEnquiryBrief(
+    input,
+    dict.contact.form.briefLabels,
+    projectTypeLabel,
+    engagementModelLabel
+  );
+  const safeName = input.name.replace(/[\r\n]+/g, ' ').slice(0, 80);
+
+  const resendResponse = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [recipient],
+      reply_to: input.email,
+      subject: `KERYTH LABS — New project enquiry from ${safeName}`,
+      text: brief,
+    }),
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+  }).catch(() => null);
+
+  if (!resendResponse || !resendResponse.ok) {
+    return jsonError(502, 'email_delivery_failed', 'The email service could not accept the enquiry.');
+  }
+  return NextResponse.json({ ok: true });
+}

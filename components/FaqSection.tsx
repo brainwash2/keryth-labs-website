@@ -41,14 +41,14 @@ export function FaqSection({ dict }: FaqSectionProps) {
                     className="w-full py-[clamp(20px,2.4vw,30px)] flex items-center justify-between gap-6 text-start bg-transparent border-0 cursor-pointer group"
                   >
                     <span className="flex items-baseline gap-5 min-w-0">
-                      <span className="font-mono-code text-[11px] tracking-[0.14em] text-[#8db4ff] tabular-nums shrink-0">
+                      <span className="font-mono-code text-[11px] tracking-[0.14em] text-[var(--accent-soft)] tabular-nums shrink-0">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
                       <span
                         className={`font-display text-[clamp(22px,2.2vw,32px)] leading-[1.2] transition-colors duration-300 ${
                           isOpen
-                            ? 'text-[#f3f2ee]'
-                            : 'text-[#f3f2ee]/90 group-hover:text-[#8db4ff]'
+                            ? 'text-[var(--ink)]'
+                            : 'text-[var(--ink)]/90 group-hover:text-[var(--accent-soft)]'
                         }`}
                       >
                         {item.question}
@@ -59,8 +59,8 @@ export function FaqSection({ dict }: FaqSectionProps) {
                       aria-hidden="true"
                       className={`w-9 h-9 rounded-full border flex items-center justify-center shrink-0 transition-all duration-300 ${
                         isOpen
-                          ? 'border-[#2f7bff] bg-[#2f7bff]/20 text-[#f3f2ee] rotate-45'
-                          : 'border-[var(--line-2)] text-[#bdbcb6] group-hover:border-[#8db4ff] group-hover:text-[#f3f2ee]'
+                          ? 'border-[var(--accent)] bg-[var(--accent)]/20 text-[var(--ink)] rotate-45'
+                          : 'border-[var(--line-2)] text-[var(--silver)] group-hover:border-[var(--accent-soft)] group-hover:text-[var(--ink)]'
                       }`}
                     >
                       <Plus className="w-4 h-4" />
@@ -80,7 +80,7 @@ export function FaqSection({ dict }: FaqSectionProps) {
                       transition={{ duration: 0.35, ease: [0.19, 1, 0.22, 1] }}
                       className="overflow-hidden"
                     >
-                      <p className="m-0 pb-[clamp(22px,2.6vw,32px)] ps-10 max-w-[68ch] text-[15.5px] leading-[1.7] text-[#bdbcb6]">
+                      <p className="m-0 pb-[clamp(22px,2.6vw,32px)] ps-10 max-w-[68ch] text-[15.5px] leading-[1.7] text-[var(--silver)]">
                         {item.answer}
                       </p>
                     </motion.div>

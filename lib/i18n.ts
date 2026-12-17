@@ -153,6 +153,9 @@ export interface SiteDictionary {
     headingStart: string;
     headingEmphasis: string;
     intro: string;
+    directContactLabel: string;
+    emailLinkLabel: string;
+    whatsappLinkLabel: string;
     details: { label: string; value: string }[];
     locationNote: string;
     form: {
@@ -182,6 +185,14 @@ export interface SiteDictionary {
       };
       preparedTitle: string;
       preparedNotice: string;
+      sendEmailButton: string;
+      retryButton: string;
+      emailDraftButton: string;
+      sendWhatsAppButton: string;
+      sendingButton: string;
+      sendSuccessNotice: string;
+      sendErrorNotice: string;
+      sendSetupNotice: string;
       copyButton: string;
       copiedButton: string;
       downloadButton: string;
@@ -200,6 +211,7 @@ export interface SiteDictionary {
   };
   footer: {
     wordmark: string;
+    directLabel: string;
     legalLabel: string;
     legalNotice: string;
     privacyPolicy: string;
@@ -243,7 +255,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       eyebrow: 'KERYTH LABS — Independent Software Engineering Studio · Algeria',
       featuredKicker: 'Selected client build',
       featuredTitle: 'Radia Store',
-      featuredSub: 'E-commerce storefront · visit live',
+      featuredSub: 'E-commerce · live site',
       featuredUrl: 'https://radia-store.vercel.app/',
       headlineLine1: 'Complex ideas.',
       headlineEmphasis: 'Engineered',
@@ -568,6 +580,9 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       headingEmphasis: 'your project.',
       intro:
         'Share what you are looking to build or automate. Complete the enquiry brief below to structure your requirements clearly.',
+      directContactLabel: 'Direct contact',
+      emailLinkLabel: 'Email KERYTH LABS',
+      whatsappLinkLabel: 'Message on WhatsApp',
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Founder', value: 'Aissa Mohammed' },
@@ -575,7 +590,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Languages', value: 'English · Français' },
       ],
       locationNote:
-        'This form validates your details and prepares a structured project brief you can copy or download immediately—no silent failures or unconfigured mail servers.',
+        'Your details stay in this browser while you prepare the brief. They are sent to KERYTH LABS only when you choose Send enquiry in the review step. Copying or downloading the brief does not send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -585,7 +600,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         companyPlaceholder: 'Organization or venture',
         projectTypeLabel: 'What are we building?',
         projectTypes: [
-          { value: 'custom-software', label: 'Custom software engineering' },
+          { value: 'custom-software', label: 'Custom software' },
           { value: 'ecommerce', label: 'E-commerce storefront' },
           { value: 'ai-engineering', label: 'AI integration / intelligent agent' },
           { value: 'automation', label: 'Workflow automation / internal tool' },
@@ -603,7 +618,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Describe the problem you want to solve, key workflows, or target timeline...',
         consentText:
-          'I confirm this enquiry is prepared locally in my browser for copying or downloading, in line with the',
+          'I confirm this enquiry is prepared locally in my browser for emailing, copying or downloading, in line with the',
         consentLinkText: 'privacy notice',
         submitLabel: 'Prepare project brief',
         resetLabel: 'Clear form',
@@ -617,7 +632,15 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         preparedTitle: 'Your project brief is ready',
         preparedNotice:
-          'Note: Automated email delivery is not configured on this static deployment. Copy or download your completed enquiry below so nothing is lost.',
+          'Review your brief, then send it directly to KERYTH LABS. You can also open an email draft or continue via WhatsApp.',
+        sendEmailButton: 'Send enquiry',
+        retryButton: 'Try again',
+        emailDraftButton: 'Open email draft',
+        sendWhatsAppButton: 'Send via WhatsApp',
+        sendingButton: 'Sending…',
+        sendSuccessNotice: 'Your enquiry was submitted successfully. We will reply to the email address you provided.',
+        sendErrorNotice: 'Your enquiry could not be submitted right now. Your brief is still available below—copy it, download it, or use another contact channel.',
+        sendSetupNotice: 'Online email delivery is not configured yet. Your brief is still available; use the email draft or WhatsApp for now.',
         copyButton: 'Copy enquiry brief',
         copiedButton: 'Copied to clipboard',
         downloadButton: 'Download .txt',
@@ -636,6 +659,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
     },
     footer: {
       wordmark: 'KERYTH LABS',
+      directLabel: 'Direct contact',
       legalLabel: 'Legal',
       legalNotice: 'Legal notice',
       privacyPolicy: 'Privacy notice',
@@ -671,10 +695,10 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       privacyUpdated: 'Updated 2026',
       privacySections: [
         {
-          heading: 'Local Enquiry Preparation',
+          heading: 'Enquiry Submission and Email Delivery',
           paragraphs: [
-            'The project enquiry form on this website runs locally in your browser. Submitting the form validates your entries and formats a structured enquiry brief for you to copy or download.',
-            'No personal data from the enquiry form is transmitted to external tracking brokers or third-party marketing databases.',
+            'The project enquiry form is prepared locally in your browser. When you choose Send enquiry, the submitted details are transmitted to KERYTH LABS through Resend, its transactional email provider. Copying or downloading the brief does not transmit it.',
+            'Enquiry information is used to respond to your project request and is not sold or sent to advertising brokers.',
           ],
         },
         {
@@ -717,7 +741,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       eyebrow: 'KERYTH LABS — Studio indépendant d’ingénierie logicielle · Algérie',
       featuredKicker: 'Réalisation client récente',
       featuredTitle: 'Radia Store',
-      featuredSub: 'Boutique e-commerce · voir en ligne',
+      featuredSub: 'Boutique en ligne',
       featuredUrl: 'https://radia-store.vercel.app/',
       headlineLine1: 'Des idées complexes.',
       headlineEmphasis: 'Transformées',
@@ -1042,14 +1066,17 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       headingEmphasis: 'votre projet.',
       intro:
         'Décrivez ce que vous souhaitez concevoir ou automatiser. Remplissez le formulaire ci-contre pour structurer votre demande.',
+      directContactLabel: 'Contact direct',
+      emailLinkLabel: 'Écrire à KERYTH LABS',
+      whatsappLinkLabel: 'Écrire sur WhatsApp',
       details: [
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Fondateur', value: 'Aissa Mohammed' },
-        { label: 'Localisation', value: 'Algérie · Local & international' },
-        { label: 'Langues', value: 'Français · English' },
+        { label: 'Localisation', value: 'Algérie · clientèle locale et internationale' },
+        { label: 'Langues', value: 'Français · Anglais' },
       ],
       locationNote:
-        'Ce formulaire valide vos informations localement et génère une fiche de demande structurée prête à être copiée ou téléchargée sans perte.',
+        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Elles ne sont transmises à KERYTH LABS que lorsque vous choisissez Envoyer la demande à l’étape de vérification. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
@@ -1068,7 +1095,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         ],
         engagementLabel: 'Format de collaboration',
         engagementOptions: [
-          { value: 'focused', label: 'Essential — Page d’atterrissage' },
+          { value: 'focused', label: 'Essential — Page unique' },
           { value: 'product', label: 'Signature — Site vitrine' },
           { value: 'ongoing', label: 'Immersive — Expérience 3D' },
           { value: 'undecided', label: 'À définir ensemble' },
@@ -1077,7 +1104,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Décrivez le problème à résoudre, les flux clés ou vos objectifs...',
         consentText:
-          'Je confirme que ma demande est préparée localement dans mon navigateur pour être copiée ou téléchargée, conformément à la',
+          'Je confirme que ma demande est préparée localement dans mon navigateur pour être envoyée par e-mail, copiée ou téléchargée, conformément à la',
         consentLinkText: 'notice de confidentialité',
         submitLabel: 'Préparer la demande',
         resetLabel: 'Réinitialiser',
@@ -1091,7 +1118,15 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         },
         preparedTitle: 'Votre demande est prête',
         preparedNotice:
-          'Remarque : aucun serveur d’envoi d’e-mails automatique n’est configuré sur cet hébergement. Copiez ou téléchargez le récapitulatif ci-dessous.',
+          'Vérifiez votre demande, puis envoyez-la directement à KERYTH LABS. Vous pouvez aussi ouvrir un e-mail prérempli ou continuer sur WhatsApp.',
+        sendEmailButton: 'Envoyer la demande',
+        retryButton: 'Réessayer',
+        emailDraftButton: 'Ouvrir un e-mail prérempli',
+        sendWhatsAppButton: 'Envoyer sur WhatsApp',
+        sendingButton: 'Envoi en cours…',
+        sendSuccessNotice: 'Votre demande a bien été transmise. Nous vous répondrons à l’adresse e-mail indiquée.',
+        sendErrorNotice: 'Votre demande n’a pas pu être transmise pour le moment. Votre récapitulatif reste disponible pour être copié, téléchargé ou envoyé par un autre moyen.',
+        sendSetupNotice: 'L’envoi d’e-mails n’est pas encore configuré. Vous pouvez utiliser l’e-mail prérempli ou WhatsApp pour le moment.',
         copyButton: 'Copier la demande',
         copiedButton: 'Copié dans le presse-papiers',
         downloadButton: 'Télécharger (.txt)',
@@ -1110,6 +1145,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
     },
     footer: {
       wordmark: 'KERYTH LABS',
+      directLabel: 'Contact direct',
       legalLabel: 'Mentions',
       legalNotice: 'Mentions légales',
       privacyPolicy: 'Confidentialité',
@@ -1145,10 +1181,10 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       privacyUpdated: 'Mise à jour 2026',
       privacySections: [
         {
-          heading: 'Préparation locale de votre demande',
+          heading: 'Envoi de votre demande et e-mail',
           paragraphs: [
-            'Le formulaire de demande de projet fonctionne localement dans votre navigateur. Sa validation permet de structurer votre cahier des charges afin de le copier ou de le télécharger.',
-            'Aucune donnée saisie dans ce formulaire n’est transmise à des régies publicitaires ou courtiers de données tiers.',
+            'Le formulaire de demande est préparé localement dans votre navigateur. Lorsque vous choisissez Envoyer la demande, les informations sont transmises à KERYTH LABS via Resend, son prestataire d’e-mail transactionnel. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+            'Les informations de demande servent à répondre à votre projet. Elles ne sont ni vendues ni transmises à des courtiers publicitaires.',
           ],
         },
         {

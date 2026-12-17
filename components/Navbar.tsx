@@ -97,8 +97,8 @@ export function Navbar({ dict }: NavbarProps) {
             aria-current={dict.lang === 'en' ? 'page' : undefined}
             className={`relative z-[2] text-xs px-2.5 py-1.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 ${
               dict.lang === 'en'
-                ? 'text-[#f3f2ee] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
-                : 'text-[#bdbcb6] hover:text-[#f3f2ee]'
+                ? 'text-[var(--black)] bg-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,244,235,0.35)]'
+                : 'text-[var(--silver)] hover:text-[var(--ink)]'
             }`}
           >
             EN
@@ -109,8 +109,8 @@ export function Navbar({ dict }: NavbarProps) {
             aria-current={dict.lang === 'fr' ? 'page' : undefined}
             className={`relative z-[2] text-xs px-2.5 py-1.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 ${
               dict.lang === 'fr'
-                ? 'text-[#f3f2ee] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.45)]'
-                : 'text-[#bdbcb6] hover:text-[#f3f2ee]'
+                ? 'text-[var(--black)] bg-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,244,235,0.35)]'
+                : 'text-[var(--silver)] hover:text-[var(--ink)]'
             }`}
           >
             FR
@@ -128,7 +128,7 @@ export function Navbar({ dict }: NavbarProps) {
           aria-expanded={menuOpen}
           aria-controls="mobile-menu-drawer"
           aria-label={menuOpen ? dict.nav.close : dict.nav.menu}
-          className="mobile-menu-trigger hidden ms-auto items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] font-medium text-[#f3f2ee] glass-surface border border-transparent cursor-pointer whitespace-nowrap shrink-0"
+          className="mobile-menu-trigger hidden ms-auto items-center gap-2.5 px-4 py-2.5 rounded-full text-[13px] font-medium text-[var(--ink)] glass-surface border border-transparent cursor-pointer whitespace-nowrap shrink-0"
         >
           <span>{menuOpen ? dict.nav.close : dict.nav.menu}</span>
           {menuOpen ? (
@@ -156,7 +156,7 @@ export function Navbar({ dict }: NavbarProps) {
               }`}
             >
               <span>{item.label}</span>
-              <small className="font-mono-code text-[11px] text-[#8f8e88] tabular-nums">
+              <small className="font-mono-code text-[11px] text-[var(--gray)] tabular-nums">
                 {item.num}
               </small>
             </a>
@@ -176,8 +176,8 @@ export function Navbar({ dict }: NavbarProps) {
                 aria-current={dict.lang === 'en' ? 'page' : undefined}
                 className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${
                   dict.lang === 'en'
-                    ? 'text-[#f3f2ee] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35'
-                    : 'text-[#bdbcb6]'
+                    ? 'text-[var(--black)] bg-[var(--accent)]'
+                    : 'text-[var(--silver)]'
                 }`}
               >
                 English
@@ -189,8 +189,8 @@ export function Navbar({ dict }: NavbarProps) {
                 aria-current={dict.lang === 'fr' ? 'page' : undefined}
                 className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${
                   dict.lang === 'fr'
-                    ? 'text-[#f3f2ee] bg-gradient-to-b from-[#649bff]/60 to-[#2f7bff]/35'
-                    : 'text-[#bdbcb6]'
+                    ? 'text-[var(--black)] bg-[var(--accent)]'
+                    : 'text-[var(--silver)]'
                 }`}
               >
                 Français

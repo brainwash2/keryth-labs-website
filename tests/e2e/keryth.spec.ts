@@ -9,6 +9,34 @@ test('English landing page renders and exposes primary sections', async ({ page 
   await expect(page.locator('#contact')).toBeAttached();
 });
 
+test('applies the KERYTH LABS warm industrial palette tokens', async ({ page }) => {
+  await page.goto('/en');
+  const palette = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    return {
+      obsidian: styles.getPropertyValue('--obsidian').trim().toLowerCase(),
+      limestone: styles.getPropertyValue('--limestone').trim().toLowerCase(),
+      copper: styles.getPropertyValue('--copper').trim().toLowerCase(),
+      slate: styles.getPropertyValue('--slate').trim().toLowerCase(),
+      serif: styles.getPropertyValue('--font-serif').trim(),
+      sans: styles.getPropertyValue('--font-sans').trim(),
+      mono: styles.getPropertyValue('--font-mono').trim(),
+      legacyBlue: styles.getPropertyValue('--blue').trim(),
+    };
+  });
+
+  expect(palette).toMatchObject({
+    obsidian: '#17191d',
+    limestone: '#eeece5',
+    copper: '#c77c53',
+    slate: '#858a8e',
+    serif: '"Bodoni Moda Variable"',
+    sans: '"Plus Jakarta Sans Variable"',
+    mono: '"JetBrains Mono Variable"',
+    legacyBlue: '',
+  });
+});
+
 test('pricing defaults to Algeria and switches all package prices to USD', async ({ page }) => {
   await page.goto('/en');
   const pricing = page.locator('#engagement');
@@ -65,7 +93,130 @@ test('enquiry form validates required fields and generates a structured brief', 
   await expect(result.locator('pre')).toContainText('client@example.com');
   await expect(result.locator('pre')).toContainText('Example Ltd');
   await expect(result.locator('pre')).toContainText('We need a responsive business website');
-  await expect(result).toContainText('Automated email delivery is not configured');
+  let submittedPayload: Record<string, unknown> | undefined;
+  await page.route('**/api/contact', async (route) => {
+    submittedPayload = route.request().postDataJSON() as Record<string, unknown>;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: true }),
+    });
+  });
+  await result.getByRole('button', { name: 'Send enquiry' }).click();
+  await expect(result.getByRole('status')).toContainText('submitted successfully');
+  await expect(result.getByRole('button', { name: 'Send enquiry' })).toHaveCount(0);
+  expect(submittedPayload).toMatchObject({
+    name: 'Test Client',
+    email: 'client@example.com',
+    company: 'Example Ltd',
+    projectType: 'custom-software',
+    consent: true,
+    lang: 'en',
+  });
+});
+
+test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The fixed mobile navigation overlap is specific to the mobile layout.');
+  await page.goto('/en');
+  await page.locator('#contact').scrollIntoViewIfNeeded();
+
+  await page.locator('#enquiry-name').fill('Mobile QA Client');
+  await page.locator('#enquiry-email').fill('mobile@example.test');
+  await page.locator('#enquiry-message').fill(
+    'We need a mobile-friendly studio website and enquiry workflow.'
+  );
+  await page.locator('#enquiry-consent').check();
+  await page.locator('#contact form').getByRole('button', { name: 'Prepare project brief' }).click();
+
+  const brief = page.locator('#contact-brief');
+  const heading = brief.getByRole('heading', { name: 'Your project brief is ready' });
+  await expect(heading).toBeVisible();
+
+  await expect.poll(async () => {
+    const box = await heading.boundingBox();
+    return box?.y ?? -1;
+  }).toBeGreaterThan(80);
+});
+
+test('contact section and footer expose environment-configured contact channels', async ({ page }) => {
+  await page.goto('/en');
+  await expect(
+    page.locator('#contact').getByRole('link', { name: /studio@example.test/ })
+  ).toHaveAttribute('href', 'mailto:studio@example.test');
+  await expect(
+    page.locator('#contact').getByRole('link', { name: '+213555123456' })
+  ).toHaveAttribute('href', 'https://wa.me/213555123456');
+  await expect(
+    page.locator('footer').getByRole('link', { name: 'studio@example.test' })
+  ).toHaveAttribute('href', 'mailto:studio@example.test');
+  await expect(
+    page.locator('footer').getByRole('link', { name: '+213555123456' })
+  ).toHaveAttribute('href', 'https://wa.me/213555123456');
+});
+
+test('mobile hero places the featured build below the headline and actions', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Mobile hero composition is only applicable at mobile viewport.');
+  await page.goto('/en');
+
+  const headingBox = await page.locator('#top h1').boundingBox();
+  const actionsBox = await page.getByTestId('hero-actions').boundingBox();
+  const featuredBox = await page.getByTestId('featured-build-mobile').boundingBox();
+
+  if (!headingBox || !actionsBox || !featuredBox) {
+    throw new Error('Expected mobile hero elements to have visible layout boxes.');
+  }
+
+  await expect(page.getByTestId('featured-build-mobile')).toBeVisible();
+  expect(actionsBox.y).toBeGreaterThan(headingBox.y + headingBox.height - 1);
+  expect(featuredBox.y).toBeGreaterThan(actionsBox.y + actionsBox.height - 1);
+});
+
+test('tablet hero keeps the featured build after the headline and actions', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Tablet layout is tested in the desktop browser context.');
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto('/en');
+
+  const headingBox = await page.locator('#top h1').boundingBox();
+  const actionsBox = await page.getByTestId('hero-actions').boundingBox();
+  const featured = page.getByTestId('featured-build-mobile');
+  const featuredBox = await featured.boundingBox();
+
+  await expect(featured).toBeVisible();
+  if (!headingBox || !actionsBox || !featuredBox) {
+    throw new Error('Expected tablet hero elements to have visible layout boxes.');
+  }
+  expect(actionsBox.y).toBeGreaterThan(headingBox.y + headingBox.height - 1);
+  expect(featuredBox.y).toBeGreaterThan(actionsBox.y + actionsBox.height - 1);
+});
+
+test('Process steps become visible after direct anchor navigation and scrolling', async ({ page }) => {
+  await page.goto('/en#process');
+  const steps = page.locator('#process article');
+  await expect(steps).toHaveCount(4);
+
+  for (let index = 0; index < await steps.count(); index += 1) {
+    const step = steps.nth(index);
+    await step.scrollIntoViewIfNeeded();
+    await expect(step).toHaveCSS('opacity', '1');
+  }
+});
+
+test('featured project subtitle fits on narrow mobile in both locales', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Narrow mobile truncation is tested in the mobile browser context.');
+
+  for (const locale of ['en', 'fr'] as const) {
+    await page.goto(`/${locale}`);
+    const subtitle = page.getByTestId('featured-build-mobile').getByTestId('featured-build-subtitle');
+    await expect(subtitle).toBeVisible();
+    const dimensions = await subtitle.evaluate((element) => ({
+      clientWidth: element.clientWidth,
+      scrollWidth: element.scrollWidth,
+    }));
+    expect(
+      dimensions.scrollWidth,
+      `Featured project subtitle is clipped in /${locale} at the mobile viewport.`
+    ).toBeLessThanOrEqual(dimensions.clientWidth);
+  }
 });
 
 test('mobile navigation opens, navigates to contact, and closes', async ({ page, isMobile }) => {
@@ -89,4 +240,113 @@ test('mobile layout has no document-level horizontal overflow', async ({ page, i
   }));
   expect(dimensions.content, `Horizontal overflow: viewport=${dimensions.viewport}px, content=${dimensions.content}px`)
     .toBeLessThanOrEqual(dimensions.viewport + 1);
+});
+
+
+test('contact API rejects invalid project and engagement values', async ({ request }) => {
+  const response = await request.post('/api/contact', {
+    headers: { 'x-real-ip': '198.51.100.10' },
+    data: {
+      name: 'Test Client',
+      email: 'client@example.com',
+      company: '',
+      projectType: 'not-a-real-project-type',
+      engagementModel: 'invalid-model',
+      message: 'We need a responsive business website with a clear service catalogue.',
+      consent: true,
+      lang: 'en',
+    },
+  });
+  expect(response.status()).toBe(400);
+  await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
+});
+
+test('contact API rejects a non-object JSON payload without throwing', async ({ request }) => {
+  const response = await request.post('/api/contact', {
+    data: 'null',
+    headers: {
+      'content-type': 'application/json',
+      'x-real-ip': '198.51.100.11',
+    },
+  });
+
+  expect(response.status()).toBe(400);
+  await expect(response.json()).resolves.toMatchObject({ code: 'invalid_payload' });
+});
+
+test('contact API reports missing Resend configuration rather than claiming delivery', async ({ request }) => {
+  const response = await request.post('/api/contact', {
+    headers: { 'x-real-ip': '198.51.100.12' },
+    data: {
+      name: 'Test Client',
+      email: 'client@example.com',
+      company: 'Example Ltd',
+      projectType: 'custom-software',
+      engagementModel: 'focused',
+      message: 'We need a responsive business website with a clear service catalogue.',
+      consent: true,
+      lang: 'en',
+    },
+  });
+  expect(response.status()).toBe(503);
+  await expect(response.json()).resolves.toMatchObject({ code: 'email_not_configured' });
+});
+
+test('e-commerce has a dedicated offer and preselects the enquiry type', async ({ page }) => {
+  await page.goto('/en');
+  const pricing = page.locator('#engagement');
+  const offer = page.getByTestId('ecommerce-offer');
+
+  await expect(offer).toContainText('Quoted from 150,000 DZD');
+  await pricing.getByRole('button', { name: 'International · USD' }).click();
+  await expect(offer).toContainText('Quoted from $1,200');
+  await offer.getByRole('button', { name: 'Discuss your store' }).click();
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+  await expect(page.locator('#engagement')).toBeVisible();
+});
+
+test('services heading aligns to the left and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
+  await page.goto('/en');
+  const labelBox = await page.locator('#services .sec-head-label').boundingBox();
+  const headingBox = await page.locator('#services .sec-head h2').boundingBox();
+  const firstService = page.locator('#services .svc-row').first();
+  const arrow = firstService.locator('span[aria-hidden="true"]');
+
+  if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
+  expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  await expect(arrow).toBeVisible();
+  if (isMobile) await expect(arrow).toHaveCSS('position', 'absolute');
+  await firstService.click();
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+});
+
+test('selected work category cards jump to the matching case studies', async ({ page }) => {
+  await page.goto('/en');
+  const clientProjects = page.locator('#work').getByRole('link').first();
+  const independentProjects = page.locator('#work').getByRole('link').nth(1);
+
+  await expect(clientProjects).toHaveAttribute('href', '#project-01');
+  await expect(independentProjects).toHaveAttribute('href', '#project-03');
+  await clientProjects.click();
+  await expect(page).toHaveURL(/#project-01$/);
+  await expect(page.locator('#project-01')).toBeVisible();
+});
+
+test('case-study links use a clear high-contrast action style', async ({ page }) => {
+  await page.goto('/en');
+  const firstProject = page.locator('#project-01');
+  const visitLink = firstProject.getByRole('link', { name: 'Visit live site', exact: true });
+
+  await expect(visitLink).toHaveClass(/k-btn-solid/);
+  await expect(visitLink).toHaveAttribute('href', 'https://radia-store.vercel.app/');
+});
+
+test('French e-commerce offer keeps its localized price and call to action', async ({ page }) => {
+  await page.goto('/fr');
+  const offer = page.getByTestId('ecommerce-offer');
+
+  await expect(offer).toContainText('Sur devis, dès 150 000 DZD');
+  await page.locator('#engagement').getByRole('button', { name: 'International · USD' }).click();
+  await expect(offer).toContainText('Sur devis, dès 1 200 $');
+  await expect(offer.getByRole('button', { name: 'Parlons de votre boutique' })).toBeVisible();
 });

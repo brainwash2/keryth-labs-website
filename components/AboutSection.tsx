@@ -24,17 +24,17 @@ export function AboutSection({ dict }: AboutSectionProps) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.65, ease: [0.19, 1, 0.22, 1] }}
-          className="lg:col-start-4 lg:col-span-9 m-0 font-display font-normal text-[clamp(26px,2.9vw,46px)] leading-[1.2] tracking-[-0.015em] max-w-[32ch] text-[#f3f2ee]"
+          className="lg:col-start-4 lg:col-span-9 m-0 font-display font-normal text-[clamp(26px,2.9vw,46px)] leading-[1.2] tracking-[-0.015em] max-w-[32ch] text-[var(--ink)]"
         >
           {dict.about.leadStart}
-          <span className="text-[#8f8e88]">{dict.about.leadMuted}</span>
+          <span className="text-[var(--gray)]">{dict.about.leadMuted}</span>
         </motion.p>
 
         <div className="lg:col-start-4 lg:col-span-5 flex flex-col gap-4.5 min-w-0">
           {dict.about.paragraphs.map((paragraph, idx) => (
             <p
               key={idx}
-              className="m-0 text-[15.5px] leading-[1.68] text-[#bdbcb6] max-w-[58ch]"
+              className="m-0 text-[15.5px] leading-[1.68] text-[var(--silver)] max-w-[58ch]"
             >
               {paragraph}
             </p>
@@ -49,10 +49,10 @@ export function AboutSection({ dict }: AboutSectionProps) {
                 idx === 0 ? 'border-t' : ''
               }`}
             >
-              <dt className="font-mono-code text-[11px] tracking-[0.14em] uppercase text-[#8f8e88]">
+              <dt className="font-mono-code text-[11px] tracking-[0.14em] uppercase text-[var(--gray)]">
                 {fact.term}
               </dt>
-              <dd className="m-0 text-[15px] text-[#f3f2ee]">{fact.value}</dd>
+              <dd className="m-0 text-[15px] text-[var(--ink)]">{fact.value}</dd>
             </div>
           ))}
         </dl>
