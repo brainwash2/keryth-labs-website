@@ -355,10 +355,10 @@ test('project cards link to localized case-study pages', async ({ page }) => {
 
 test('all project case-study routes render localized project details', async ({ page }) => {
   const cases = [
-    { slug: 'radia-store', title: 'RADIA STORE', enCta: 'Visit live site', frCta: 'Visiter le site' },
-    { slug: 'abc-store', title: 'ABC STORE', enCta: 'Visit live site', frCta: 'Visiter le site' },
-    { slug: 'dzwire-news', title: 'DZWIRE NEWS', enCta: 'Visit live product', frCta: 'Voir le produit' },
-    { slug: 'cryptobrainnews', title: 'CRYPTOBRAINNEWS', enCta: 'View prototype', frCta: 'Voir le prototype' },
+    { slug: 'radia-store', title: 'RADIA STORE', url: 'https://radia-store.vercel.app/', enCta: 'Visit live site', frCta: 'Visiter le site' },
+    { slug: 'abc-store', title: 'ABC STORE', url: 'https://abc-store-seven.vercel.app/', enCta: 'Visit live site', frCta: 'Visiter le site' },
+    { slug: 'dzwire-news', title: 'DZWIRE NEWS', url: 'https://dzwire-news.vercel.app/', enCta: 'Visit live product', frCta: 'Voir le produit' },
+    { slug: 'cryptobrainnews', title: 'CRYPTOBRAINNEWS', url: 'https://cryptobrainnews.vercel.app/', enCta: 'View prototype', frCta: 'Voir le prototype' },
   ];
 
   for (const locale of ['en', 'fr'] as const) {
@@ -368,12 +368,7 @@ test('all project case-study routes render localized project details', async ({ 
       await expect(page.locator('main img')).toBeVisible();
       await expect(
         page.getByRole('link', { name: locale === 'fr' ? project.frCta : project.enCta, exact: true })
-      ).toHaveAttribute('href', {
-        'radia-store': 'https://radia-store.vercel.app/',
-        'abc-store': 'https://abc-store-seven.vercel.app/',
-        'dzwire-news': 'https://dzwire-news.vercel.app/',
-        cryptobrainnews: 'https://cryptobrainnews.vercel.app/',
-      }[project.slug]);
+      ).toHaveAttribute('href', project.url);
     }
   }
 });
