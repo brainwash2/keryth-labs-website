@@ -51,6 +51,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
         privacy: 'Privacy notice',
       };
 
+  const preserveScreenshot = project.num === '02' || project.num === '03';
   const currentIndex = CASE_STUDIES.findIndex((item) => item.slug === slug);
   const nextDefinition = CASE_STUDIES[(currentIndex + 1) % CASE_STUDIES.length];
   const nextProject = dict.work.projects.find((item) => item.num === nextDefinition.projectNum);
@@ -105,14 +106,18 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           </p>
         </section>
 
-        <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]">
+        <div
+          data-testid="case-study-media-frame"
+          className="relative aspect-[16/10] w-full overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)]"
+        >
           <Image
             src={project.image}
             alt={project.imageAlt}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 92vw"
-            className="object-cover object-top"
+            data-testid="case-study-media-image"
+            className={preserveScreenshot ? 'object-contain object-top' : 'object-cover object-top'}
           />
         </div>
 

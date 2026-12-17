@@ -503,3 +503,31 @@ test('French e-commerce offer price keeps balanced mobile card padding at 360px'
   expect(offerBox.x + offerBox.width - priceBox.x - priceBox.width).toBeGreaterThanOrEqual(18);
   await expect(price).toHaveCSS('font-size', '22px');
 });
+
+test('ABC Store and DzWire screenshots preserve their complete captured frame', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  for (const projectNumber of ['02', '03']) {
+    await expect(page.locator(`#project-${projectNumber} [data-testid="project-media-image"]`)).toHaveCSS(
+      'object-fit',
+      'contain'
+    );
+  }
+
+  await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
+  for (const projectNumber of ['02', '03']) {
+    await expect(page.locator(`#project-${projectNumber} [data-testid="project-media-image"]`)).toHaveCSS(
+      'object-fit',
+      'contain'
+    );
+  }
+
+  for (const slug of ['abc-store', 'dzwire-news']) {
+    await page.goto(`/en/work/${slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'contain');
+  }
+
+  for (const slug of ['radia-store', 'cryptobrainnews']) {
+    await page.goto(`/en/work/${slug}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.getByTestId('case-study-media-image')).toHaveCSS('object-fit', 'cover');
+  }
+});
