@@ -23,9 +23,17 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+interface RootLayoutProps {
+  children: React.ReactNode;
+  params: Promise<{ locale?: string }>;
+}
+
+export default async function RootLayout({ children, params }: RootLayoutProps) {
+  const { locale } = await params;
+  const lang = locale === 'fr' ? 'fr' : 'en';
+
   return (
-    <html lang="en">
+    <html lang={lang}>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );
