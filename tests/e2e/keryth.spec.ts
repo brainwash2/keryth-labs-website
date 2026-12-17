@@ -306,15 +306,22 @@ test('e-commerce has a dedicated offer and preselects the enquiry type', async (
   await expect(page.locator('#engagement')).toBeVisible();
 });
 
-test('services heading aligns to the left and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
+test('services heading shares the section title rail and mobile rows retain their arrow affordance', async ({ page, isMobile }) => {
   await page.goto('/en');
-  const labelBox = await page.locator('#services .sec-head-label').boundingBox();
-  const headingBox = await page.locator('#services .sec-head h2').boundingBox();
+  const servicesHeading = page.locator('#services .sec-head h2');
+  const processHeading = page.locator('#process .sec-head h2');
+  const faqHeading = page.locator('#faq .sec-head h2');
   const firstService = page.locator('#services .svc-row').first();
   const arrow = firstService.locator('span[aria-hidden="true"]');
 
-  if (!labelBox || !headingBox) throw new Error('Services heading elements must be measurable.');
-  expect(Math.abs(labelBox.x - headingBox.x)).toBeLessThanOrEqual(1);
+  const servicesBox = await servicesHeading.boundingBox();
+  const processBox = await processHeading.boundingBox();
+  const faqBox = await faqHeading.boundingBox();
+  if (!servicesBox || !processBox || !faqBox) {
+    throw new Error('Services, Process and FAQ headings must be measurable.');
+  }
+  expect(Math.abs(servicesBox.x - processBox.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(servicesBox.x - faqBox.x)).toBeLessThanOrEqual(1);
   await expect(arrow).toBeVisible();
   if (isMobile) await expect(arrow).toHaveCSS('position', 'absolute');
   await firstService.click();
