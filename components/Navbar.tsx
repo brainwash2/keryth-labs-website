@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { BrandMark } from './BrandMark';
 import type { SiteDictionary } from '@/lib/i18n';
@@ -11,6 +11,7 @@ interface NavbarProps { dict: SiteDictionary; }
 
 export function Navbar({ dict }: NavbarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -98,6 +99,24 @@ export function Navbar({ dict }: NavbarProps) {
 
   const closeMenu = () => setMenuOpen(false);
 
+  const handleLocaleSwitch = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    targetPath: string
+  ) => {
+    // Preserve service/pricing selections and in-page anchors when changing locale.
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey
+    ) return;
+
+    event.preventDefault();
+    closeMenu();
+    router.push(`${targetPath}${window.location.search}${window.location.hash}`);
+  };
+
   return (
     <>
       <header
@@ -121,12 +140,14 @@ export function Navbar({ dict }: NavbarProps) {
         <nav aria-label={dict.nav.languageLabel} className="desktop-nav-only glass-surface flex items-center gap-1 rounded-full p-[3px] border border-transparent">
           <Link
             href={enHref}
+            onClick={(event) => handleLocaleSwitch(event, enHref)}
             hrefLang="en"
             aria-current={dict.lang === 'en' ? 'page' : undefined}
             className={`relative z-[2] text-xs px-2.5 py-1.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 ${dict.lang === 'en' ? 'text-[var(--black)] bg-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,244,235,0.35)]' : 'text-[var(--silver)] hover:text-[var(--ink)]'}`}
           >EN</Link>
           <Link
             href={frHref}
+            onClick={(event) => handleLocaleSwitch(event, frHref)}
             hrefLang="fr"
             aria-current={dict.lang === 'fr' ? 'page' : undefined}
             className={`relative z-[2] text-xs px-2.5 py-1.5 rounded-full leading-none transition-colors whitespace-nowrap shrink-0 ${dict.lang === 'fr' ? 'text-[var(--black)] bg-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,244,235,0.35)]' : 'text-[var(--silver)] hover:text-[var(--ink)]'}`}
@@ -179,8 +200,8 @@ export function Navbar({ dict }: NavbarProps) {
 
         <div className="flex flex-col gap-4">
           <nav aria-label={dict.nav.languageLabel} className="glass-surface inline-flex items-center gap-1 rounded-full p-1 border border-transparent self-start">
-            <Link href={enHref} hrefLang="en" onClick={closeMenu} aria-current={dict.lang === 'en' ? 'page' : undefined} className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${dict.lang === 'en' ? 'text-[var(--black)] bg-[var(--accent)]' : 'text-[var(--silver)]'}`}>English</Link>
-            <Link href={frHref} hrefLang="fr" onClick={closeMenu} aria-current={dict.lang === 'fr' ? 'page' : undefined} className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${dict.lang === 'fr' ? 'text-[var(--black)] bg-[var(--accent)]' : 'text-[var(--silver)]'}`}>Français</Link>
+            <Link href={enHref} hrefLang="en" onClick={(event) => handleLocaleSwitch(event, enHref)} aria-current={dict.lang === 'en' ? 'page' : undefined} className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${dict.lang === 'en' ? 'text-[var(--black)] bg-[var(--accent)]' : 'text-[var(--silver)]'}`}>English</Link>
+            <Link href={frHref} hrefLang="fr" onClick={(event) => handleLocaleSwitch(event, frHref)} aria-current={dict.lang === 'fr' ? 'page' : undefined} className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${dict.lang === 'fr' ? 'text-[var(--black)] bg-[var(--accent)]' : 'text-[var(--silver)]'}`}>Français</Link>
           </nav>
           <Link href={`/${dict.lang}/contact`} onClick={closeMenu} className="k-btn k-btn-solid w-full">
             <span>{dict.nav.cta}</span><ArrowRight className="w-4 h-4" aria-hidden="true" />

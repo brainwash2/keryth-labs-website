@@ -57,6 +57,34 @@ test('primary navigation opens standalone pages and language switching preserves
   await expect(page.locator('main h1')).toBeVisible();
 });
 
+
+
+test('language switching preserves preselected contact query parameters', async ({ page, isMobile }) => {
+  await page.goto('/en/contact?projectType=ecommerce&engagement=product', { waitUntil: 'domcontentloaded' });
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Menu' }).click();
+    await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
+  } else {
+    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+  }
+
+  await page.waitForURL((url) =>
+    url.pathname === '/fr/contact' &&
+    url.searchParams.get('projectType') === 'ecommerce' &&
+    url.searchParams.get('engagement') === 'product'
+  );
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
+});
+
+test('language switching preserves homepage section anchors', async ({ page }) => {
+  await page.goto('/en#contact', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+  await page.waitForURL((url) => url.pathname === '/fr' && url.hash === '#contact');
+  await expect(page.locator('#contact')).toBeVisible();
+});
+
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
   await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
