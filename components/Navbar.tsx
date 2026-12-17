@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { ArrowRight, Menu, X } from 'lucide-react';
@@ -100,7 +100,7 @@ export function Navbar({ dict }: NavbarProps) {
   const closeMenu = () => setMenuOpen(false);
 
   const handleLocaleSwitch = (
-    event: React.MouseEvent<HTMLAnchorElement>,
+    event: MouseEvent<HTMLAnchorElement>,
     targetPath: string
   ) => {
     // Preserve service/pricing selections and in-page anchors when changing locale.
