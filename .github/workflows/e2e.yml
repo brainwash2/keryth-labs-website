@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - main
+      - feat/arabic-rtl-locale
   workflow_dispatch:
     inputs:
       capture_visual_evidence:
@@ -70,7 +71,7 @@ jobs:
 
   visual-evidence:
     name: Capture current KERYTH LABS preview
-    if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.number == 16) || (github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence && inputs.preview_url != '') }}
+    if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.number == 16) || (github.event_name == 'push' && github.ref == 'refs/heads/feat/arabic-rtl-locale') || (github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence && inputs.preview_url != '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
