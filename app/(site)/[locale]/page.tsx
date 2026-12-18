@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PortfolioPage } from '@/components/PortfolioPage';
 import { getDictionary } from '@/lib/i18n';
+import { SITE_URL } from '@/lib/site';
 
 interface LocalePageProps {
   params: Promise<{ locale: string }>;
@@ -14,6 +15,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
   }
   const dict = getDictionary(locale);
   return {
+    metadataBase: SITE_URL,
     title: dict.meta.title,
     description: dict.meta.description,
     alternates: {

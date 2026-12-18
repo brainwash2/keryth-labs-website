@@ -15,7 +15,7 @@ const arabicRoutes = [
   '/ar/work/cryptobrainnews',
 ] as const;
 
-test('Arabic homepage declares RTL and renders the full localized studio content', async ({ page }) => {
+test('Arabic homepage declares RTL and renders the full localized studio content', async ({ page, isMobile }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/ar', { waitUntil: 'domcontentloaded' });
 
@@ -31,10 +31,20 @@ test('Arabic homepage declares RTL and renders the full localized studio content
   await expect(page.locator('#process')).toContainText('منهجية العمل');
   await expect(page.locator('#contact')).toContainText('التواصل');
 
-  const languageNav = page.getByRole('navigation', { name: 'اللغة' });
-  await expect(languageNav.getByRole('link', { name: 'EN' })).toHaveAttribute('href', '/en');
-  await expect(languageNav.getByRole('link', { name: 'FR' })).toHaveAttribute('href', '/fr');
-  await expect(languageNav.getByRole('link', { name: 'AR' })).toHaveAttribute('aria-current', 'page');
+  if (isMobile) {
+    const menuButton = page.getByRole('button', { name: 'القائمة' });
+    await expect(menuButton).toBeInViewport();
+    await menuButton.click();
+    const languageNav = page.locator('#mobile-menu-drawer').getByRole('navigation', { name: 'اللغة' });
+    await expect(languageNav.getByRole('link', { name: 'English' })).toHaveAttribute('href', '/en');
+    await expect(languageNav.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr');
+    await expect(languageNav.getByRole('link', { name: 'العربية' })).toHaveAttribute('aria-current', 'page');
+  } else {
+    const languageNav = page.getByRole('navigation', { name: 'اللغة' });
+    await expect(languageNav.getByRole('link', { name: 'EN' })).toHaveAttribute('href', '/en');
+    await expect(languageNav.getByRole('link', { name: 'FR' })).toHaveAttribute('href', '/fr');
+    await expect(languageNav.getByRole('link', { name: 'AR' })).toHaveAttribute('aria-current', 'page');
+  }
 });
 
 test('all Arabic standalone and case-study routes render with RTL document metadata', async ({ page }) => {
@@ -75,13 +85,34 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/ar', { waitUntil: 'domcontentloaded' });
-    const dimensions = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      content: document.documentElement.scrollWidth,
-    }));
+    const dimensions = await page.evaluate(() => {
+      const viewport = document.documentElement.clientWidth;
+      const offenders = Array.from(document.querySelectorAll<HTMLElement>('body *'))
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            id: element.id || undefined,
+            className: typeof element.className === 'string' ? element.className : undefined,
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            position: style.position,
+            overflowX: style.overflowX,
+          };
+        })
+        .filter((item) => item.left < -1 || item.right > viewport + 1)
+        .filter((item) => item.position !== 'fixed')
+        .slice(0, 8);
+      return {
+        viewport,
+        content: document.documentElement.scrollWidth,
+        offenders,
+      };
+    });
     expect(
       dimensions.content,
-      `Arabic homepage overflows at ${width}px: content=${dimensions.content}px`
+      `Arabic homepage overflows at ${width}px: content=${dimensions.content}px; offenders=${JSON.stringify(dimensions.offenders)}`
     ).toBeLessThanOrEqual(dimensions.viewport + 1);
   }
 });
@@ -105,7 +136,9 @@ test('Arabic language switching preserves contact preselection on desktop and mo
   await page.goto('/ar/contact?projectType=ecommerce&engagement=product', { waitUntil: 'domcontentloaded' });
 
   if (isMobile) {
-    await page.getByRole('button', { name: 'القائمة' }).click();
+    const menuButton = page.getByRole('button', { name: 'القائمة' });
+    await expect(menuButton).toBeInViewport();
+    await menuButton.click();
     await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'English' }).click();
   } else {
     await page.getByRole('navigation', { name: 'اللغة' }).getByRole('link', { name: 'EN' }).click();
@@ -118,4 +151,16 @@ test('Arabic language switching preserves contact preselection on desktop and mo
   );
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
   await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
+});
+
+test('Arabic skip link stays within the viewport while hidden and when focused', async ({ page }) => {
+  await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+  const skipLink = page.locator('.skip-link');
+  const initial = await skipLink.boundingBox();
+  expect(initial).not.toBeNull();
+  expect(initial!.x).toBeGreaterThanOrEqual(0);
+  expect(initial!.x + initial!.width).toBeLessThanOrEqual(await page.evaluate(() => document.documentElement.clientWidth));
+
+  await skipLink.focus();
+  await expect(skipLink).toBeInViewport();
 });

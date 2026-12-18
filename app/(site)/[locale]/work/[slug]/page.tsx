@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { CaseStudyPage } from '@/components/CaseStudyPage';
 import { CASE_STUDIES, getCaseStudyBySlug } from '@/lib/case-studies';
 import { getDictionary } from '@/lib/i18n';
+import { SITE_URL } from '@/lib/site';
 
 interface CaseStudyRouteProps {
   params: Promise<{ locale: string; slug: string }>;
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: CaseStudyRouteProps): Promise
   if (!entry) return {};
 
   return {
+    metadataBase: SITE_URL,
     title: `${entry.project.title} — KERYTH LABS`,
     description: entry.project.description,
     alternates: {
