@@ -212,6 +212,7 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
         document.querySelector<HTMLElement>('#nav'),
         document.querySelector<HTMLElement>('#mobile-menu-drawer'),
         document.querySelector<HTMLElement>('main'),
+        ...Array.from(document.querySelectorAll<HTMLElement>('main > section')),
         document.querySelector<HTMLElement>('.hero-section'),
         document.querySelector<HTMLElement>('.marquee-band'),
         document.querySelector<HTMLElement>('.mq-track'),
