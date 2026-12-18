@@ -92,18 +92,25 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
 
     const dimensions = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
-      const isOutsideViewport = (left: number, right: number) => left < -1 || right > viewport + 1;
+      const scrollX = window.scrollX;
+      const isOutsideDocument = (left: number, right: number) => left < -1 || right > viewport + 1;
 
       const diagnostics = Array.from(document.querySelectorAll<HTMLElement>('body *'))
         .map((element) => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
-          let ancestor = element.parentElement;
-          let insideFixedLayer = style.position === 'fixed';
+          const fixed = style.position === 'fixed';
+          // getBoundingClientRect() is viewport-relative. In RTL Chromium may start
+          // the document at a negative scrollX, so convert back to document space
+          // before deciding whether an element truly exceeds the layout viewport.
+          const documentLeft = rect.left + (fixed ? 0 : scrollX);
+          const documentRight = rect.right + (fixed ? 0 : scrollX);
+          let insideFixedLayer = fixed;
           let insideClippedLayer = ['hidden', 'clip', 'scroll', 'auto'].includes(style.overflowX);
           let hiddenByAncestor = style.display === 'none' || style.visibility === 'hidden';
           const clippingAncestors: string[] = [];
 
+          let ancestor = element.parentElement;
           while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
             const ancestorStyle = getComputedStyle(ancestor);
             const name = ancestor.id
@@ -131,6 +138,8 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
             className: typeof element.className === 'string' ? element.className : undefined,
             left: Math.round(rect.left),
             right: Math.round(rect.right),
+            documentLeft: Math.round(documentLeft),
+            documentRight: Math.round(documentRight),
             width: Math.round(rect.width),
             position: style.position,
             overflowX: style.overflowX,
@@ -140,24 +149,36 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
             clippingAncestors: clippingAncestors.slice(0, 3),
           };
         })
-        .filter((item) => isOutsideViewport(item.left, item.right))
+        .filter((item) => isOutsideDocument(item.documentLeft, item.documentRight))
         .filter((item) => !item.insideFixedLayer && !item.insideClippedLayer && !item.hiddenByAncestor)
         .sort((a, b) => {
-          const overflowA = Math.max(Math.max(0, -a.left), Math.max(0, a.right - viewport));
-          const overflowB = Math.max(Math.max(0, -b.left), Math.max(0, b.right - viewport));
+          const overflowA = Math.max(Math.max(0, -a.documentLeft), Math.max(0, a.documentRight - viewport));
+          const overflowB = Math.max(Math.max(0, -b.documentLeft), Math.max(0, b.documentRight - viewport));
           return overflowB - overflowA;
         })
         .slice(0, 20);
 
+      const bodyRect = document.body.getBoundingClientRect();
       return {
         viewport,
+        innerWidth: window.innerWidth,
+        visualViewportWidth: window.visualViewport?.width ?? null,
+        scrollX,
+        htmlScrollLeft: document.documentElement.scrollLeft,
+        bodyScrollLeft: document.body.scrollLeft,
         htmlScrollWidth: document.documentElement.scrollWidth,
         bodyScrollWidth: document.body.scrollWidth,
         htmlClientWidth: document.documentElement.clientWidth,
         bodyClientWidth: document.body.clientWidth,
+        bodyOffsetWidth: document.body.offsetWidth,
+        bodyRect: {
+          left: Math.round(bodyRect.left),
+          right: Math.round(bodyRect.right),
+          width: Math.round(bodyRect.width),
+        },
         unclippedOffenders: diagnostics,
       };
-    });
+    });;
     expect(
       dimensions.htmlScrollWidth,
       `Arabic homepage overflows at ${width}px: html=${dimensions.htmlScrollWidth}px; body=${dimensions.bodyScrollWidth}px; unclippedOffenders=${JSON.stringify(dimensions.unclippedOffenders)}`
