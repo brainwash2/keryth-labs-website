@@ -178,7 +178,7 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
         },
         unclippedOffenders: diagnostics,
       };
-    });;
+    });
     expect(
       dimensions.htmlScrollWidth,
       `Arabic homepage overflows at ${width}px: html=${dimensions.htmlScrollWidth}px; body=${dimensions.bodyScrollWidth}px; unclippedOffenders=${JSON.stringify(dimensions.unclippedOffenders)}`
