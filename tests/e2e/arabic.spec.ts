@@ -158,6 +158,66 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
         })
         .slice(0, 20);
 
+      const inspectElement = (element: HTMLElement | null) => {
+        if (!element) return null;
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        const before = getComputedStyle(element, '::before');
+        const after = getComputedStyle(element, '::after');
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id || undefined,
+          className: typeof element.className === 'string' ? element.className : undefined,
+          rect: {
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+          },
+          documentRect: {
+            left: Math.round(rect.left + (style.position === 'fixed' ? 0 : scrollX)),
+            right: Math.round(rect.right + (style.position === 'fixed' ? 0 : scrollX)),
+          },
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          offsetWidth: element.offsetWidth,
+          position: style.position,
+          direction: style.direction,
+          overflowX: style.overflowX,
+          width: style.width,
+          minWidth: style.minWidth,
+          insetInlineStart: style.insetInlineStart,
+          insetInlineEnd: style.insetInlineEnd,
+          transform: style.transform,
+          before: {
+            content: before.content,
+            position: before.position,
+            left: before.left,
+            right: before.right,
+            width: before.width,
+          },
+          after: {
+            content: after.content,
+            position: after.position,
+            left: after.left,
+            right: after.right,
+            width: after.width,
+          },
+        };
+      };
+      const layoutDiagnostics = [
+        document.documentElement,
+        document.body,
+        document.querySelector<HTMLElement>('#gl'),
+        document.querySelector<HTMLElement>('.grain-layer'),
+        document.querySelector<HTMLElement>('#nav'),
+        document.querySelector<HTMLElement>('#mobile-menu-drawer'),
+        document.querySelector<HTMLElement>('main'),
+        document.querySelector<HTMLElement>('.hero-section'),
+        document.querySelector<HTMLElement>('.marquee-band'),
+        document.querySelector<HTMLElement>('.mq-track'),
+        document.querySelector<HTMLElement>('footer'),
+        document.querySelector<HTMLElement>('.f-word'),
+      ].map((element) => inspectElement(element as HTMLElement | null));
       const bodyRect = document.body.getBoundingClientRect();
       return {
         viewport,
@@ -171,6 +231,7 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
         htmlClientWidth: document.documentElement.clientWidth,
         bodyClientWidth: document.body.clientWidth,
         bodyOffsetWidth: document.body.offsetWidth,
+        layoutDiagnostics,
         bodyRect: {
           left: Math.round(bodyRect.left),
           right: Math.round(bodyRect.right),
@@ -181,7 +242,7 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
     });
     expect(
       dimensions.htmlScrollWidth,
-      `Arabic homepage overflows at ${width}px: html=${dimensions.htmlScrollWidth}px; body=${dimensions.bodyScrollWidth}px; unclippedOffenders=${JSON.stringify(dimensions.unclippedOffenders)}`
+      `Arabic homepage overflows at ${width}px: ${JSON.stringify(dimensions)}`
     ).toBeLessThanOrEqual(dimensions.htmlClientWidth + 1);
   }
 });
