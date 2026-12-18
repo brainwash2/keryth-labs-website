@@ -19,7 +19,7 @@ on:
       preview_url:
         description: 'Vercel preview URL to capture'
         required: false
-        default: 'https://keryth-labs-website-jnpvyoluf-brainwash2s-projects.vercel.app'
+        default: ''
         type: string
 
 concurrency:
@@ -71,11 +71,11 @@ jobs:
 
   visual-evidence:
     name: Capture current KERYTH LABS preview
-    if: ${{ (github.event_name == 'pull_request' && github.event.pull_request.number == 16) || (github.event_name == 'push' && github.ref == 'refs/heads/feat/arabic-rtl-locale') || (github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence && inputs.preview_url != '') }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence && inputs.preview_url != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      PLAYWRIGHT_BASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_url || 'https://keryth-labs-website-jnpvyoluf-brainwash2s-projects.vercel.app' }}
+      PLAYWRIGHT_BASE_URL: ${{ inputs.preview_url }}
       CAPTURE_VISUAL_EVIDENCE: 'true'
     steps:
       - name: Checkout
@@ -100,5 +100,18 @@ jobs:
           name: keryth-labs-pr16-visual-evidence
           path: visual-evidence/*.pdf
           if-no-files-found: error
+          retention-days: 3
+          compression-level: 9
+
+      - name: Upload small visual-capture diagnostics on failure
+        if: failure()
+        continue-on-error: true
+        uses: actions/upload-artifact@v7
+        with:
+          name: keryth-labs-visual-capture-failure
+          path: |
+            test-results/**/*.png
+            test-results/**/*.zip
+          if-no-files-found: ignore
           retention-days: 3
           compression-level: 9
