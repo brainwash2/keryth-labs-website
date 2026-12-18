@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -14,6 +15,7 @@ export async function generateMetadata({ params }: LegalPageProps): Promise<Meta
   if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') return {};
   const dict = getDictionary(locale);
   return {
+    metadataBase: SITE_URL,
     title: `${dict.legalPages.legalTitle} — KERYTH LABS`,
     description: dict.meta.description,
     alternates: {
