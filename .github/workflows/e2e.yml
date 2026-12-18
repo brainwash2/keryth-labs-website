@@ -51,11 +51,12 @@ jobs:
           CAPTURE_VISUAL_EVIDENCE: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence }}
         run: npm run test:e2e
       - name: Upload Playwright report and failure artifacts
-        if: always()
+        if: failure() || (github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence)
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: playwright-results
           path: |
             playwright-report/
             test-results/
-          retention-days: 14
+          retention-days: 3

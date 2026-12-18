@@ -97,7 +97,8 @@ jobs:
           printf '\n=== RESOLVED DIRECT VERSIONS ===\n'
           npm ls --depth=0
       - name: Upload dependency evidence
-        if: always()
+        if: failure()
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: dependency-audit-evidence
@@ -106,4 +107,4 @@ jobs:
             npm-audit-full.json
             npm-audit-production.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 3
