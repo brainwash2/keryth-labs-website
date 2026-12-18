@@ -42,7 +42,9 @@ export function WebGLCanvas() {
 
     try {
       const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-      const N = isSoftwareGl ? 3600 : small ? 10000 : 18000;
+      // Keep the particle field expressive while scaling the frame budget for smaller screens and software GPUs.
+      const N = isSoftwareGl ? 2800 : small ? 6500 : 14000;
+      const minimumFrameInterval = isSoftwareGl ? 48 : small ? 1000 / 30 : 1000 / 48;
 
       const S = new Float32Array(N * 3);
       const T = new Float32Array(N * 3);
@@ -287,7 +289,7 @@ export function WebGLCanvas() {
         W = window.innerWidth;
         H = window.innerHeight;
         aspect = W / Math.max(1, H);
-        DPR = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
+        DPR = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5);
         canvas.width = Math.round(W * DPR);
         canvas.height = Math.round(H * DPR);
         gl!.viewport(0, 0, canvas.width, canvas.height);
@@ -331,6 +333,7 @@ export function WebGLCanvas() {
       let mvx = 0;
       let mvy = 0;
       let on = false;
+      let lastPointerMoveAt = 0;
       let tx = 0;
       let ty = 0;
 
@@ -338,6 +341,7 @@ export function WebGLCanvas() {
         mx = e.clientX;
         my = e.clientY;
         on = true;
+        lastPointerMoveAt = performance.now();
         tx = mx / W - 0.5;
         ty = my / H - 0.5;
       };
@@ -445,7 +449,7 @@ export function WebGLCanvas() {
         if (disposed) return;
         rafId = requestAnimationFrame(frame);
         if (document.hidden) return;
-        if (isSoftwareGl && now - lastDraw < 48) return;
+        if (now - lastDraw < minimumFrameInterval) return;
         lastDraw = now;
 
         const dt = Math.min((now - last) / 1000, 0.05);
@@ -498,11 +502,13 @@ export function WebGLCanvas() {
         const k1 = Math.min(Math.max(m, 0), 1);
         const k2 = Math.min(Math.max(m - 1, 0), 1);
         let energy = 0;
+        const pointerMoving = on && now - lastPointerMoveAt < 160;
 
-        if (!isSoftwareGl) {
+        // Skip the N-particle CPU update while the pointer is idle and all offsets have settled.
+        if (!isSoftwareGl && (pointerMoving || dirty)) {
           for (let i = 0; i < N; i++) {
             const i3 = i * 3;
-            if (on) {
+            if (pointerMoving) {
               const r = RND[i];
               const a = stag(k1, r);
               const b = stag(k2, r);
