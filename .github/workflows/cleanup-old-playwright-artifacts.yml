@@ -38,10 +38,9 @@ jobs:
               per_page: 100,
             });
 
-            // Current open PRs verified before this cleanup: #16 and #17.
-            // Keep these branches and main. Other artifact types are never targeted.
+            // Preserve the branches for the two currently open PRs (#16 and #17).
+            // Main's old screenshot bundles are obsolete and are intentionally eligible.
             const protectedBranches = new Set([
-              'main',
               'feat/arabic-rtl-locale',
               'perf/webgl-frame-budget',
             ]);
