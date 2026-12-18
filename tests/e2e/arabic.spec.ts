@@ -90,6 +90,19 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
     await expect(marquee).toHaveAttribute('dir', 'ltr');
     await expect(marquee.locator('.mq-item b').first()).toHaveAttribute('dir', 'auto');
 
+    const ecommerceOfferPrice = page.getByTestId('ecommerce-offer-price');
+    if (width < 640) {
+      const priceDimensions = await ecommerceOfferPrice.evaluate((element) => ({
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        whiteSpace: getComputedStyle(element).whiteSpace,
+      }));
+      expect(
+        priceDimensions.scrollWidth,
+        `Arabic e-commerce offer price overflows its own box at ${width}px: ${JSON.stringify(priceDimensions)}`
+      ).toBeLessThanOrEqual(priceDimensions.clientWidth + 1);
+    }
+
     const dimensions = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const scrollX = window.scrollX;
