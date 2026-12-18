@@ -3,6 +3,24 @@ import { expect, test, type Page, type TestInfo } from '@playwright/test';
 const locales = ['en', 'fr', 'ar'] as const;
 const caseStudies = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const;
 
+
+test.beforeEach(async ({ page }) => {
+  const previewUrl = process.env.PLAYWRIGHT_BASE_URL;
+  if (!previewUrl) {
+    throw new Error('PLAYWRIGHT_BASE_URL must point to the Vercel preview.');
+  }
+
+  const preview = new URL(previewUrl);
+  // Vercel's temporary share URL sets an authentication cookie on first visit.
+  // Later page.goto('/en'), page.goto('/fr') and case-study navigations reuse it.
+  if (preview.searchParams.has('_vercel_share')) {
+    const response = await page.goto(preview.toString(), { waitUntil: 'domcontentloaded' });
+    if (!response || response.status() >= 400) {
+      throw new Error(`Could not authenticate to the shared Vercel preview (HTTP ${response?.status() ?? 'no response'}).`);
+    }
+  }
+});
+
 async function prepareVisualCapture(page: Page) {
   // Disable entrance transforms only in the QA page so screenshots are stable.
   await page.addStyleTag({
