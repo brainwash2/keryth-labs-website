@@ -1,0 +1,109 @@
+name: Dependency Audit
+
+on:
+  push:
+    branches:
+      - chore/dependency-hardening
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  lockfile:
+    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/chore/dependency-hardening' }}
+    name: Commit the reviewed npm lockfile
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: chore/dependency-hardening
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate npm lockfile
+        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Commit lockfile if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if git diff --cached --quiet; then
+            echo "package-lock.json is already current."
+          else
+            git commit -m "chore: add reviewed npm lockfile"
+            git push origin HEAD:chore/dependency-hardening
+          fi
+
+  audit:
+    needs: lockfile
+    if: ${{ always() && (needs.lockfile.result == 'success' || needs.lockfile.result == 'skipped') }}
+    name: Audit locked dependencies
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install exact locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Capture full and production-only npm audit reports
+        shell: bash
+        run: |
+          npm audit --json > npm-audit-full.json || true
+          npm audit --omit=dev --json > npm-audit-production.json || true
+          node <<'NODE'
+          const fs = require('node:fs');
+          let blocking = false;
+          for (const [label, path] of [
+            ['FULL', 'npm-audit-full.json'],
+            ['PRODUCTION ONLY', 'npm-audit-production.json'],
+          ]) {
+            const report = JSON.parse(fs.readFileSync(path, 'utf8'));
+            if (report.error) throw new Error(JSON.stringify(report.error));
+            const counts = report.metadata?.vulnerabilities ?? {};
+            console.log(`\n=== ${label} ===`);
+            console.log(JSON.stringify(counts));
+            if ((counts.moderate ?? 0) + (counts.high ?? 0) + (counts.critical ?? 0) > 0) {
+              blocking = true;
+            }
+            for (const [name, advisory] of Object.entries(report.vulnerabilities ?? {})) {
+              console.log(JSON.stringify({
+                package: name,
+                severity: advisory.severity,
+                direct: advisory.isDirect,
+                range: advisory.range,
+                fixAvailable: advisory.fixAvailable,
+                via: advisory.via,
+                nodes: advisory.nodes,
+              }));
+            }
+          }
+          if (blocking) {
+            console.error('Moderate-or-higher dependency vulnerabilities remain.');
+            process.exitCode = 1;
+          }
+          NODE
+          printf '\n=== RESOLVED DIRECT VERSIONS ===\n'
+          npm ls --depth=0
+      - name: Upload dependency evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit-evidence
+          path: |
+            package-lock.json
+            npm-audit-full.json
+            npm-audit-production.json
+          if-no-files-found: error
+          retention-days: 7
