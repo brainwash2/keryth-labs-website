@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: StudioRouteProps): Promise<Me
     contact: dict.contact.intro,
   };
   return {
+    metadataBase: SITE_URL,
     title: `${titles[section as StudioSection]} — KERYTH LABS`,
     description: descriptions[section as StudioSection],
     alternates: {
