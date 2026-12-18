@@ -92,33 +92,76 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
 
     const dimensions = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
-      const offenders = Array.from(document.querySelectorAll<HTMLElement>('body *'))
+      const isOutsideViewport = (left: number, right: number) => left < -1 || right > viewport + 1;
+
+      const diagnostics = Array.from(document.querySelectorAll<HTMLElement>('body *'))
         .map((element) => {
           const rect = element.getBoundingClientRect();
           const style = getComputedStyle(element);
+          let ancestor = element.parentElement;
+          let insideFixedLayer = style.position === 'fixed';
+          let insideClippedLayer = ['hidden', 'clip', 'scroll', 'auto'].includes(style.overflowX);
+          let hiddenByAncestor = style.display === 'none' || style.visibility === 'hidden';
+          const clippingAncestors: string[] = [];
+
+          while (ancestor && ancestor !== document.body && ancestor !== document.documentElement) {
+            const ancestorStyle = getComputedStyle(ancestor);
+            const name = ancestor.id
+              ? `#${ancestor.id}`
+              : ancestor.className && typeof ancestor.className === 'string'
+                ? `.${ancestor.className.trim().split(/\\s+/).slice(0, 2).join('.')}`
+                : ancestor.tagName.toLowerCase();
+
+            if (ancestorStyle.position === 'fixed') insideFixedLayer = true;
+            if (ancestorStyle.display === 'none' || ancestorStyle.visibility === 'hidden') hiddenByAncestor = true;
+            if (['hidden', 'clip', 'scroll', 'auto'].includes(ancestorStyle.overflowX)) {
+              insideClippedLayer = true;
+              clippingAncestors.push(name);
+            }
+            if (ancestorStyle.clipPath !== 'none') {
+              insideClippedLayer = true;
+              clippingAncestors.push(`${name} (clip-path)`);
+            }
+            ancestor = ancestor.parentElement;
+          }
+
           return {
             tag: element.tagName.toLowerCase(),
             id: element.id || undefined,
             className: typeof element.className === 'string' ? element.className : undefined,
             left: Math.round(rect.left),
             right: Math.round(rect.right),
+            width: Math.round(rect.width),
             position: style.position,
             overflowX: style.overflowX,
+            insideFixedLayer,
+            insideClippedLayer,
+            hiddenByAncestor,
+            clippingAncestors: clippingAncestors.slice(0, 3),
           };
         })
-        .filter((item) => item.left < -1 || item.right > viewport + 1)
-        .filter((item) => item.position !== 'fixed')
-        .slice(0, 8);
+        .filter((item) => isOutsideViewport(item.left, item.right))
+        .filter((item) => !item.insideFixedLayer && !item.insideClippedLayer && !item.hiddenByAncestor)
+        .sort((a, b) => {
+          const overflowA = Math.max(Math.max(0, -a.left), Math.max(0, a.right - viewport));
+          const overflowB = Math.max(Math.max(0, -b.left), Math.max(0, b.right - viewport));
+          return overflowB - overflowA;
+        })
+        .slice(0, 20);
+
       return {
         viewport,
-        content: document.documentElement.scrollWidth,
-        offenders,
+        htmlScrollWidth: document.documentElement.scrollWidth,
+        bodyScrollWidth: document.body.scrollWidth,
+        htmlClientWidth: document.documentElement.clientWidth,
+        bodyClientWidth: document.body.clientWidth,
+        unclippedOffenders: diagnostics,
       };
     });
     expect(
-      dimensions.content,
-      `Arabic homepage overflows at ${width}px: content=${dimensions.content}px; offenders=${JSON.stringify(dimensions.offenders)}`
-    ).toBeLessThanOrEqual(dimensions.viewport + 1);
+      dimensions.htmlScrollWidth,
+      `Arabic homepage overflows at ${width}px: html=${dimensions.htmlScrollWidth}px; body=${dimensions.bodyScrollWidth}px; unclippedOffenders=${JSON.stringify(dimensions.unclippedOffenders)}`
+    ).toBeLessThanOrEqual(dimensions.htmlClientWidth + 1);
   }
 });
 
