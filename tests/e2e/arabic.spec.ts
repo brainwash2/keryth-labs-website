@@ -85,6 +85,11 @@ test('Arabic layout has no horizontal overflow at mobile, tablet and desktop wid
   for (const width of [360, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+
+    const marquee = page.locator('.marquee-band');
+    await expect(marquee).toHaveAttribute('dir', 'ltr');
+    await expect(marquee.locator('.mq-item b').first()).toHaveAttribute('dir', 'auto');
+
     const dimensions = await page.evaluate(() => {
       const viewport = document.documentElement.clientWidth;
       const offenders = Array.from(document.querySelectorAll<HTMLElement>('body *'))
