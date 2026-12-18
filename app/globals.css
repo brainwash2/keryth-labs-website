@@ -931,3 +931,15 @@ html[dir='rtl'] .ltr-isolate {
     text-align: right;
   }
 }
+
+/* Keep the animated service ticker's coordinate system left-to-right.
+   Its labels retain RTL shaping, but the track must not reverse its flex
+   progression or combine an RTL origin with the leftward animation offset. */
+html[dir='rtl'] .marquee-band,
+html[dir='rtl'] .mq-track {
+  direction: ltr;
+}
+
+html[dir='rtl'] .mq-item {
+  direction: rtl;
+}
