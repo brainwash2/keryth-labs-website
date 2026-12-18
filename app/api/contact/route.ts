@@ -161,7 +161,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ ok: true });
   }
 
-  const lang: Locale = payload.lang === 'fr' ? 'fr' : 'en';
+  const lang: Locale = payload.lang === 'fr' ? 'fr' : payload.lang === 'ar' ? 'ar' : 'en';
   const dict = getDictionary(lang);
   const hasValidProjectType =
     typeof payload.projectType === 'string' &&

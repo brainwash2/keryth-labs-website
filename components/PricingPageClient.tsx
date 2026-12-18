@@ -24,7 +24,7 @@ export function PricingPageClient({ dict }: { dict: SiteDictionary }) {
       />
       <div className="wrap flex justify-end border-t border-[var(--line)] py-8">
         <Link href={`/${dict.lang}/contact`} className="inline-flex items-center gap-2 text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)]">
-          <span>{dict.lang === 'fr' ? 'Parlons de votre projet' : 'Discuss your project'}</span>
+          <span>{dict.lang === 'fr' ? 'Parlons de votre projet' : dict.lang === 'ar' ? 'لنتحدث عن مشروعك' : 'Discuss your project'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

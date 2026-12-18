@@ -1,4 +1,5 @@
 import type { EngagementModelKey, Locale, ProjectTypeKey } from './enquiry';
+import { ARABIC_DICTIONARY } from './i18n-ar';
 
 export interface ProjectItem {
   num: string;
@@ -1205,8 +1206,11 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
       ],
     },
   },
+  ar: ARABIC_DICTIONARY,
 };
 
 export function getDictionary(locale: string): SiteDictionary {
-  return locale === 'fr' ? DICTIONARY.fr : DICTIONARY.en;
+  if (locale === 'fr') return DICTIONARY.fr;
+  if (locale === 'ar') return DICTIONARY.ar;
+  return DICTIONARY.en;
 }

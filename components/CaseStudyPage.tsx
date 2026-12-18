@@ -15,45 +15,64 @@ interface CaseStudyPageProps {
 }
 
 export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
-  const isFrench = dict.lang === 'fr';
+  const localeLabels = {
+    ar: {
+      back: 'الأعمال المختارة',
+      project: 'مشروع',
+      overview: 'نظرة عامة',
+      engineering: 'البنية التقنية ومسارات العمل',
+      foundation: 'الأساس التقني',
+      projectType: 'نوع المشروع',
+      ownership: 'صفة المشروع',
+      client: 'مشروع عميل',
+      independent: 'منتج مستقل',
+      openProject: project.ctaLabel,
+      next: 'المشروع التالي',
+      contactTitle: 'هل لديك تحدٍ مشابه تريد تحويله إلى حل؟',
+      contactCta: 'ناقش مشروعك معنا',
+      home: 'KERYTH LABS',
+      legal: 'الإشعار القانوني',
+      privacy: 'إشعار الخصوصية',
+    },
+    fr: {
+      back: 'Réalisations',
+      project: 'Projet',
+      overview: 'Vue d’ensemble',
+      engineering: 'Architecture et flux',
+      foundation: 'Base technique',
+      projectType: 'Type de projet',
+      ownership: 'Statut',
+      client: 'Projet client',
+      independent: 'Produit indépendant',
+      openProject: project.ctaLabel,
+      next: 'Projet suivant',
+      contactTitle: 'Un projet similaire à concrétiser ?',
+      contactCta: 'Parlons de votre projet',
+      home: 'KERYTH LABS',
+      legal: 'Mentions légales',
+      privacy: 'Confidentialité',
+    },
+    en: {
+      back: 'Selected work',
+      project: 'Project',
+      overview: 'Overview',
+      engineering: 'Architecture and workflows',
+      foundation: 'Technical foundation',
+      projectType: 'Project type',
+      ownership: 'Engagement',
+      client: 'Client project',
+      independent: 'Independent product',
+      openProject: project.ctaLabel,
+      next: 'Next project',
+      contactTitle: 'A similar challenge to solve?',
+      contactCta: 'Discuss your project',
+      home: 'KERYTH LABS',
+      legal: 'Legal notice',
+      privacy: 'Privacy notice',
+    },
+  }[dict.lang];
   const preserveScreenshot = project.num === '02' || project.num === '03';
-  const labels = isFrench
-    ? {
-        back: 'Réalisations',
-        project: 'Projet',
-        overview: 'Vue d’ensemble',
-        engineering: 'Architecture et flux',
-        foundation: 'Base technique',
-        projectType: 'Type de projet',
-        ownership: 'Statut',
-        client: 'Projet client',
-        independent: 'Produit indépendant',
-        openProject: project.ctaLabel,
-        next: 'Projet suivant',
-        contactTitle: 'Un projet similaire à concrétiser ?',
-        contactCta: 'Parlons de votre projet',
-        home: 'KERYTH LABS',
-        legal: 'Mentions légales',
-        privacy: 'Confidentialité',
-      }
-    : {
-        back: 'Selected work',
-        project: 'Project',
-        overview: 'Overview',
-        engineering: 'Architecture and workflows',
-        foundation: 'Technical foundation',
-        projectType: 'Project type',
-        ownership: 'Engagement',
-        client: 'Client project',
-        independent: 'Independent product',
-        openProject: project.ctaLabel,
-        next: 'Next project',
-        contactTitle: 'A similar challenge to solve?',
-        contactCta: 'Discuss your project',
-        home: 'KERYTH LABS',
-        legal: 'Legal notice',
-        privacy: 'Privacy notice',
-      };
+  const labels = localeLabels;
 
   const currentIndex = CASE_STUDIES.findIndex((item) => item.slug === slug);
   const nextDefinition = CASE_STUDIES[(currentIndex + 1) % CASE_STUDIES.length];
@@ -73,11 +92,11 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
               {labels.back}
             </Link>
             <Link
-              href={`/${isFrench ? 'en' : 'fr'}/work/${slug}`}
-              hrefLang={isFrench ? 'en' : 'fr'}
+              href={`/${dict.lang === 'en' ? 'fr' : dict.lang === 'fr' ? 'ar' : 'en'}/work/${slug}`}
+              hrefLang={dict.lang === 'en' ? 'fr' : dict.lang === 'fr' ? 'ar' : 'en'}
               className="font-mono-code text-[11px] tracking-[0.12em] text-[var(--accent-soft)] hover:text-[var(--ink)]"
             >
-              {isFrench ? 'EN' : 'FR'}
+              {dict.lang === 'en' ? 'FR' : dict.lang === 'fr' ? 'AR' : 'EN'}
             </Link>
           </nav>
         </div>

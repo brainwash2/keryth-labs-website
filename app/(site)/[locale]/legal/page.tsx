@@ -11,26 +11,27 @@ interface LegalPageProps {
 
 export async function generateMetadata({ params }: LegalPageProps): Promise<Metadata> {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') return {};
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') return {};
   const dict = getDictionary(locale);
   return {
     title: `${dict.legalPages.legalTitle} — KERYTH LABS`,
     description: dict.meta.description,
     alternates: {
       canonical: `/${locale}/legal`,
-      languages: { en: '/en/legal', fr: '/fr/legal' },
+      languages: { en: '/en/legal', fr: '/fr/legal', ar: '/ar/legal' },
     },
   };
 }
 
 export default async function LegalNoticePage({ params }: LegalPageProps) {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') {
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') {
     notFound();
   }
 
   const dict = getDictionary(locale);
-  const altLocale = locale === 'en' ? 'fr' : 'en';
+  const altLocale = locale === 'en' ? 'fr' : locale === 'fr' ? 'ar' : 'en';
+  const altLabel = locale === 'en' ? 'Français' : locale === 'fr' ? 'العربية' : 'English';
 
   return (
     <div className="min-h-screen relative z-[2] wrap py-10 md:py-16">
@@ -44,7 +45,7 @@ export default async function LegalNoticePage({ params }: LegalPageProps) {
             href={`/${altLocale}/legal`}
             className="text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors"
           >
-            {locale === 'en' ? 'Français' : 'English'}
+            {altLabel}
           </Link>
           <Link
             href={`/${locale}`}

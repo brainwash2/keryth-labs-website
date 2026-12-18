@@ -9,7 +9,7 @@ interface LocalePageProps {
 
 export async function generateMetadata({ params }: LocalePageProps): Promise<Metadata> {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') {
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') {
     return {};
   }
   const dict = getDictionary(locale);
@@ -21,13 +21,14 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
       languages: {
         en: '/en',
         fr: '/fr',
+        ar: '/ar',
       },
     },
     openGraph: {
       title: dict.meta.title,
       description: dict.meta.description,
       type: 'website',
-      locale: locale === 'fr' ? 'fr_FR' : 'en_US',
+      locale: locale === 'fr' ? 'fr_FR' : locale === 'ar' ? 'ar_DZ' : 'en_US',
       images: [
         {
           url: '/opengraph-image',
@@ -42,7 +43,7 @@ export async function generateMetadata({ params }: LocalePageProps): Promise<Met
 
 export default async function LocaleHomePage({ params }: LocalePageProps) {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') {
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') {
     notFound();
   }
 

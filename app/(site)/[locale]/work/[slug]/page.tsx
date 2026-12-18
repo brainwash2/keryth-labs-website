@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: CaseStudyRouteProps): Promise<Metadata> {
   const { locale, slug } = await params;
-  if (locale !== 'en' && locale !== 'fr') return {};
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') return {};
 
   const dict = getDictionary(locale);
   const entry = getCaseStudyBySlug(dict, slug);
@@ -28,6 +28,7 @@ export async function generateMetadata({ params }: CaseStudyRouteProps): Promise
       languages: {
         en: `/en/work/${slug}`,
         fr: `/fr/work/${slug}`,
+        ar: `/ar/work/${slug}`,
       },
     },
     openGraph: {
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: CaseStudyRouteProps): Promise
 
 export default async function CaseStudyRoute({ params }: CaseStudyRouteProps) {
   const { locale, slug } = await params;
-  if (locale !== 'en' && locale !== 'fr') notFound();
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') notFound();
 
   const dict = getDictionary(locale);
   const entry = getCaseStudyBySlug(dict, slug);

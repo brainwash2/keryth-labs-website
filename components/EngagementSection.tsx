@@ -133,15 +133,17 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
       >
         <div className="min-w-0 max-w-[62ch]">
           <span className="studio-label">
-            {dict.lang === 'fr' ? 'BOUTIQUE EN LIGNE · SUR MESURE' : 'E-COMMERCE · CUSTOM SCOPE'}
+            {dict.lang === 'fr' ? 'BOUTIQUE EN LIGNE · SUR MESURE' : dict.lang === 'ar' ? 'متجر إلكتروني · نطاق مخصّص' : 'E-COMMERCE · CUSTOM SCOPE'}
           </span>
           <h3 className="font-display font-normal text-[clamp(28px,3vw,42px)] leading-[1.08] tracking-[-0.02em] text-[var(--ink)] mt-3 mb-2">
-            {dict.lang === 'fr' ? 'Vous lancez une boutique en ligne ?' : 'Need an online store?'}
+            {dict.lang === 'fr' ? 'Vous lancez une boutique en ligne ?' : dict.lang === 'ar' ? 'هل تخطط لإطلاق متجر إلكتروني؟' : 'Need an online store?'}
           </h3>
           <p className="m-0 text-[14.5px] leading-[1.65] text-[var(--silver)]">
             {dict.lang === 'fr'
               ? 'Une boutique sur mesure, cadrée selon votre catalogue, votre parcours de commande et vos besoins opérationnels.'
-              : 'A custom storefront scoped around your catalogue, checkout requirements and day-to-day operating workflow.'}
+              : dict.lang === 'ar'
+                ? 'متجر مخصّص يُحدّد نطاقه وفق كتالوجك ومسار الطلب واحتياجاتك التشغيلية اليومية.'
+                : 'A custom storefront scoped around your catalogue, checkout requirements and day-to-day operating workflow.'}
           </p>
         </div>
         <div className="flex flex-col sm:flex-row md:flex-col lg:flex-row md:items-end md:text-end gap-4 md:gap-3 shrink-0">
@@ -150,11 +152,11 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
             className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-nowrap max-[400px]:text-[22px]"
           >
             {market === 'algeria'
-              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : 'Quoted from 150,000 DZD')
-              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : 'Quoted from $1,200')}
+              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من 150,000 DZD' : 'Quoted from 150,000 DZD')
+              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')}
           </strong>
           <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
-            <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : 'Discuss your store'}</span>
+            <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : dict.lang === 'ar' ? 'لنتحدث عن متجرك' : 'Discuss your store'}</span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
@@ -189,7 +191,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
             </p>
             <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
               <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
-                {dict.lang === 'fr' ? 'MODALITÉS DE PAIEMENT' : 'PAYMENT TERMS'}
+                {dict.lang === 'fr' ? 'MODALITÉS DE PAIEMENT' : dict.lang === 'ar' ? 'شروط الدفع' : 'PAYMENT TERMS'}
               </span>
               <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
                 {market === 'algeria'
@@ -199,7 +201,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
             </div>
             <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
               <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
-                {dict.lang === 'fr' ? 'FRAIS DE TIERS' : 'THIRD-PARTY COSTS'}
+                {dict.lang === 'fr' ? 'FRAIS DE TIERS' : dict.lang === 'ar' ? 'تكاليف الخدمات الخارجية' : 'THIRD-PARTY COSTS'}
               </span>
               <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
                 {dict.engagement.thirdPartyNote}

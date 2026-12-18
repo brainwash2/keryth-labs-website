@@ -14,6 +14,7 @@ interface StudioPageShellProps {
 export function StudioPageShell({ dict, children }: StudioPageShellProps) {
   useEffect(() => {
     document.documentElement.lang = dict.lang;
+    document.documentElement.dir = dict.lang === 'ar' ? 'rtl' : 'ltr';
   }, [dict.lang]);
 
   return (
@@ -22,7 +23,7 @@ export function StudioPageShell({ dict, children }: StudioPageShellProps) {
       <div className="grain-layer" aria-hidden="true" />
       <a href="#main" className="skip-link">{dict.skipToContent}</a>
       <Navbar dict={dict} />
-      <main id="main" lang={dict.lang} className="relative z-[2]">{children}</main>
+      <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'} className="relative z-[2]">{children}</main>
       <Footer dict={dict} />
     </div>
   );
