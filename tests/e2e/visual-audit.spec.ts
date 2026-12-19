@@ -55,6 +55,8 @@ async function captureViewport(
   await waitForVisibleAssets(page);
   await page.screenshot({
     path: testInfo.outputPath(filename),
+    type: 'jpeg',
+    quality: 65,
     fullPage: false,
     animations: 'disabled',
     caret: 'hide',
@@ -96,7 +98,7 @@ test('captures localized case-study first views on desktop and mobile', async ({
       await captureViewport(
         page,
         testInfo,
-        `case-study-${locale}-${viewport.label}-${slug}.png`
+        `case-study-${locale}-${viewport.label}-${slug}.jpg`
       );
     }
   }
@@ -137,7 +139,7 @@ test('captures the homepage and every primary section in EN, FR and AR', async (
       await captureViewport(
         page,
         testInfo,
-        `homepage-${locale}-${viewport.label}.png`
+        `homepage-${locale}-${viewport.label}.jpg`
       );
 
       if (viewport.width === 1440 || viewport.width === 360) {
@@ -146,7 +148,7 @@ test('captures the homepage and every primary section in EN, FR and AR', async (
             page,
             testInfo,
             selector,
-            `${label}-${locale}-${viewport.label}.png`
+            `${label}-${locale}-${viewport.label}.jpg`
           );
         }
       }
@@ -192,7 +194,7 @@ test('captures mocked contact fallback and success states without calling Resend
   await panel.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(panel.getByRole('alert')).toContainText('Online email delivery is not configured yet');
   await panel.scrollIntoViewIfNeeded();
-  await captureViewport(page, testInfo, 'contact-email-unconfigured.png');
+  await captureViewport(page, testInfo, 'contact-email-unconfigured.jpg');
 
   await panel.getByRole('button', { name: 'Edit enquiry' }).click();
   await page.locator('#contact form').getByRole('button', { name: 'Prepare project brief' }).click();
@@ -210,5 +212,5 @@ test('captures mocked contact fallback and success states without calling Resend
   await panel.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(panel.getByRole('status')).toContainText('submitted successfully');
   await panel.scrollIntoViewIfNeeded();
-  await captureViewport(page, testInfo, 'contact-submission-success.png');
+  await captureViewport(page, testInfo, 'contact-submission-success.jpg');
 });
