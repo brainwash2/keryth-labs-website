@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import type { EngagementModelKey, ProjectTypeKey } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
 import { WebGLCanvas } from './WebGLCanvas';
@@ -101,7 +102,8 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
   );
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
+      <>
       <WebGLCanvas />
       <div className="grain-layer" aria-hidden="true" />
 
@@ -136,6 +138,7 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
       </main>
 
       <Footer dict={dict} />
-    </>
+      </>
+    </MotionConfig>
   );
 }

@@ -766,6 +766,26 @@ test('mobile navigation traps keyboard focus and restores it after Escape', asyn
   await expect(menuButton).toBeFocused();
 });
 
+test('services marquee exposes one accessible copy and stops when reduced motion is enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const groups = page.locator('.mq-track .mq-group');
+  await expect(groups).toHaveCount(2);
+  await expect(groups.nth(0)).not.toHaveAttribute('aria-hidden', 'true');
+  await expect(groups.nth(1)).toHaveAttribute('aria-hidden', 'true');
+  await expect(groups.nth(0).locator('.mq-item')).toHaveCount(5);
+
+  await groups.nth(0).scrollIntoViewIfNeeded();
+  const track = page.locator('.mq-track');
+  await expect.poll(() => track.evaluate((element) => element.style.transform)).not.toBe('');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const stoppedTransform = await track.evaluate((element) => element.style.transform);
+  await page.waitForTimeout(160);
+  await expect(track).toHaveJSProperty('style.transform', stoppedTransform);
+});
+
 test('WebGL background does not initialize when reduced motion is requested', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
