@@ -19,6 +19,16 @@ const publicCopy = {
   },
 } as const;
 
+for (const locale of ['en', 'fr', 'ar'] as const) {
+  test(`${locale} enquiry consent discloses email delivery through Resend`, async ({ page }) => {
+    await page.goto(`/${locale}/contact`, { waitUntil: 'domcontentloaded' });
+    const consentLabel = page.locator('label').filter({
+      has: page.locator('#enquiry-consent'),
+    });
+    await expect(consentLabel).toContainText('Resend');
+  });
+}
+
 for (const locale of ['en', 'fr'] as const) {
   test(`${locale} public copy matches published languages and website starting prices`, async ({ page }) => {
     const copy = publicCopy[locale];
