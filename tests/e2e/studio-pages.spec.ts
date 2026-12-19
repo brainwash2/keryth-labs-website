@@ -106,7 +106,7 @@ test('service selection preselects the enquiry on the standalone contact page', 
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
   // The service rows use a client-side router handler. Wait for route scripts to load
   // before clicking so this test measures navigation, not an early-hydration race.
-  await page.waitForLoadState('networkidle');
+  await expect(page.getByTestId('services-page-ready')).toHaveAttribute('data-ready', 'true');
   const ecommerceService = page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' });
   await expect(ecommerceService).toBeVisible();
   await ecommerceService.click();
