@@ -44,7 +44,7 @@ export function ContactSection({
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
-  const [sendState, setSendState] = useState<'idle' | 'success' | 'error' | 'setup'>('idle');
+  const [sendState, setSendState] = useState<'idle' | 'success' | 'error' | 'setup' | 'rateLimited'>('idle');
   const [website, setWebsite] = useState('');
   const preparedBriefRef = useRef<HTMLDivElement>(null);
 
@@ -74,6 +74,20 @@ export function ContactSection({
     if (!result.valid) {
       setErrors(result.errors);
       onPreparedBriefChange(null);
+      const firstInvalidFieldId = result.errors.name
+        ? 'enquiry-name'
+        : result.errors.email
+          ? 'enquiry-email'
+          : result.errors.message
+            ? 'enquiry-message'
+            : result.errors.consent
+              ? 'enquiry-consent'
+              : null;
+      if (firstInvalidFieldId) {
+        window.requestAnimationFrame(() => {
+          document.getElementById(firstInvalidFieldId)?.focus();
+        });
+      }
       return;
     }
 
@@ -131,6 +145,10 @@ export function ContactSection({
 
       if (response.status === 503 && payload.code === 'email_not_configured') {
         setSendState('setup');
+        return;
+      }
+      if (response.status === 429 || payload.code === 'rate_limited') {
+        setSendState('rateLimited');
         return;
       }
       if (!response.ok) {
@@ -291,6 +309,11 @@ export function ContactSection({
                   {dict.contact.form.sendSetupNotice}
                 </p>
               )}
+              {sendState === 'rateLimited' && (
+                <p role="alert" className="m-0 text-[14px] text-amber-200">
+                  {dict.contact.form.sendRateLimitNotice}
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center gap-3">
                 {sendState !== 'success' && sendState !== 'setup' && (
@@ -305,7 +328,7 @@ export function ContactSection({
                     <span>
                       {sending
                         ? dict.contact.form.sendingButton
-                        : sendState === 'error'
+                        : sendState === 'error' || sendState === 'rateLimited'
                           ? dict.contact.form.retryButton
                           : dict.contact.form.sendEmailButton}
                     </span>
