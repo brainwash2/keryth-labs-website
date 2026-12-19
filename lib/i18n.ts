@@ -371,7 +371,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { term: 'Founder', value: 'Aissa Mohammed' },
         { term: 'Location', value: 'Algeria · Remote worldwide' },
         { term: 'Focus', value: 'Software, E-commerce, AI & Automation' },
-        { term: 'Languages', value: 'English & French' },
+        { term: 'Languages', value: 'English · French · Arabic' },
       ],
     },
     services: {
@@ -553,7 +553,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'How do you scope and price a project?',
           answer:
-            'Because custom software, storefronts, and automation systems vary widely in complexity, we do not publish flat sticker prices. After a brief discovery conversation, we prepare a clear written proposal outlining scope, technical approach, milestones, and commercial terms.',
+            'Our predefined website packages show starting prices on the Pricing page. Custom software, tailored e-commerce platforms, and automation systems are scoped individually; after a discovery conversation, we prepare a written proposal outlining deliverables, technical approach, milestones, and commercial terms.',
         },
         {
           question: 'What technologies do you typically work with?',
@@ -568,7 +568,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'Do you work with clients outside Algeria?',
           answer:
-            'Yes. KERYTH LABS is based in Algeria and collaborates smoothly with both local businesses and international teams remotely in English and French.',
+            'Yes. KERYTH LABS is based in Algeria and works remotely with local businesses and international teams. The studio communicates in English, French, and Arabic.',
         },
         {
           question: 'How do we collaborate during development?',
@@ -590,7 +590,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Founder', value: 'Aissa Mohammed' },
         { label: 'Location', value: 'Algeria · Local and international clients' },
-        { label: 'Languages', value: 'English · French' },
+        { label: 'Languages', value: 'English · French · Arabic' },
       ],
       locationNote:
         'Your details stay in this browser while you prepare the brief. After reviewing it, choose Send enquiry to submit it to KERYTH LABS. Copying or downloading the brief does not send it.',
@@ -858,7 +858,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { term: 'Fondateur', value: 'Aissa Mohammed' },
         { term: 'Implantation', value: 'Algérie · Collaboration à distance' },
         { term: 'Domaines', value: 'Logiciels, E-commerce, IA & Automatisation' },
-        { term: 'Langues', value: 'Français & Anglais' },
+        { term: 'Langues', value: 'Français · Anglais · Arabe' },
       ],
     },
     services: {
@@ -1040,7 +1040,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'Comment sont établies vos propositions et conditions ?',
           answer:
-            'Chaque logiciel, boutique ou workflow ayant un périmètre distinct, nous n’affichons pas de tarifs figés. Après un premier échange de cadrage, nous rédigeons une proposition claire détaillant le périmètre, les choix techniques et les modalités.',
+            'Les offres de sites web prédéfinies affichent leurs prix de départ sur la page Tarifs. Les logiciels sur mesure, les boutiques e-commerce spécifiques et les systèmes d’automatisation sont chiffrés selon leur périmètre ; après un premier échange, nous rédigeons une proposition détaillant les livrables, les choix techniques, les jalons et les conditions commerciales.',
         },
         {
           question: 'Quelles technologies utilisez-vous principalement ?',
@@ -1055,7 +1055,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'Travaillez-vous avec des clients hors d’Algérie ?',
           answer:
-            'Oui. Basé en Algérie, le studio collabore à distance avec des entreprises locales comme avec des équipes internationales, en français et en anglais.',
+            'Oui. Basé en Algérie, le studio accompagne à distance des entreprises locales et des équipes internationales. Les échanges sont possibles en français, en anglais et en arabe.',
         },
         {
           question: 'Comment se déroule le suivi pendant le développement ?',
@@ -1077,7 +1077,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Fondateur', value: 'Aissa Mohammed' },
         { label: 'Localisation', value: 'Algérie · clientèle locale et internationale' },
-        { label: 'Langues', value: 'Français · Anglais' },
+        { label: 'Langues', value: 'Français · Anglais · Arabe' },
       ],
       locationNote:
         'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Après vérification, choisissez « Envoyer la demande » pour la transmettre à KERYTH LABS. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
