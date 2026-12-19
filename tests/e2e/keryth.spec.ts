@@ -742,25 +742,29 @@ test('mobile menu trigger is a simple control with a 44px touch target', async (
   expect(bounds.width).toBeGreaterThanOrEqual(44);
 });
 
-test('mobile navigation traps keyboard focus and restores it after Escape', async ({ page, isMobile }) => {
+test('mobile navigation traps focus inside the dialog and restores it after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  // The accessible name intentionally changes from "Menu" to "Close" after opening;
-  // keep a stable locator for state and focus assertions.
+
   const menuButton = page.locator('#nav .mobile-menu-trigger');
   const drawer = page.getByRole('dialog', { name: 'Main navigation' });
   await expect(menuButton).toHaveAccessibleName('Menu');
   await menuButton.click();
   await expect(drawer).toBeVisible();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(menuButton).toHaveAccessibleName('Close');
-  const firstLink = drawer.getByRole('link', { name: 'Work' });
-  await expect(firstLink).toBeFocused();
+  await expect(menuButton).toBeHidden();
+
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  const lastAction = drawer.getByRole('link', { name: 'Start a project' });
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Shift+Tab');
-  await expect(drawer.getByRole('link', { name: 'Start a project' })).toBeFocused();
+  await expect(lastAction).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(firstLink).toBeFocused();
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toHaveAccessibleName('Menu');
   await expect(menuButton).toBeFocused();
