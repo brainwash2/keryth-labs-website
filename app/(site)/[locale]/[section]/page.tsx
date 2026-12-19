@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { buildLocalizedMetadata } from '@/lib/metadata';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -47,19 +47,12 @@ export async function generateMetadata({ params }: StudioRouteProps): Promise<Me
     about: dict.meta.description,
     contact: dict.contact.intro,
   };
-  return {
-    metadataBase: SITE_URL,
+  return buildLocalizedMetadata({
+    locale,
+    routePath: `/${section}`,
     title: `${titles[section as StudioSection]} — KERYTH LABS`,
     description: descriptions[section as StudioSection],
-    alternates: {
-      canonical: `/${locale}/${section}`,
-      languages: {
-        en: `/en/${section}`,
-        fr: `/fr/${section}`,
-        ar: `/ar/${section}`,
-      },
-    },
-  };
+  });
 }
 
 export default async function StudioSectionRoute({ params, searchParams }: StudioRouteProps) {
