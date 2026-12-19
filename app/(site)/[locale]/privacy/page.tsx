@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -11,26 +12,28 @@ interface PrivacyPageProps {
 
 export async function generateMetadata({ params }: PrivacyPageProps): Promise<Metadata> {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') return {};
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') return {};
   const dict = getDictionary(locale);
   return {
+    metadataBase: SITE_URL,
     title: `${dict.legalPages.privacyTitle} — KERYTH LABS`,
     description: dict.meta.description,
     alternates: {
       canonical: `/${locale}/privacy`,
-      languages: { en: '/en/privacy', fr: '/fr/privacy' },
+      languages: { en: '/en/privacy', fr: '/fr/privacy', ar: '/ar/privacy' },
     },
   };
 }
 
 export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') {
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') {
     notFound();
   }
 
   const dict = getDictionary(locale);
-  const altLocale = locale === 'en' ? 'fr' : 'en';
+  const altLocale = locale === 'en' ? 'fr' : locale === 'fr' ? 'ar' : 'en';
+  const altLabel = locale === 'en' ? 'Français' : locale === 'fr' ? 'العربية' : 'English';
 
   return (
     <div className="min-h-screen relative z-[2] wrap py-10 md:py-16">
@@ -44,7 +47,7 @@ export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
             href={`/${altLocale}/privacy`}
             className="text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors"
           >
-            {locale === 'en' ? 'Français' : 'English'}
+            {altLabel}
           </Link>
           <Link
             href={`/${locale}`}

@@ -22,13 +22,13 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
 
       <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--line)] mb-8">
         <span className="studio-label text-[var(--silver)]">
-          {dict.lang === 'fr' ? '04 PROJETS SÉLECTIONNÉS' : '04 SELECTED PROJECTS'}
+          {dict.lang === 'fr' ? '04 PROJETS SÉLECTIONNÉS' : dict.lang === 'ar' ? '04 مشاريع مختارة' : '04 SELECTED PROJECTS'}
         </span>
         <Link
           href={`/${dict.lang}/contact`}
           className="inline-flex items-center gap-2 text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors"
         >
-          <span>{dict.lang === 'fr' ? 'Démarrer un projet' : 'Start a project'}</span>
+          <span>{dict.lang === 'fr' ? 'Démarrer un projet' : dict.lang === 'ar' ? 'ابدأ مشروعاً' : 'Start a project'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

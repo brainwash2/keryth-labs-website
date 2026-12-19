@@ -97,8 +97,8 @@ textarea {
 
 .skip-link {
   position: fixed;
-  inset-inline-start: -9999px;
-  top: 10px;
+  inset-inline-start: 14px;
+  top: -64px;
   z-index: 220;
   background: var(--ink);
   color: var(--black);
@@ -108,7 +108,7 @@ textarea {
   font-weight: 500;
 }
 .skip-link:focus {
-  inset-inline-start: 14px;
+  top: 10px;
 }
 
 /* Keep keyboard focus clearly visible against the warm industrial surfaces. */
@@ -844,4 +844,102 @@ footer {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+
+/* Arabic RTL presentation. Preserve the warm industrial art direction while
+   applying an Arabic-capable typeface and direction-aware layout behavior. */
+html[dir='rtl'] {
+  --font-serif: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
+  --font-sans: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
+  direction: rtl;
+}
+
+html[dir='rtl'] body,
+html[dir='rtl'] main {
+  direction: rtl;
+  text-align: right;
+}
+
+html[dir='rtl'] .font-display {
+  font-family: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
+  letter-spacing: 0;
+  line-height: 1.25;
+}
+
+html[dir='rtl'] .h-hero,
+html[dir='rtl'] .h-sec {
+  letter-spacing: 0;
+  line-height: 1.2;
+}
+
+html[dir='rtl'] .studio-label,
+html[dir='rtl'] .font-mono-code,
+html[dir='rtl'] .tabular-nums {
+  unicode-bidi: isolate;
+}
+
+html[dir='rtl'] :is(input[type='email'], input[type='url'], input[type='tel']) {
+  direction: ltr;
+  text-align: left;
+  unicode-bidi: plaintext;
+}
+
+html[dir='rtl'] textarea,
+html[dir='rtl'] input:not([type='email']):not([type='url']):not([type='tel']),
+html[dir='rtl'] select {
+  text-align: right;
+}
+
+html[dir='rtl'] .right-4 {
+  right: auto;
+  left: 1rem;
+}
+
+html[dir='rtl'] .lucide-arrow-right,
+html[dir='rtl'] .lucide-arrow-left,
+html[dir='rtl'] .lucide-arrow-up-right {
+  transform: scaleX(-1);
+}
+
+html[dir='rtl'] .f-word {
+  direction: ltr;
+  text-align: center;
+  unicode-bidi: isolate;
+}
+
+html[dir='rtl'] .proj-media,
+html[dir='rtl'] [data-testid='case-study-media-frame'] {
+  direction: ltr;
+}
+
+html[dir='rtl'] [data-testid='case-study-stack-item'] {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Mixed-script identifiers stay isolated inside right-to-left paragraphs. */
+html[dir='rtl'] bdi[dir='ltr'],
+html[dir='rtl'] code,
+html[dir='rtl'] .ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media (max-width: 860px) {
+  html[dir='rtl'] .mobile-menu-drawer {
+    text-align: right;
+  }
+}
+
+/* Keep the animated service ticker's coordinate system left-to-right.
+   Its labels retain RTL shaping, but the track must not reverse its flex
+   progression or combine an RTL origin with the leftward animation offset. */
+html[dir='rtl'] .marquee-band,
+html[dir='rtl'] .mq-track {
+  direction: ltr;
+}
+
+html[dir='rtl'] .mq-item {
+  direction: rtl;
 }

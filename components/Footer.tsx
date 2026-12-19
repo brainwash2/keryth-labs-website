@@ -13,8 +13,9 @@ interface FooterProps { dict: SiteDictionary; }
 export function Footer({ dict }: FooterProps) {
   const wordRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
-  const enHref = pathname.replace(/^\/(en|fr)(?=\/|$)/, '/en');
-  const frHref = pathname.replace(/^\/(en|fr)(?=\/|$)/, '/fr');
+  const enHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/en');
+  const frHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/fr');
+  const arHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/ar');
 
   useEffect(() => {
     const element = wordRef.current;
@@ -92,7 +93,9 @@ export function Footer({ dict }: FooterProps) {
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[var(--silver)]">
             <Link href={`/${dict.lang}/legal`} className="hover:text-[var(--ink)] transition-colors">{dict.footer.legalNotice}</Link>
             <Link href={`/${dict.lang}/privacy`} className="hover:text-[var(--ink)] transition-colors">{dict.footer.privacyPolicy}</Link>
-            <Link href={dict.lang === 'en' ? frHref : enHref} hrefLang={dict.lang === 'en' ? 'fr' : 'en'} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">{dict.lang === 'en' ? 'Français' : 'English'}</Link>
+            <Link href={enHref} hrefLang="en" aria-current={dict.lang === 'en' ? 'page' : undefined} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">EN</Link>
+            <Link href={frHref} hrefLang="fr" aria-current={dict.lang === 'fr' ? 'page' : undefined} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">FR</Link>
+            <Link href={arHref} hrefLang="ar" aria-current={dict.lang === 'ar' ? 'page' : undefined} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">AR</Link>
           </div>
         </div>
       </div>

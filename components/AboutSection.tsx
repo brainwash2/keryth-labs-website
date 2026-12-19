@@ -44,11 +44,11 @@ export function AboutSection({ dict, headingLevel = 'h2' }: AboutSectionProps) {
           ))}
           <div data-testid="engineering-toolkit" className="mt-3 border-t border-[var(--line)] pt-4">
             <span className="font-mono-code text-[10px] tracking-[0.14em] uppercase text-[var(--accent-soft)]">
-              {dict.lang === 'fr' ? 'Environnement technique' : 'Engineering toolkit'}
+              {dict.lang === 'fr' ? 'Environnement technique' : dict.lang === 'ar' ? 'الأدوات والتقنيات الهندسية' : 'Engineering toolkit'}
             </span>
             <p className="m-0 mt-2 text-[13px] leading-[1.7] text-[var(--silver)]">
               TypeScript · React · Next.js · Node.js · PostgreSQL · Supabase ·{' '}
-              {dict.lang === 'fr' ? 'intégrations IA' : 'AI integrations'}
+              {dict.lang === 'fr' ? 'intégrations IA' : dict.lang === 'ar' ? 'تكاملات الذكاء الاصطناعي' : 'AI integrations'}
             </p>
           </div>
         </div>

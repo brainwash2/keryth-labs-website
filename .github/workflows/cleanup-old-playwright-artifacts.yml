@@ -1,0 +1,84 @@
+name: One-time cleanup of obsolete Playwright artifacts
+
+on:
+  push:
+    branches:
+      - feat/arabic-rtl-locale
+    paths:
+      - '.github/workflows/cleanup-old-playwright-artifacts.yml'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'List eligible artifacts without deleting them'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  cleanup:
+    name: Remove obsolete Playwright result archives
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete only Playwright artifacts from branches without an open PR
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const dryRun = context.eventName === 'workflow_dispatch'
+              ? core.getInput('dry_run') !== 'false'
+              : false;
+
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              owner,
+              repo,
+              per_page: 100,
+            });
+
+            // Preserve the branches for the two currently open PRs (#16 and #17).
+            // Main's old screenshot bundles are obsolete and are intentionally eligible.
+            const protectedBranches = new Set([
+              'feat/arabic-rtl-locale',
+              'perf/webgl-frame-budget',
+            ]);
+
+            // Only remove the old Playwright bundle. Dependency-audit evidence,
+            // visual-evidence PDFs, workflow runs and branches are never deleted.
+            const obsolete = artifacts.filter((artifact) => {
+              const branch = artifact.workflow_run?.head_branch;
+              return artifact.name === 'playwright-results'
+                && typeof branch === 'string'
+                && branch.length > 0
+                && !protectedBranches.has(branch);
+            });
+
+            const totalBytes = obsolete.reduce((sum, artifact) => sum + artifact.size_in_bytes, 0);
+            core.notice(`Found ${obsolete.length} obsolete Playwright artifacts (${(totalBytes / 1e9).toFixed(2)} GB).`);
+            core.notice(`Preserving branches: ${[...protectedBranches].join(', ')}`);
+            core.notice(`Mode: ${dryRun ? 'DRY RUN - no deletion' : 'DELETE'}`);
+
+            for (const artifact of obsolete) {
+              const branch = artifact.workflow_run.head_branch;
+              if (dryRun) {
+                core.info(`Would delete ${artifact.name} #${artifact.id} from ${branch}`);
+              } else {
+                await github.rest.actions.deleteArtifact({
+                  owner,
+                  repo,
+                  artifact_id: artifact.id,
+                });
+                core.info(`Deleted ${artifact.name} #${artifact.id} from ${branch}`);
+              }
+            }
+
+            if (dryRun) {
+              core.summary.addHeading('Dry run complete');
+              core.summary.addRaw(`${obsolete.length} obsolete Playwright artifacts would be deleted. No artifacts were changed.`);
+            } else {
+              core.summary.addHeading('Cleanup complete');
+              core.summary.addRaw(`Deleted ${obsolete.length} obsolete Playwright artifacts. Total reclaimed archive size: ${(totalBytes / 1e9).toFixed(2)} GB.`);
+            }
+            await core.summary.write();

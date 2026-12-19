@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -30,14 +31,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: StudioRouteProps): Promise<Metadata> {
   const { locale, section } = await params;
-  if ((locale !== 'en' && locale !== 'fr') || !STUDIO_SECTIONS.includes(section as StudioSection)) return {};
+  if ((locale !== 'en' && locale !== 'fr' && locale !== 'ar') || !STUDIO_SECTIONS.includes(section as StudioSection)) return {};
   const dict = getDictionary(locale);
   const titles: Record<StudioSection, string> = {
-    work: locale === 'fr' ? 'Réalisations' : 'Selected work',
-    services: locale === 'fr' ? 'Services logiciels' : 'Engineering services',
-    pricing: locale === 'fr' ? 'Tarifs et accompagnement' : 'Pricing and engagement',
-    about: locale === 'fr' ? 'À propos' : 'About the studio',
-    contact: locale === 'fr' ? 'Démarrer un projet' : 'Start a project',
+    work: locale === 'fr' ? 'Réalisations' : locale === 'ar' ? 'الأعمال المختارة' : 'Selected work',
+    services: locale === 'fr' ? 'Services logiciels' : locale === 'ar' ? 'الخدمات الهندسية' : 'Engineering services',
+    pricing: locale === 'fr' ? 'Tarifs et accompagnement' : locale === 'ar' ? 'الأسعار والباقات' : 'Pricing and engagement',
+    about: locale === 'fr' ? 'À propos' : locale === 'ar' ? 'من نحن' : 'About the studio',
+    contact: locale === 'fr' ? 'Démarrer un projet' : locale === 'ar' ? 'ابدأ مشروعاً' : 'Start a project',
   };
   const descriptions: Record<StudioSection, string> = {
     work: dict.work.note,
@@ -47,6 +48,7 @@ export async function generateMetadata({ params }: StudioRouteProps): Promise<Me
     contact: dict.contact.intro,
   };
   return {
+    metadataBase: SITE_URL,
     title: `${titles[section as StudioSection]} — KERYTH LABS`,
     description: descriptions[section as StudioSection],
     alternates: {
@@ -54,6 +56,7 @@ export async function generateMetadata({ params }: StudioRouteProps): Promise<Me
       languages: {
         en: `/en/${section}`,
         fr: `/fr/${section}`,
+        ar: `/ar/${section}`,
       },
     },
   };
@@ -61,7 +64,7 @@ export async function generateMetadata({ params }: StudioRouteProps): Promise<Me
 
 export default async function StudioSectionRoute({ params, searchParams }: StudioRouteProps) {
   const [{ locale, section }, query] = await Promise.all([params, searchParams]);
-  if ((locale !== 'en' && locale !== 'fr') || !STUDIO_SECTIONS.includes(section as StudioSection)) notFound();
+  if ((locale !== 'en' && locale !== 'fr' && locale !== 'ar') || !STUDIO_SECTIONS.includes(section as StudioSection)) notFound();
 
   const dict = getDictionary(locale);
   const rawProjectType = Array.isArray(query.projectType) ? query.projectType[0] : query.projectType;
@@ -87,7 +90,7 @@ export default async function StudioSectionRoute({ params, searchParams }: Studi
           <ProcessSection dict={dict} />
           <div className="wrap flex justify-end border-t border-[var(--line)] py-8">
             <Link href={`/${locale}/contact`} className="inline-flex items-center gap-2 text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)]">
-              <span>{locale === 'fr' ? 'Parlons de votre projet' : 'Discuss your project'}</span>
+              <span>{locale === 'fr' ? 'Parlons de votre projet' : locale === 'ar' ? 'لنتحدث عن مشروعك' : 'Discuss your project'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>

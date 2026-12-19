@@ -29,6 +29,7 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
 
   useEffect(() => {
     document.documentElement.lang = dict.lang;
+    document.documentElement.dir = dict.lang === 'ar' ? 'rtl' : 'ltr';
   }, [dict.lang]);
 
   useEffect(() => {
@@ -110,7 +111,7 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
 
       <Navbar dict={dict} />
 
-      <main id="main">
+      <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'}>
         <HeroSection dict={dict} />
         <ServicesMarquee dict={dict} />
         <WorkSection dict={dict} onStartProject={scrollToContact} />

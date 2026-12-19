@@ -1,12 +1,15 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
+import { Noto_Sans_Arabic } from 'next/font/google';
 import '@fontsource-variable/bodoni-moda/wght.css';
 import '@fontsource-variable/bodoni-moda/wght-italic.css';
 import '@fontsource-variable/jetbrains-mono/wght.css';
 import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '../../globals.css';
 import { SITE_URL } from '@/lib/site';
+
+const arabicFont = Noto_Sans_Arabic({ subsets: ['arabic', 'latin'], display: 'swap', variable: '--font-arabic' });
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,
@@ -42,15 +45,15 @@ interface LocaleRootLayoutProps {
 }
 
 export function generateStaticParams() {
-  return [{ locale: 'en' }, { locale: 'fr' }];
+  return [{ locale: 'en' }, { locale: 'fr' }, { locale: 'ar' }];
 }
 
 export default async function LocaleRootLayout({ children, params }: LocaleRootLayoutProps) {
   const { locale } = await params;
-  if (locale !== 'en' && locale !== 'fr') notFound();
+  if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') notFound();
 
   return (
-    <html lang={locale}>
+    <html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'} className={locale === 'ar' ? arabicFont.variable : undefined}>
       <body suppressHydrationWarning>{children}</body>
     </html>
   );

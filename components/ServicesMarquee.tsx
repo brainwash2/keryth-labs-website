@@ -42,14 +42,14 @@ export function ServicesMarquee({ dict }: ServicesMarqueeProps) {
   const repeatedItems = [...dict.marquee.items, ...dict.marquee.items];
 
   return (
-    <div className="marquee-band" aria-label={dict.services.label}>
-      <div ref={trackRef} className="mq-track">
+    <div className="marquee-band" dir="ltr" aria-label={dict.services.label}>
+      <div ref={trackRef} className="mq-track" dir="ltr">
         {repeatedItems.map((label, idx) => (
           <span
             key={`${label}-${idx}`}
             className={`mq-item ${idx % 2 === 0 ? 'mq-item-outline' : 'mq-item-solid'}`}
           >
-            <b>{label}</b>
+            <b dir="auto">{label}</b>
             <i className="mq-sep" aria-hidden="true">
               ✦
             </i>

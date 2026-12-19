@@ -370,7 +370,7 @@ export function ContactSection({
             </div>
           ) : (
             <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
-              <div className="absolute -left-[10000px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
+              <div className="sr-only" aria-hidden="true">
                 <label htmlFor="enquiry-website">Leave this field empty</label>
                 <input
                   id="enquiry-website"

@@ -20,10 +20,12 @@ export function ServicesPageClient({ dict }: { dict: SiteDictionary }) {
         <p className="m-0 max-w-[48ch] text-[14px] leading-[1.65] text-[var(--silver)]">
           {dict.lang === 'fr'
             ? 'Chaque périmètre est défini autour de vos contraintes opérationnelles, de vos utilisateurs et de votre feuille de route.'
-            : 'Each engagement is scoped around your operating constraints, users and product roadmap.'}
+            : dict.lang === 'ar'
+              ? 'يُحدّد نطاق كل تعاون وفق متطلباتك التشغيلية ومستخدميك وخارطة طريق منتجك.'
+              : 'Each engagement is scoped around your operating constraints, users and product roadmap.'}
         </p>
         <Link href={`/${dict.lang}/pricing`} className="inline-flex items-center gap-2 text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)]">
-          <span>{dict.lang === 'fr' ? 'Voir les modèles de collaboration' : 'Explore engagement models'}</span>
+          <span>{dict.lang === 'fr' ? 'Voir les modèles de collaboration' : dict.lang === 'ar' ? 'استكشف باقات التعاون' : 'Explore engagement models'}</span>
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>

@@ -1,5 +1,28 @@
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 
+const locales = ['en', 'fr', 'ar'] as const;
+const caseStudies = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const;
+
+
+test.beforeEach(async ({ page }) => {
+  if (process.env.CAPTURE_VISUAL_EVIDENCE !== 'true') return;
+
+  const previewUrl = process.env.PLAYWRIGHT_BASE_URL;
+  if (!previewUrl) {
+    throw new Error('PLAYWRIGHT_BASE_URL must point to the Vercel preview.');
+  }
+
+  const preview = new URL(previewUrl);
+  // Vercel's temporary share URL sets an authentication cookie on first visit.
+  // Later page.goto('/en'), page.goto('/fr') and case-study navigations reuse it.
+  if (preview.searchParams.has('_vercel_share')) {
+    const response = await page.goto(preview.toString(), { waitUntil: 'domcontentloaded' });
+    if (!response || response.status() >= 400) {
+      throw new Error(`Could not authenticate to the shared Vercel preview (HTTP ${response?.status() ?? 'no response'}).`);
+    }
+  }
+});
+
 async function prepareVisualCapture(page: Page) {
   // Disable entrance transforms only in the QA page so screenshots are stable.
   await page.addStyleTag({
@@ -13,13 +36,29 @@ async function prepareVisualCapture(page: Page) {
   });
 }
 
+async function waitForVisibleAssets(page: Page) {
+  await page.evaluate(async () => {
+    if (document.fonts) await document.fonts.ready;
+
+    const visibleImages = Array.from(document.images).filter((image) => {
+      const rect = image.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.top < window.innerHeight;
+    });
+
+    await Promise.all(visibleImages.map((image) => image.decode().catch(() => undefined)));
+  });
+}
+
 async function captureViewport(
   page: Page,
   testInfo: TestInfo,
   filename: string
 ) {
+  await waitForVisibleAssets(page);
   await page.screenshot({
     path: testInfo.outputPath(filename),
+    type: 'jpeg',
+    quality: 65,
     fullPage: false,
     animations: 'disabled',
     caret: 'hide',
@@ -42,30 +81,39 @@ async function captureSection(
 test('captures localized case-study first views on desktop and mobile', async ({ page, isMobile }, testInfo) => {
   test.skip(
     process.env.CAPTURE_VISUAL_EVIDENCE !== 'true',
-    'Run manually with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
+    'Run with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
   );
-  test.setTimeout(120_000);
-  const viewport = isMobile ? { width: 360, height: 800, label: 'mobile-360' } : { width: 1280, height: 900, label: 'desktop-1280' };
+  test.setTimeout(180_000);
+
+  const viewport = isMobile
+    ? { width: 360, height: 800, label: 'mobile-360' }
+    : { width: 1280, height: 900, label: 'desktop-1280' };
+
   await page.setViewportSize(viewport);
 
-  for (const locale of ['en', 'fr'] as const) {
-    for (const slug of ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'] as const) {
+  for (const locale of locales) {
+    for (const slug of caseStudies) {
       await page.goto(`/${locale}/work/${slug}`, { waitUntil: 'domcontentloaded' });
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await expect(page.getByTestId('case-study-media-image')).toBeVisible();
       await prepareVisualCapture(page);
-      await captureViewport(page, testInfo, `case-study-${locale}-${viewport.label}-${slug}.png`);
+      await captureViewport(
+        page,
+        testInfo,
+        `case-study-${locale}-${viewport.label}-${slug}.jpg`
+      );
     }
   }
 });
 
-test('captures the homepage across key responsive breakpoints and both locales', async ({ page, isMobile }, testInfo) => {
+test('captures the homepage and every primary section in EN, FR and AR', async ({ page, isMobile }, testInfo) => {
   test.skip(
     process.env.CAPTURE_VISUAL_EVIDENCE !== 'true',
-    'Run manually with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
+    'Run with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
   );
-  test.setTimeout(120_000);
-  const widths = isMobile
+  test.setTimeout(180_000);
+
+  const viewports = isMobile
     ? [{ width: 360, height: 800, label: 'mobile-360' }]
     : [
         { width: 1440, height: 900, label: 'desktop-1440' },
@@ -73,29 +121,47 @@ test('captures the homepage across key responsive breakpoints and both locales',
         { width: 768, height: 900, label: 'tablet-768' },
       ];
 
-  for (const viewport of widths) {
+  const sections = [
+    ['#work', 'work'],
+    ['#about', 'about'],
+    ['#services', 'services'],
+    ['#engagement', 'engagement-pricing'],
+    ['#process', 'process'],
+    ['#faq', 'faq'],
+    ['#contact', 'contact'],
+  ] as const;
+
+  for (const viewport of viewports) {
     await page.setViewportSize(viewport);
-    for (const locale of ['en', 'fr'] as const) {
+
+    for (const locale of locales) {
       await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('#top h1')).toBeVisible();
       await prepareVisualCapture(page);
-      await captureViewport(page, testInfo, `homepage-${locale}-${viewport.label}.png`);
+      await captureViewport(
+        page,
+        testInfo,
+        `homepage-${locale}-${viewport.label}.jpg`
+      );
 
-      // Capture the two most important long-page conversion and process sections
-      // at primary desktop and narrow mobile widths, not every section at every size.
       if (viewport.width === 1440 || viewport.width === 360) {
-        const device = viewport.label;
-        await captureSection(page, testInfo, '#process', `process-${locale}-${device}.png`);
-        await captureSection(page, testInfo, '#contact', `contact-${locale}-${device}.png`);
+        for (const [selector, label] of sections) {
+          await captureSection(
+            page,
+            testInfo,
+            selector,
+            `${label}-${locale}-${viewport.label}.jpg`
+          );
+        }
       }
     }
   }
 });
 
-test('captures honest contact fallback and success states without calling Resend', async ({ page }, testInfo) => {
+test('captures mocked contact fallback and success states without calling Resend', async ({ page }, testInfo) => {
   test.skip(
     process.env.CAPTURE_VISUAL_EVIDENCE !== 'true',
-    'Run manually with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
+    'Run with CAPTURE_VISUAL_EVIDENCE=true to collect the visual evidence pack.'
   );
   test.setTimeout(60_000);
   await page.setViewportSize({ width: 390, height: 844 });
@@ -130,7 +196,7 @@ test('captures honest contact fallback and success states without calling Resend
   await panel.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(panel.getByRole('alert')).toContainText('Online email delivery is not configured yet');
   await panel.scrollIntoViewIfNeeded();
-  await captureViewport(page, testInfo, 'contact-email-unconfigured.png');
+  await captureViewport(page, testInfo, 'contact-email-unconfigured.jpg');
 
   await panel.getByRole('button', { name: 'Edit enquiry' }).click();
   await page.locator('#contact form').getByRole('button', { name: 'Prepare project brief' }).click();
@@ -148,5 +214,5 @@ test('captures honest contact fallback and success states without calling Resend
   await panel.getByRole('button', { name: 'Send enquiry' }).click();
   await expect(panel.getByRole('status')).toContainText('submitted successfully');
   await panel.scrollIntoViewIfNeeded();
-  await captureViewport(page, testInfo, 'contact-submission-success.png');
+  await captureViewport(page, testInfo, 'contact-submission-success.jpg');
 });

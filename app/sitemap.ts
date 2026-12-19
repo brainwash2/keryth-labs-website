@@ -2,7 +2,7 @@ import type { MetadataRoute } from 'next';
 import { CASE_STUDIES } from '@/lib/case-studies';
 import { SITE_URL } from '@/lib/site';
 
-const LOCALES = ['en', 'fr'] as const;
+const LOCALES = ['en', 'fr', 'ar'] as const;
 
 const STATIC_ROUTES = [
   { path: '', priority: 1, changeFrequency: 'weekly' as const },
@@ -20,6 +20,7 @@ function localizedAlternates(path: string) {
     languages: {
       en: new URL(`/en${path}`, SITE_URL).toString(),
       fr: new URL(`/fr${path}`, SITE_URL).toString(),
+      ar: new URL(`/ar${path}`, SITE_URL).toString(),
     },
   };
 }
