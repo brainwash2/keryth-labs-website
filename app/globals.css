@@ -896,7 +896,7 @@ html[dir='rtl'] .tabular-nums {
 /* Arabic labels should use Arabic shaping, not tracked uppercase monospace. */
 html[dir='rtl'] .studio-label {
   font-family: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
-  letter-spacing: 0;
+  letter-spacing: normal;
   text-transform: none;
 }
 
