@@ -742,28 +742,44 @@ test('mobile menu trigger is a simple control with a 44px touch target', async (
   expect(bounds.width).toBeGreaterThanOrEqual(44);
 });
 
-test('mobile navigation traps keyboard focus and restores it after Escape', async ({ page, isMobile }) => {
+test('mobile navigation traps focus inside its dialog and restores focus after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  // The accessible name intentionally changes from "Menu" to "Close" after opening;
-  // keep a stable locator for state and focus assertions.
   const menuButton = page.locator('#nav .mobile-menu-trigger');
+  const header = page.locator('#nav');
   const drawer = page.getByRole('dialog', { name: 'Main navigation' });
   await expect(menuButton).toHaveAccessibleName('Menu');
+
   await menuButton.click();
   await expect(drawer).toBeVisible();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(menuButton).toHaveAccessibleName('Close');
-  const firstLink = drawer.getByRole('link', { name: 'Work' });
-  await expect(firstLink).toBeFocused();
+  await expect(header).toHaveAttribute('aria-hidden', 'true');
+  await expect(header).toHaveAttribute('inert', '');
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Shift+Tab');
   await expect(drawer.getByRole('link', { name: 'Start a project' })).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(firstLink).toBeFocused();
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Escape');
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
-  await expect(menuButton).toHaveAccessibleName('Menu');
+  await expect(header).toHaveAttribute('aria-hidden', 'false');
   await expect(menuButton).toBeFocused();
+});
+
+test('pointer-closing the mobile drawer does not leave focus styling stuck on the menu trigger', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch focus behavior is specific to mobile navigation.');
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const menuButton = page.locator('#nav .mobile-menu-trigger');
+  await menuButton.click();
+  const drawer = page.getByRole('dialog', { name: 'Main navigation' });
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  await expect(closeButton).toBeFocused();
+  await closeButton.click();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).not.toBeFocused();
 });
 
 test('services marquee exposes one accessible copy and stops when reduced motion is enabled', async ({ page }) => {
