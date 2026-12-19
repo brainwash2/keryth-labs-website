@@ -447,7 +447,7 @@ export function WebGLCanvas() {
 
       const updateDrops = (now: number, heroK: number) => {
         if (!qprog || !fbOK) return 0;
-        const intro = reduce ? 1 : Math.min((now - introStart) / 1100, 1);
+        const intro = Math.min((now - introStart) / 1100, 1);
         let vis = 1 - Math.min(Math.max((heroK - 0.05) / 0.5, 0), 1);
         vis = vis * vis * (3 - 2 * vis);
         const amt = Math.min(intro * 2.5, 1) * vis;
