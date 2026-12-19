@@ -89,7 +89,6 @@ test('enquiry form validates required fields and generates a structured brief', 
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
   await expect(page.locator('#enquiry-message')).toBeFocused();
   await page.locator('#enquiry-company').fill('Example Ltd');
-  await page.locator('#enquiry-company').fill('Example Ltd');
   await page.locator('#enquiry-message').fill('We need a responsive business website with a clear service catalogue.');
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
   await expect(page.locator('#enquiry-consent')).toBeFocused();
