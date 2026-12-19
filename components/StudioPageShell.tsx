@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, type ReactNode } from 'react';
+import { MotionConfig } from 'motion/react';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { WebGLCanvas } from '@/components/WebGLCanvas';
@@ -18,6 +19,7 @@ export function StudioPageShell({ dict, children }: StudioPageShellProps) {
   }, [dict.lang]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div id="top" className="relative isolate min-h-screen">
       <WebGLCanvas />
       <div className="grain-layer" aria-hidden="true" />
@@ -26,5 +28,6 @@ export function StudioPageShell({ dict, children }: StudioPageShellProps) {
       <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'} className="relative z-[2]">{children}</main>
       <Footer dict={dict} />
     </div>
+    </MotionConfig>
   );
 }
