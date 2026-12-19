@@ -104,9 +104,8 @@ test('language switching preserves homepage section anchors', async ({ page, isM
 
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
-  // Wait for the client-side router and event handlers to hydrate before clicking
-  // a server-rendered button; DOMContentLoaded alone does not guarantee hydration.
-  await page.waitForLoadState('networkidle');
+  // Wait for the service page's client interaction layer to finish hydration.
+  await expect(page.getByTestId('services-page-ready')).toHaveAttribute('data-ready', 'true');
   const ecommerceService = page.locator('#services .svc-row').filter({
     hasText: 'E-commerce development',
   });
