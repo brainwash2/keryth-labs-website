@@ -21,6 +21,7 @@ function localizedAlternates(path: string) {
       en: new URL(`/en${path}`, SITE_URL).toString(),
       fr: new URL(`/fr${path}`, SITE_URL).toString(),
       ar: new URL(`/ar${path}`, SITE_URL).toString(),
+      'x-default': new URL(`/en${path}`, SITE_URL).toString(),
     },
   };
 }
