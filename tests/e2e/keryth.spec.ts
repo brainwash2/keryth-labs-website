@@ -742,6 +742,25 @@ test('mobile menu trigger is a simple control with a 44px touch target', async (
   expect(bounds.width).toBeGreaterThanOrEqual(44);
 });
 
+test('pointer-closing the mobile drawer does not force focus onto the menu trigger', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const menuButton = page.locator('#nav .mobile-menu-trigger');
+  const drawer = page.getByRole('dialog', { name: 'Main navigation' });
+  await menuButton.click();
+
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  await expect(closeButton).toBeFocused();
+  await closeButton.click();
+
+  await expect(drawer).toBeHidden();
+  await expect(menuButton).not.toBeFocused();
+  await expect.poll(() =>
+    menuButton.evaluate((element) => element.matches(':focus-visible'))
+  ).toBe(false);
+});
+
 test('mobile navigation traps focus inside the dialog and restores it after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
