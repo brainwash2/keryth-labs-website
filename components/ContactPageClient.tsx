@@ -23,8 +23,18 @@ export function ContactPageClient({ dict }: ContactPageClientProps) {
 
   const initialProjectType =
     dict.contact.form.projectTypes.find((item) => item.value === requestedProjectType)?.value ?? 'custom-software';
+  const requestedEngagementModel = dict.contact.form.engagementOptions.find(
+    (item) => item.value === requestedEngagement
+  )?.value;
+  const customEngineeringTypes: ProjectTypeKey[] = [
+    'custom-software',
+    'ai-engineering',
+    'automation',
+    'digital-product',
+  ];
   const initialEngagementModel =
-    dict.contact.form.engagementOptions.find((item) => item.value === requestedEngagement)?.value ?? 'focused';
+    requestedEngagementModel ??
+    (customEngineeringTypes.includes(initialProjectType) ? 'undecided' : 'focused');
 
   return (
     <ContactPageForm

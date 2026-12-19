@@ -114,6 +114,22 @@ test('service selection preselects the enquiry on the standalone contact page', 
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
 });
 
+test('custom engineering enquiries default to undecided while explicit engagement queries are preserved', async ({ page }) => {
+  const projectTypes = ['custom-software', 'ai-engineering', 'automation', 'digital-product'];
+
+  for (const projectType of projectTypes) {
+    await page.goto(`/en/contact?projectType=${projectType}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#enquiry-project-type')).toHaveValue(projectType);
+    await expect(page.locator('#enquiry-engagement')).toHaveValue('undecided');
+  }
+
+  await page.goto('/en/contact?projectType=custom-software&engagement=product', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
+});
+
 test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
   await page.goto('/fr/pricing', { waitUntil: 'domcontentloaded' });
   await page.getByTestId('ecommerce-offer').getByRole('button', { name: 'Parlons de votre boutique' }).click();
