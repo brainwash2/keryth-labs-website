@@ -21,12 +21,21 @@ export function StudioPageShell({ dict, children }: StudioPageShellProps) {
   return (
     <MotionConfig reducedMotion="user">
       <div id="top" className="relative isolate min-h-screen">
-      <WebGLCanvas />
-      <div className="grain-layer" aria-hidden="true" />
-      <a href="#main" className="skip-link">{dict.skipToContent}</a>
-      <Navbar dict={dict} />
-      <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'} className="relative z-[2]">{children}</main>
-      <Footer dict={dict} />
+        <WebGLCanvas />
+        <div className="grain-layer" aria-hidden="true" />
+        <a href="#main" className="skip-link">
+          {dict.skipToContent}
+        </a>
+        <Navbar dict={dict} />
+        <main
+          id="main"
+          lang={dict.lang}
+          dir={dict.lang === 'ar' ? 'rtl' : 'ltr'}
+          className="relative z-[2]"
+        >
+          {children}
+        </main>
+        <Footer dict={dict} />
       </div>
     </MotionConfig>
   );

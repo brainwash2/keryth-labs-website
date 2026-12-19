@@ -783,7 +783,7 @@ test('services marquee exposes one accessible copy and stops when reduced motion
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const stoppedTransform = await track.evaluate((element) => element.style.transform);
   await page.waitForTimeout(160);
-  await expect(track).toHaveJSProperty('style.transform', stoppedTransform);
+  await expect.poll(() => track.evaluate((element) => element.style.transform)).toBe(stoppedTransform);
 });
 
 test('WebGL background does not initialize when reduced motion is requested', async ({ page }) => {
