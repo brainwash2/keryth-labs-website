@@ -1110,7 +1110,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Décrivez le problème à résoudre, les flux clés ou vos objectifs...',
         consentText:
-          'J’accepte que les informations de cette demande soient transmises à KERYTH LABS par e-mail via Resend lorsque je choisis « Envoyer la demande », comme indiqué dans la
+          'J’accepte que les informations de cette demande soient transmises à KERYTH LABS par e-mail via Resend lorsque je choisis « Envoyer la demande », comme indiqué dans la',
         consentLinkText: 'notice de confidentialité',
         submitLabel: 'Préparer la demande',
         resetLabel: 'Réinitialiser',
