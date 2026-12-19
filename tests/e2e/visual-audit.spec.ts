@@ -5,6 +5,8 @@ const caseStudies = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews
 
 
 test.beforeEach(async ({ page }) => {
+  if (process.env.CAPTURE_VISUAL_EVIDENCE !== 'true') return;
+
   const previewUrl = process.env.PLAYWRIGHT_BASE_URL;
   if (!previewUrl) {
     throw new Error('PLAYWRIGHT_BASE_URL must point to the Vercel preview.');
