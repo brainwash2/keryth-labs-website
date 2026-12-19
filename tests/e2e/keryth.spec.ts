@@ -478,10 +478,11 @@ test('desktop process rail aligns to four columns while mobile process cards sta
   if (viewportWidth < 1024) {
     await expect(track).toBeHidden();
     if (isMobile) {
-      const first = await steps.nth(0).boundingBox();
-      const second = await steps.nth(1).boundingBox();
-      if (!first || !second) throw new Error('Mobile process cards must be measurable.');
-      expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+      const columnCount = await steps.first().evaluate((element) => {
+        const grid = element.parentElement;
+        return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+      });
+      expect(columnCount).toBe(1);
     }
     return;
   }
