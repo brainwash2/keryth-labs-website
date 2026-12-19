@@ -4,7 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { getCaseStudyByProjectNum } from '@/lib/case-studies';
 import { motion } from 'motion/react';
-import { ArrowDown, ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
 
 interface WorkSectionProps {
