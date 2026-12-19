@@ -104,6 +104,7 @@ test('language switching preserves homepage section anchors', async ({ page, isM
 
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
+  await expect(page.getByTestId('services-page-ready')).toHaveAttribute('data-ready', 'true');
   await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
   await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
