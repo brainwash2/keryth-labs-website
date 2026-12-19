@@ -184,7 +184,6 @@ test('contact form presents actionable messages for API rate-limit, size and val
   }
 });
 
-
 test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The fixed mobile navigation overlap is specific to the mobile layout.');
   await page.goto('/en');
