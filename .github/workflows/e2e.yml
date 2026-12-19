@@ -56,19 +56,6 @@ jobs:
         env:
           CAPTURE_VISUAL_EVIDENCE: 'false'
         run: npm run test:e2e
-      - name: Upload only failure diagnostics
-        if: failure()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-failure-diagnostics
-          path: |
-            test-results/**/*.zip
-            test-results/**/*.png
-          if-no-files-found: ignore
-          retention-days: 3
-          compression-level: 9
-
   visual-evidence:
     name: Capture current KERYTH LABS preview
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.capture_visual_evidence && inputs.preview_url != '' }}
@@ -103,15 +90,3 @@ jobs:
           retention-days: 3
           compression-level: 9
 
-      - name: Upload small visual-capture diagnostics on failure
-        if: failure()
-        continue-on-error: true
-        uses: actions/upload-artifact@v7
-        with:
-          name: keryth-labs-visual-capture-failure
-          path: |
-            test-results/**/*.png
-            test-results/**/*.zip
-          if-no-files-found: ignore
-          retention-days: 3
-          compression-level: 9
