@@ -1,16 +1,34 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribeToMotionPreference(onChange: () => void) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener('change', onChange);
+  return () => mediaQuery.removeEventListener('change', onChange);
+}
+
+function getMotionPreferenceSnapshot() {
+  return !window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerMotionPreferenceSnapshot() {
+  return false;
+}
 
 export function WebGLCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const motionAllowed = useSyncExternalStore(
+    subscribeToMotionPreference,
+    getMotionPreferenceSnapshot,
+    getServerMotionPreferenceSnapshot
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
+    if (!canvas || !motionAllowed) return;
     let gl: WebGLRenderingContext | null = null;
     try {
       gl = canvas.getContext('webgl', {
@@ -682,7 +700,7 @@ export function WebGLCanvas() {
       cleanup();
       return undefined;
     }
-  }, []);
+  }, [motionAllowed]);
 
   return <canvas ref={canvasRef} id="gl" aria-hidden="true" />;
 }
