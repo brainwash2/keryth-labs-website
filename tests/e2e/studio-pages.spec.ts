@@ -104,7 +104,14 @@ test('language switching preserves homepage section anchors', async ({ page, isM
 
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
-  await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
+  // Wait for the client-side router and event handlers to hydrate before clicking
+  // a server-rendered button; DOMContentLoaded alone does not guarantee hydration.
+  await page.waitForLoadState('networkidle');
+  const ecommerceService = page.locator('#services .svc-row').filter({
+    hasText: 'E-commerce development',
+  });
+  await expect(ecommerceService).toBeVisible();
+  await ecommerceService.click();
   await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
 });
@@ -260,4 +267,20 @@ test('homepage publishes the generated KERYTH LABS social-card image', async ({ 
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /opengraph-image/);
+});
+
+test('custom engineering enquiries default to undecided while explicit engagement queries are preserved', async ({ page }) => {
+  const projectTypes = ['custom-software', 'ai-engineering', 'automation', 'digital-product'];
+
+  for (const projectType of projectTypes) {
+    await page.goto(`/en/contact?projectType=${projectType}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#enquiry-project-type')).toHaveValue(projectType);
+    await expect(page.locator('#enquiry-engagement')).toHaveValue('undecided');
+  }
+
+  await page.goto('/en/contact?projectType=custom-software&engagement=product', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 });
