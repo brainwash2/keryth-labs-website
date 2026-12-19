@@ -358,3 +358,10 @@ test('Arabic typography, buttons and mixed-direction content preserve RTL layout
   await page.locator('#engagement').getByRole('button', { name: 'دولياً · USD' }).click();
   await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('$450');
 });
+
+test('Arabic FAQ isolates the Latin studio name from Arabic question punctuation', async ({ page }) => {
+  await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+  const firstQuestion = page.locator('#faq button').first();
+  const text = await firstQuestion.evaluate((element) => element.textContent ?? '');
+  expect(text).toContain('\u2066KERYTH LABS\u2069؟');
+});
