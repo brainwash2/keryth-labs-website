@@ -195,6 +195,7 @@ export interface SiteDictionary {
       sendSuccessNotice: string;
       sendErrorNotice: string;
       sendSetupNotice: string;
+      sendRateLimitNotice: string;
       copyButton: string;
       copiedButton: string;
       downloadButton: string;
@@ -593,7 +594,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Languages', value: 'English · French · Arabic' },
       ],
       locationNote:
-        'Your details stay in this browser while you prepare the brief. After reviewing it, choose Send enquiry to submit it to KERYTH LABS. Copying or downloading the brief does not send it.',
+        'Your details stay in this browser while you prepare the brief. After reviewing it, choose Send enquiry to submit it to KERYTH LABS by email through Resend. Copying or downloading the brief does not send it.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -621,7 +622,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Describe the problem you want to solve, key workflows, or target timeline...',
         consentText:
-          'I confirm this enquiry is prepared locally in my browser for emailing, copying or downloading, in line with the',
+          'I agree that the details in this enquiry will be sent to KERYTH LABS by email through Resend when I choose Send enquiry, as described in the',
         consentLinkText: 'privacy notice',
         submitLabel: 'Prepare project brief',
         resetLabel: 'Clear form',
@@ -644,6 +645,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         sendSuccessNotice: 'Your enquiry was submitted successfully. We will reply to the email address you provided.',
         sendErrorNotice: 'Your enquiry could not be submitted right now. Your brief is still available below—copy it, download it, or use another contact channel.',
         sendSetupNotice: 'Online email delivery is not configured yet. Your brief is still available; use the email draft or WhatsApp for now.',
+        sendRateLimitNotice: 'Too many enquiries were sent from this connection in a short period. Please wait a few minutes before retrying; your brief is still available below.',
         copyButton: 'Copy enquiry brief',
         copiedButton: 'Copied to clipboard',
         downloadButton: 'Download .txt',
@@ -1080,7 +1082,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Langues', value: 'Français · Anglais · Arabe' },
       ],
       locationNote:
-        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Après vérification, choisissez « Envoyer la demande » pour la transmettre à KERYTH LABS. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Après vérification, choisissez « Envoyer la demande » pour transmettre votre demande à KERYTH LABS par e-mail via Resend. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
@@ -1108,7 +1110,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Décrivez le problème à résoudre, les flux clés ou vos objectifs...',
         consentText:
-          'Je confirme que ma demande est préparée localement dans mon navigateur pour être envoyée par e-mail, copiée ou téléchargée, conformément à la',
+          'J’accepte que les informations de cette demande soient transmises à KERYTH LABS par e-mail via Resend lorsque je choisis « Envoyer la demande », comme indiqué dans la
         consentLinkText: 'notice de confidentialité',
         submitLabel: 'Préparer la demande',
         resetLabel: 'Réinitialiser',
@@ -1131,6 +1133,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         sendSuccessNotice: 'Votre demande a bien été transmise. Nous vous répondrons à l’adresse e-mail indiquée.',
         sendErrorNotice: 'Votre demande n’a pas pu être transmise pour le moment. Votre récapitulatif reste disponible pour être copié, téléchargé ou envoyé par un autre moyen.',
         sendSetupNotice: 'L’envoi d’e-mails n’est pas encore configuré. Vous pouvez utiliser l’e-mail prérempli ou WhatsApp pour le moment.',
+        sendRateLimitNotice: 'Trop de demandes ont été envoyées depuis cette connexion en peu de temps. Attendez quelques minutes avant de réessayer ; votre récapitulatif reste disponible ci-dessous.',
         copyButton: 'Copier la demande',
         copiedButton: 'Copié dans le presse-papiers',
         downloadButton: 'Télécharger (.txt)',
