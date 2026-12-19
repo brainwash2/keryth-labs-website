@@ -79,11 +79,20 @@ test('enquiry form validates required fields and generates a structured brief', 
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Please enter your name.' })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'Please enter a reply email address.' })).toBeVisible();
+  await expect(page.locator('#enquiry-name')).toBeFocused();
 
   await page.locator('#enquiry-name').fill('Test Client');
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+  await expect(page.locator('#enquiry-email')).toBeFocused();
+
   await page.locator('#enquiry-email').fill('client@example.com');
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+  await expect(page.locator('#enquiry-message')).toBeFocused();
+  await page.locator('#enquiry-company').fill('Example Ltd');
   await page.locator('#enquiry-company').fill('Example Ltd');
   await page.locator('#enquiry-message').fill('We need a responsive business website with a clear service catalogue.');
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+  await expect(page.locator('#enquiry-consent')).toBeFocused();
   await page.locator('#enquiry-consent').check();
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
 
@@ -114,6 +123,66 @@ test('enquiry form validates required fields and generates a structured brief', 
     consent: true,
     lang: 'en',
   });
+});
+
+test('contact form presents actionable messages for API rate-limit, size and validation responses', async ({ page }) => {
+  await page.goto('/en');
+  const form = page.locator('#contact form');
+  await page.locator('#enquiry-name').fill('API Test Client');
+  await page.locator('#enquiry-email').fill('api@example.test');
+  await page.locator('#enquiry-message').fill('Please build a small internal workflow dashboard for our team.');
+  await page.locator('#enquiry-consent').check();
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+
+  const result = page.locator('#contact-brief');
+  await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
+
+  const scenarios = [
+    {
+      status: 429,
+      code: 'rate_limited',
+      message: 'Too many attempts have been made.',
+      retryable: true,
+    },
+    {
+      status: 413,
+      code: 'payload_too_large',
+      message: 'This enquiry exceeds the server size limit.',
+      retryable: false,
+    },
+    {
+      status: 400,
+      code: 'invalid_enquiry',
+      message: 'The server could not validate this enquiry.',
+      retryable: false,
+    },
+  ];
+  let activeScenario = scenarios[0];
+  await page.route('**/api/contact', async (route) => {
+    await route.fulfill({
+      status: activeScenario.status,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, code: activeScenario.code }),
+    });
+  });
+
+  for (let index = 0; index < scenarios.length; index += 1) {
+    activeScenario = scenarios[index];
+    if (index > 0) {
+      await result.getByRole('button', { name: 'Edit enquiry' }).click();
+      await form.getByRole('button', { name: 'Prepare project brief' }).click();
+      await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
+    }
+
+    await result.getByRole('button', { name: 'Send enquiry' }).click();
+    await expect(result.getByRole('alert')).toContainText(scenarios[index].message);
+
+    if (scenarios[index].retryable) {
+      await expect(result.getByRole('button', { name: 'Try again' })).toBeVisible();
+    } else {
+      await expect(result.getByRole('button', { name: 'Send enquiry' })).toHaveCount(0);
+    }
+  }
 });
 
 test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
