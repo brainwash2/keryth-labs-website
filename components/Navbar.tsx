@@ -19,6 +19,7 @@ export function Navbar({ dict }: NavbarProps) {
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const hadOpenMenu = useRef(false);
   const closedByNavigation = useRef(false);
+  const restoreFocusAfterClose = useRef(true);
   const enHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/en');
   const frHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/fr');
   const arHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/ar');
@@ -70,9 +71,12 @@ export function Navbar({ dict }: NavbarProps) {
       hadOpenMenu.current = true;
       drawerRef.current?.querySelector<HTMLElement>('[data-drawer-close]')?.focus();
     } else if (hadOpenMenu.current) {
-      if (!closedByNavigation.current) menuButtonRef.current?.focus();
+      if (!closedByNavigation.current && restoreFocusAfterClose.current) {
+        menuButtonRef.current?.focus({ preventScroll: true });
+      }
       hadOpenMenu.current = false;
       closedByNavigation.current = false;
+      restoreFocusAfterClose.current = true;
     }
   }, [menuOpen]);
 
@@ -94,14 +98,15 @@ export function Navbar({ dict }: NavbarProps) {
         event.preventDefault();
         return;
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+
+      const activeIndex = focusable.indexOf(document.activeElement as HTMLElement);
+      const lastIndex = focusable.length - 1;
+      if (event.shiftKey && activeIndex <= 0) {
         event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+        focusable[lastIndex].focus();
+      } else if (!event.shiftKey && (activeIndex === -1 || activeIndex === lastIndex)) {
         event.preventDefault();
-        first.focus();
+        focusable[0].focus();
       }
     };
 
@@ -109,8 +114,9 @@ export function Navbar({ dict }: NavbarProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  const closeMenu = (navigating = false) => {
+  const closeMenu = (navigating = false, restoreFocus = true) => {
     closedByNavigation.current = navigating;
+    restoreFocusAfterClose.current = restoreFocus;
     setMenuOpen(false);
   };
 
@@ -213,7 +219,7 @@ export function Navbar({ dict }: NavbarProps) {
           <button
             type="button"
             data-drawer-close
-            onClick={() => closeMenu()}
+            onClick={(event) => closeMenu(false, event.detail === 0)}
             className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:bg-white/[0.06]"
           >
             <span>{dict.nav.close}</span>
