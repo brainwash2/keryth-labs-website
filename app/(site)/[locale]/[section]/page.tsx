@@ -63,7 +63,18 @@ export default async function StudioSectionRoute({ params, searchParams }: Studi
   const rawProjectType = Array.isArray(query.projectType) ? query.projectType[0] : query.projectType;
   const rawEngagement = Array.isArray(query.engagement) ? query.engagement[0] : query.engagement;
   const projectType = dict.contact.form.projectTypes.find((item) => item.value === rawProjectType)?.value ?? 'custom-software';
-  const engagementModel = dict.contact.form.engagementOptions.find((item) => item.value === rawEngagement)?.value ?? 'focused';
+  const requestedEngagement = dict.contact.form.engagementOptions.find(
+    (item) => item.value === rawEngagement
+  )?.value;
+  const customEngineeringTypes: ProjectTypeKey[] = [
+    'custom-software',
+    'ai-engineering',
+    'automation',
+    'digital-product',
+  ];
+  const engagementModel =
+    requestedEngagement ??
+    (customEngineeringTypes.includes(projectType as ProjectTypeKey) ? 'undecided' : 'focused');
 
   let content: ReactNode;
   switch (section as StudioSection) {
