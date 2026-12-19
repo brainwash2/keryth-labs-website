@@ -349,7 +349,10 @@ test('Arabic typography, buttons and mixed-direction content preserve RTL layout
   await expect(page.locator('footer a[href^="mailto:"] bdi[dir="ltr"]')).toBeVisible();
   await expect(page.locator('footer a[href^="https://wa.me/"] bdi[dir="ltr"]')).toBeVisible();
   await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toBeVisible();
-  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('\u00A0DZD');
+  const firstPackagePrice = page.locator('#engagement article strong bdi[dir="auto"]').first();
+  const rawPackagePrice = await firstPackagePrice.evaluate((element) => element.textContent ?? '');
+  expect(rawPackagePrice).toContain('\u00A0DZD');
+  await expect(page.locator('#engagement dl dd bdi[dir="auto"]').first()).toBeVisible();
 
   await page.locator('#engagement').getByRole('button', { name: 'دولياً · USD' }).click();
   await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('$450');

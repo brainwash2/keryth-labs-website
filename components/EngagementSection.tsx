@@ -179,7 +179,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
               >
                 <dt className="text-[var(--ink)] text-[15px]">{opt.term}</dt>
                 <dd className="m-0 text-[var(--accent-soft)] text-[14px] sm:text-end whitespace-nowrap">
-                  {market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}
+                  <bdi dir="auto">{market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}</bdi>
                 </dd>
               </div>
             ))}
