@@ -47,6 +47,10 @@ jobs:
         run: npm run lint
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm run test:unit
       - name: Build production app
         env:
           NEXT_PUBLIC_BUSINESS_EMAIL: studio@example.test
