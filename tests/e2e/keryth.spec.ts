@@ -776,8 +776,11 @@ test('services marquee exposes one accessible copy and stops when reduced motion
   await expect(groups.nth(1)).toHaveAttribute('aria-hidden', 'true');
   await expect(groups.nth(0).locator('.mq-item')).toHaveCount(5);
 
-  await groups.nth(0).scrollIntoViewIfNeeded();
   const track = page.locator('.mq-track');
+  await page.locator('.marquee-band').evaluate((element) => {
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top - window.innerHeight * 0.6), behavior: 'instant' });
+  });
   await expect.poll(() => track.evaluate((element) => element.style.transform)).not.toBe('');
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
