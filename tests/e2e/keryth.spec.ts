@@ -124,65 +124,6 @@ test('enquiry form validates required fields and generates a structured brief', 
   });
 });
 
-test('contact form presents actionable messages for API rate-limit, size and validation responses', async ({ page }) => {
-  await page.goto('/en');
-  const form = page.locator('#contact form');
-  await page.locator('#enquiry-name').fill('API Test Client');
-  await page.locator('#enquiry-email').fill('api@example.test');
-  await page.locator('#enquiry-message').fill('Please build a small internal workflow dashboard for our team.');
-  await page.locator('#enquiry-consent').check();
-  await form.getByRole('button', { name: 'Prepare project brief' }).click();
-
-  const result = page.locator('#contact-brief');
-  await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
-
-  const scenarios = [
-    {
-      status: 429,
-      code: 'rate_limited',
-      message: 'Too many attempts have been made.',
-      retryable: true,
-    },
-    {
-      status: 413,
-      code: 'payload_too_large',
-      message: 'This enquiry exceeds the server size limit.',
-      retryable: false,
-    },
-    {
-      status: 400,
-      code: 'invalid_enquiry',
-      message: 'The server could not validate this enquiry.',
-      retryable: false,
-    },
-  ];
-  let activeScenario = scenarios[0];
-  await page.route('**/api/contact', async (route) => {
-    await route.fulfill({
-      status: activeScenario.status,
-      contentType: 'application/json',
-      body: JSON.stringify({ ok: false, code: activeScenario.code }),
-    });
-  });
-
-  for (let index = 0; index < scenarios.length; index += 1) {
-    activeScenario = scenarios[index];
-    if (index > 0) {
-      await result.getByRole('button', { name: 'Edit enquiry' }).click();
-      await form.getByRole('button', { name: 'Prepare project brief' }).click();
-      await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
-    }
-
-    await result.getByRole('button', { name: 'Send enquiry' }).click();
-    await expect(result.getByRole('alert')).toContainText(scenarios[index].message);
-
-    if (scenarios[index].retryable) {
-      await expect(result.getByRole('button', { name: 'Try again' })).toBeVisible();
-    } else {
-      await expect(result.getByRole('button', { name: 'Send enquiry' })).toHaveCount(0);
-    }
-  }
-});
 
 test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The fixed mobile navigation overlap is specific to the mobile layout.');
@@ -947,5 +888,65 @@ test('CryptoBrainNews title fits the standalone Work index at 360px in both loca
     if (!titleBox || !articleBox) throw new Error('CryptoBrainNews title must have measurable bounds.');
     expect(titleBox.x).toBeGreaterThanOrEqual(articleBox.x - 1);
     expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(articleBox.x + articleBox.width + 1);
+  }
+});
+
+test('contact form presents actionable messages for API rate-limit, size and validation responses', async ({ page }) => {
+  await page.goto('/en');
+  const form = page.locator('#contact form');
+  await page.locator('#enquiry-name').fill('API Test Client');
+  await page.locator('#enquiry-email').fill('api@example.test');
+  await page.locator('#enquiry-message').fill('Please build a small internal workflow dashboard for our team.');
+  await page.locator('#enquiry-consent').check();
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+
+  const result = page.locator('#contact-brief');
+  await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
+
+  const scenarios = [
+    {
+      status: 429,
+      code: 'rate_limited',
+      message: 'Too many attempts have been made.',
+      retryable: true,
+    },
+    {
+      status: 413,
+      code: 'payload_too_large',
+      message: 'This enquiry exceeds the server size limit.',
+      retryable: false,
+    },
+    {
+      status: 400,
+      code: 'invalid_enquiry',
+      message: 'The server could not validate this enquiry.',
+      retryable: false,
+    },
+  ];
+  let activeScenario = scenarios[0];
+  await page.route('**/api/contact', async (route) => {
+    await route.fulfill({
+      status: activeScenario.status,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, code: activeScenario.code }),
+    });
+  });
+
+  for (let index = 0; index < scenarios.length; index += 1) {
+    activeScenario = scenarios[index];
+    if (index > 0) {
+      await result.getByRole('button', { name: 'Edit enquiry' }).click();
+      await form.getByRole('button', { name: 'Prepare project brief' }).click();
+      await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
+    }
+
+    await result.getByRole('button', { name: 'Send enquiry' }).click();
+    await expect(result.getByRole('alert')).toContainText(scenarios[index].message);
+
+    if (scenarios[index].retryable) {
+      await expect(result.getByRole('button', { name: 'Try again' })).toBeVisible();
+    } else {
+      await expect(result.getByRole('button', { name: 'Send enquiry' })).toHaveCount(0);
+    }
   }
 });
