@@ -337,7 +337,8 @@ test('Arabic typography, buttons and mixed-direction content preserve RTL layout
     };
   });
 
-  expect(typography.labelLetterSpacing).toBe('0px');
+  // Chromium serializes a zero letter-spacing reset as "normal".
+  expect(typography.labelLetterSpacing).toBe('normal');
   expect(typography.labelTextTransform).toBe('none');
   expect(typography.emphasisFontStyle).toBe('normal');
   expect(typography.faqTextAlign).toBe('right');
