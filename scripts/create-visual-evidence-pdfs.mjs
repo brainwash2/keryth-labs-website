@@ -4,7 +4,18 @@ import { basename, extname, join, resolve } from 'node:path';
 
 const inputDir = resolve('test-results');
 const outputDir = resolve('visual-evidence');
-const previewUrl = process.env.PLAYWRIGHT_BASE_URL || 'not supplied';
+const previewUrl = (() => {
+  const rawUrl = process.env.PLAYWRIGHT_BASE_URL;
+  if (!rawUrl) return 'not supplied';
+
+  try {
+    const url = new URL(rawUrl);
+    url.searchParams.delete('_vercel_share');
+    return `${url.origin}${url.pathname}`;
+  } catch {
+    return 'not supplied';
+  }
+})();
 const commitSha = process.env.GITHUB_SHA || 'local run';
 
 async function findJpegs(directory) {
