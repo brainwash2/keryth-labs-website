@@ -536,6 +536,9 @@ test('e-commerce price keeps balanced card padding at narrow mobile width', asyn
 
 test('muted copy, form fields and footer wordmark meet contrast targets', async ({ page }) => {
   await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
+  // Contact now uses a Suspense boundary for static rendering; wait for the real form
+  // rather than measuring the loading fallback before the client component hydrates.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
   const measured = await page.evaluate(() => {
     const parse = (value: string) => {
       const channels = (value.match(/[0-9.]+/g) ?? []).map(Number);
