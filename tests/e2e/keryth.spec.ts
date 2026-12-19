@@ -469,17 +469,20 @@ test('desktop process rail aligns to four columns while mobile process cards sta
   await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
   const track = page.getByTestId('process-progress-track');
   const steps = page.getByTestId('process-step');
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
   await expect(steps).toHaveCount(4);
   for (let index = 0; index < await steps.count(); index += 1) {
     await expect(steps.nth(index)).toHaveCSS('opacity', '1');
   }
 
-  if (isMobile) {
+  if (viewportWidth < 1024) {
     await expect(track).toBeHidden();
-    const first = await steps.nth(0).boundingBox();
-    const second = await steps.nth(1).boundingBox();
-    if (!first || !second) throw new Error('Mobile process cards must be measurable.');
-    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+    if (isMobile) {
+      const first = await steps.nth(0).boundingBox();
+      const second = await steps.nth(1).boundingBox();
+      if (!first || !second) throw new Error('Mobile process cards must be measurable.');
+      expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+    }
     return;
   }
 
@@ -499,6 +502,28 @@ test('desktop process rail aligns to four columns while mobile process cards sta
     const expected = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
     expect(Math.abs(centers[index] - expected)).toBeLessThanOrEqual(2);
   }
+});
+
+test('tablet process cards use two columns without a four-marker progress rail', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The tablet breakpoint is covered by the desktop browser project.');
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
+
+  const track = page.getByTestId('process-progress-track');
+  const steps = page.getByTestId('process-step');
+  await expect(track).toBeHidden();
+  await expect(steps).toHaveCount(4);
+
+  const columnCount = await steps.first().evaluate((element) => {
+    const grid = element.parentElement;
+    return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+  });
+  expect(columnCount).toBe(2);
+
+  const first = await steps.nth(0).boundingBox();
+  const second = await steps.nth(1).boundingBox();
+  if (!first || !second) throw new Error('Tablet process cards must be measurable.');
+  expect(Math.abs(first.y - second.y)).toBeLessThanOrEqual(2);
 });
 
 
