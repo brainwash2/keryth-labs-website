@@ -184,6 +184,7 @@ test('contact form presents actionable messages for API rate-limit, size and val
   }
 });
 
+
 test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The fixed mobile navigation overlap is specific to the mobile layout.');
   await page.goto('/en');
@@ -850,6 +851,8 @@ test('touch-closing the mobile drawer does not force focus onto the menu trigger
   await expect(menuButton).not.toBeFocused();
   expect(await menuButton.evaluate((element) => element.matches(':focus-visible'))).toBe(false);
 });
+
+
 test('services marquee exposes one accessible copy and stops when reduced motion is enabled', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
