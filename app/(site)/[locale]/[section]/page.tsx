@@ -17,6 +17,13 @@ import type { EngagementModelKey, ProjectTypeKey } from '@/lib/enquiry';
 const STUDIO_SECTIONS = ['work', 'services', 'pricing', 'about', 'contact'] as const;
 type StudioSection = (typeof STUDIO_SECTIONS)[number];
 
+const CUSTOM_ENGINEERING_TYPES: ProjectTypeKey[] = [
+  'custom-software',
+  'ai-engineering',
+  'automation',
+  'digital-product',
+];
+
 interface StudioRouteProps {
   params: Promise<{ locale: string; section: string }>;
   searchParams: Promise<{
@@ -70,7 +77,12 @@ export default async function StudioSectionRoute({ params, searchParams }: Studi
   const rawProjectType = Array.isArray(query.projectType) ? query.projectType[0] : query.projectType;
   const rawEngagement = Array.isArray(query.engagement) ? query.engagement[0] : query.engagement;
   const projectType = dict.contact.form.projectTypes.find((item) => item.value === rawProjectType)?.value ?? 'custom-software';
-  const engagementModel = dict.contact.form.engagementOptions.find((item) => item.value === rawEngagement)?.value ?? 'focused';
+  const requestedEngagement = dict.contact.form.engagementOptions.find(
+    (item) => item.value === rawEngagement
+  )?.value;
+  const engagementModel =
+    requestedEngagement ??
+    (CUSTOM_ENGINEERING_TYPES.includes(projectType) ? 'undecided' : 'focused');
 
   let content: ReactNode;
   switch (section as StudioSection) {
