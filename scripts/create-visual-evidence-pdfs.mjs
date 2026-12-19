@@ -7,15 +7,15 @@ const outputDir = resolve('visual-evidence');
 const previewUrl = process.env.PLAYWRIGHT_BASE_URL || 'not supplied';
 const commitSha = process.env.GITHUB_SHA || 'local run';
 
-async function findPngs(directory) {
+async function findJpegs(directory) {
   const entries = await readdir(directory, { withFileTypes: true });
   const found = [];
 
   for (const entry of entries) {
     const fullPath = join(directory, entry.name);
     if (entry.isDirectory()) {
-      found.push(...await findPngs(fullPath));
-    } else if (extname(entry.name).toLowerCase() === '.png') {
+      found.push(...await findJpegs(fullPath));
+    } else if (['.jpg', '.jpeg'].includes(extname(entry.name).toLowerCase())) {
       found.push(fullPath);
     }
   }
@@ -41,7 +41,7 @@ function uniqueByFilename(files) {
 }
 
 function prettyLabel(file) {
-  return basename(file, '.png')
+  return basename(file, '.jpg')
     .replaceAll('-', ' ')
     .replaceAll('_', ' ')
     .replace(/\b(en|fr|ar)\b/g, (locale) => locale.toUpperCase());
@@ -63,7 +63,7 @@ async function buildPdf(files, { title, outputPath, landscape }) {
           <h2>${label}</h2>
           <p>${isMockedContact ? 'MOCKED TEST STATE - no email was sent' : 'Static screenshot from the live preview'}</p>
         </header>
-        <img src="data:image/png;base64,${image}" alt="${label}">
+        <img src="data:image/jpeg;base64,${image}" alt="${label}">
         <footer>Preview: ${previewUrl} · Commit: ${commitSha}</footer>
       </section>
     `);
@@ -142,7 +142,7 @@ async function buildPdf(files, { title, outputPath, landscape }) {
 }
 
 await mkdir(outputDir, { recursive: true });
-const pngs = await findPngs(inputDir);
+const pngs = await findJpegs(inputDir);
 
 const desktopFiles = uniqueByFilename(
   pngs.filter((file) => /(desktop-|laptop-|tablet-)/.test(basename(file)))
@@ -152,7 +152,7 @@ const mobileFiles = uniqueByFilename(
 );
 
 if (desktopFiles.length === 0 || mobileFiles.length === 0) {
-  throw new Error(`Expected desktop/tablet and mobile screenshots; found desktop=${desktopFiles.length}, mobile=${mobileFiles.length}, total PNG=${pngs.length}.`);
+  throw new Error(`Expected desktop/tablet and mobile screenshots; found desktop=${desktopFiles.length}, mobile=${mobileFiles.length}, total JPEG=${pngs.length}.`);
 }
 
 const desktop = await buildPdf(desktopFiles, {
