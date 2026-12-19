@@ -89,7 +89,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                     : 'text-[var(--ink)]'
                 }`}
               >
-                {market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}
+                <bdi dir="auto">{market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}</bdi>
               </strong>
             </div>
 
@@ -151,9 +151,90 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
             data-testid="ecommerce-offer-price"
             className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-normal sm:whitespace-nowrap max-[400px]:text-[22px]"
           >
-            {market === 'algeria'
-              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من 150,000 DZD' : 'Quoted from 150,000 DZD')
-              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')}
+            <bdi dir="auto">{market === 'algeria'
+              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من 150,000\u00A0DZD' : 'Quoted from 150,000 DZD')
+              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 
+          </strong>
+          <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
+            <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : dict.lang === 'ar' ? 'لنتحدث عن متجرك' : 'Discuss your store'}</span>
+            <ArrowRight className="w-4 h-4" aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {/* Scope & Capabilities + Collaboration Principles */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-[clamp(48px,6vw,88px)]">
+        <h3 className="lg:col-span-3 font-display font-normal text-[clamp(26px,2.4vw,36px)] leading-[1.15] text-[var(--ink)] m-0">
+          {dict.engagement.optionsTitle}
+        </h3>
+
+        <div className="lg:col-span-9 flex flex-col gap-6">
+          <dl className="m-0">
+            {dict.engagement.options.map((opt, idx) => (
+              <div
+                key={opt.term}
+                className={`flex flex-col sm:flex-row sm:justify-between sm:items-baseline gap-1 sm:gap-5 py-4 border-b border-[var(--line)] ${
+                  idx === 0 ? 'border-t' : ''
+                }`}
+              >
+                <dt className="text-[var(--ink)] text-[15px]">{opt.term}</dt>
+                <dd className="m-0 text-[var(--accent-soft)] text-[14px] sm:text-end whitespace-nowrap">
+                  {market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div data-testid="commercial-terms" className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <p className="md:col-span-2 m-0 text-[13.5px] text-[var(--silver)] leading-[1.65]">
+              {dict.engagement.termsNote}
+            </p>
+            <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
+              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
+                {dict.lang === 'fr' ? 'MODALITÉS DE PAIEMENT' : dict.lang === 'ar' ? 'شروط الدفع' : 'PAYMENT TERMS'}
+              </span>
+              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
+                {market === 'algeria'
+                  ? dict.engagement.paymentTermsAlgeria
+                  : dict.engagement.paymentTermsInternational}
+              </p>
+            </div>
+            <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
+              <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
+                {dict.lang === 'fr' ? 'FRAIS DE TIERS' : dict.lang === 'ar' ? 'تكاليف الخدمات الخارجية' : 'THIRD-PARTY COSTS'}
+              </span>
+              <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
+                {dict.engagement.thirdPartyNote}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <h4 className="font-mono-code font-normal text-[11px] tracking-[0.14em] uppercase text-[var(--gray)] mb-3.5 m-0">
+              {dict.engagement.principlesTitle}
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {dict.engagement.principles.map((p) => (
+                <div
+                  key={p.title}
+                  className="glass-surface rounded-[16px] p-5 border border-transparent flex flex-col gap-2 min-w-0"
+                >
+                  <b className="font-display font-normal text-[24px] leading-[1.08] text-[var(--ink)]">
+                    {p.title}
+                  </b>
+                  <span className="text-[13.5px] text-[var(--silver)] leading-[1.52]">
+                    {p.description}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+ : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')}</bdi>
           </strong>
           <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
             <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : dict.lang === 'ar' ? 'لنتحدث عن متجرك' : 'Discuss your store'}</span>

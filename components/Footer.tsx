@@ -16,6 +16,7 @@ export function Footer({ dict }: FooterProps) {
   const enHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/en');
   const frHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/fr');
   const arHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/ar');
+  const copyrightMatch = dict.footer.copyright.match(/^(©\s*\d{4}\s+KERYTH LABS)(.*)$/u);
 
   useEffect(() => {
     const element = wordRef.current;
@@ -74,10 +75,14 @@ export function Footer({ dict }: FooterProps) {
         <div className="md:col-span-4 flex flex-col gap-3">
           <Link href={`/${dict.lang}`} aria-label="KERYTH LABS" className="self-start"><BrandMark /></Link>
           <span className="studio-label text-[var(--gray)]">{dict.footer.directLabel}</span>
-          {BUSINESS_EMAIL && <a href={`mailto:${BUSINESS_EMAIL}`} className="text-[14px] text-[var(--silver)] hover:text-[var(--ink)] transition-colors break-all">{BUSINESS_EMAIL}</a>}
+          {BUSINESS_EMAIL && (
+            <a href={`mailto:${BUSINESS_EMAIL}`} className="text-[14px] text-[var(--silver)] hover:text-[var(--ink)] transition-colors break-all">
+              <bdi dir="ltr">{BUSINESS_EMAIL}</bdi>
+            </a>
+          )}
           {WHATSAPP_NUMBER && (
             <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[14px] text-[var(--silver)] hover:text-[var(--ink)] transition-colors">
-              <MessageCircle className="w-4 h-4" aria-hidden="true" /><span>{WHATSAPP_DISPLAY}</span>
+              <MessageCircle className="w-4 h-4" aria-hidden="true" /><bdi dir="ltr" className="tabular-nums">{WHATSAPP_DISPLAY}</bdi>
             </a>
           )}
           <p className="m-0 text-[13.5px] text-[var(--gray)] max-w-[34ch]">{dict.hero.availability}</p>
@@ -100,7 +105,14 @@ export function Footer({ dict }: FooterProps) {
         </div>
       </div>
       <div className="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[var(--line)] text-[13px] text-[var(--gray)]">
-        <span>{dict.footer.copyright}</span>
+        <span>
+          {copyrightMatch ? (
+            <>
+              <bdi dir="ltr">{copyrightMatch[1]}</bdi>
+              {copyrightMatch[2]}
+            </>
+          ) : dict.footer.copyright}
+        </span>
         <a href="#top" className="inline-flex items-center gap-2 text-[var(--silver)] hover:text-[var(--ink)] transition-colors">
           <span>{dict.footer.backToTop}</span><ArrowUp className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
         </a>

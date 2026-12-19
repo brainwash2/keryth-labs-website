@@ -308,3 +308,49 @@ test('Arabic skip link stays within the viewport while hidden and when focused',
   await skipLink.focus();
   await expect(skipLink).toBeInViewport();
 });
+
+
+test('Arabic typography, buttons and mixed-direction content preserve RTL layout', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+
+  const typography = await page.evaluate(() => {
+    const label = document.querySelector<HTMLElement>('.studio-label');
+    const emphasis = document.querySelector<HTMLElement>('.h-hero em');
+    const faqButton = document.querySelector<HTMLElement>('#faq button');
+    const serviceTitle = document.querySelector<HTMLElement>('#services .svc-row > span');
+    const brand = document.querySelector<HTMLElement>('header a[aria-label="KERYTH LABS"] > span');
+    const progress = document.querySelector<HTMLElement>('#process [data-testid="process-progress-track"] > div:nth-child(2)');
+    const progressWidth = progress?.getBoundingClientRect().width ?? 0;
+    const progressOrigin = progress ? Number.parseFloat(getComputedStyle(progress).transformOrigin) : 0;
+
+    return {
+      labelLetterSpacing: label ? getComputedStyle(label).letterSpacing : null,
+      labelTextTransform: label ? getComputedStyle(label).textTransform : null,
+      emphasisFontStyle: emphasis ? getComputedStyle(emphasis).fontStyle : null,
+      faqTextAlign: faqButton ? getComputedStyle(faqButton).textAlign : null,
+      serviceTextAlign: serviceTitle ? getComputedStyle(serviceTitle).textAlign : null,
+      brandDirection: brand ? getComputedStyle(brand).direction : null,
+      progressOrigin,
+      progressWidth,
+    };
+  });
+
+  expect(typography.labelLetterSpacing).toBe('0px');
+  expect(typography.labelTextTransform).toBe('none');
+  expect(typography.emphasisFontStyle).toBe('normal');
+  expect(typography.faqTextAlign).toBe('right');
+  expect(typography.serviceTextAlign).toBe('right');
+  expect(typography.brandDirection).toBe('ltr');
+  expect(typography.progressOrigin).toBeGreaterThan(typography.progressWidth * 0.9);
+
+  await expect(page.locator('#faq button bdi[dir="ltr"]')).toHaveCount(1);
+  await expect(page.locator('footer a[href^="mailto:"] bdi[dir="ltr"]')).toBeVisible();
+  await expect(page.locator('footer a[href^="https://wa.me/"] bdi[dir="ltr"]')).toBeVisible();
+  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toBeVisible();
+  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('\u00A0DZD');
+
+  await page.locator('#engagement').getByRole('button', { name: 'دولياً · USD' }).click();
+  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('$450');
+});

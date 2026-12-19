@@ -58,10 +58,10 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
       'متاجر إلكترونية للعملاء ومنتجات رقمية مستقلة صمّمناها وهندسناها، من البنية التقنية إلى الإطلاق.',
     summaryLeftNum: '02',
     summaryLeftLabel: 'متاجر للعملاء',
-    summaryLeftSub: 'Radia Store وABC Store — بنى تجارة إلكترونية مخصّصة لعمليات بيع حقيقية.',
+    summaryLeftSub: 'Radia Store و ABC Store — بنى تجارة إلكترونية مخصّصة لعمليات بيع حقيقية.',
     summaryRightNum: '02',
     summaryRightLabel: 'منتجات مستقلة',
-    summaryRightSub: 'DzWire News وCryptoBrainNews — منصتا نشر وإعلام طوّرهما الاستوديو.',
+    summaryRightSub: 'DzWire News و CryptoBrainNews — منصتا نشر وإعلام طوّرهما الاستوديو.',
     projects: [
       {
         num: '01',
@@ -142,7 +142,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
       'سواء تعاونّا مع شركات طموحة في الجزائر أو مع فرق دولية عن بُعد، ستتعامل مباشرة مع الاستوديو الهندسي المسؤول عن بناء منتجك.',
     ],
     facts: [
-      { term: 'المؤسس', value: 'Aissa Mohammed' },
+      { term: 'المؤسس', value: 'عيسى محمد' },
       { term: 'الموقع', value: 'الجزائر · تعاون عن بُعد حول العالم' },
       { term: 'مجالات التركيز', value: 'البرمجيات والتجارة الإلكترونية والذكاء الاصطناعي والأتمتة' },
       { term: 'اللغات', value: 'العربية والإنجليزية والفرنسية' },
@@ -199,7 +199,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
         key: 'focused',
         category: 'صفحة هبوط',
         name: 'Essential',
-        priceAlgeria: 'ابتداءً من 45,000 DZD',
+        priceAlgeria: 'ابتداءً من 45,000\u00A0DZD',
         priceInternational: 'ابتداءً من $450',
         summary: 'التسليم خلال 7 أيام',
         features: [
@@ -218,7 +218,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
         name: 'Signature',
         badge: 'الخيار الموصى به',
         featured: true,
-        priceAlgeria: 'ابتداءً من 95,000 DZD',
+        priceAlgeria: 'ابتداءً من 95,000\u00A0DZD',
         priceInternational: 'ابتداءً من $950',
         summary: 'التسليم خلال أسبوعين إلى ثلاثة',
         features: [
@@ -226,7 +226,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
           'تصميم احترافي مخصّص',
           'حركات متقدمة',
           'إعداد أساسي للظهور في بحث Google',
-          'نموذج اتصال وWhatsApp',
+          'نموذج اتصال وزر WhatsApp',
           'إحصاءات الزيارات',
           '3 جولات من التعديلات',
         ],
@@ -236,7 +236,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
         key: 'ongoing',
         category: 'تجربة ثلاثية الأبعاد',
         name: 'Immersive',
-        priceAlgeria: 'ابتداءً من 180,000 DZD',
+        priceAlgeria: 'ابتداءً من 180,000\u00A0DZD',
         priceInternational: 'ابتداءً من $1,800',
         summary: 'التسليم خلال 3 إلى 5 أسابيع',
         features: [
@@ -251,11 +251,11 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
     ],
     optionsTitle: 'خيارات وخدمات إضافية',
     options: [
-      { term: 'اسم النطاق والاستضافة للسنة الأولى', valueAlgeria: '12,000 DZD', valueInternational: '$100' },
-      { term: 'صفحة إضافية', valueAlgeria: '8,000 DZD', valueInternational: '$60' },
-      { term: 'لغة إضافية', valueAlgeria: '15,000 DZD', valueInternational: '$120' },
-      { term: 'الصيانة والتحديثات', valueAlgeria: '5,000 DZD / شهرياً', valueInternational: '$40 / شهر' },
-      { term: 'متجر إلكتروني', valueAlgeria: 'حسب العرض، ابتداءً من 150,000 DZD', valueInternational: 'حسب العرض، ابتداءً من $1,200' },
+      { term: 'اسم النطاق والاستضافة للسنة الأولى', valueAlgeria: '12,000\u00A0DZD', valueInternational: '$100' },
+      { term: 'صفحة إضافية', valueAlgeria: '8,000\u00A0DZD', valueInternational: '$60' },
+      { term: 'لغة إضافية', valueAlgeria: '15,000\u00A0DZD', valueInternational: '$120' },
+      { term: 'الصيانة والتحديثات', valueAlgeria: '5,000\u00A0DZD / شهرياً', valueInternational: '$40 / شهر' },
+      { term: 'متجر إلكتروني', valueAlgeria: 'حسب العرض، ابتداءً من 150,000\u00A0DZD', valueInternational: 'حسب العرض، ابتداءً من $1,200' },
     ],
     termsNote:
       'الأسعار المعروضة هي أسعار ابتدائية. يشمل السعر إعداد الإطلاق؛ أما تسجيل اسم النطاق والاستضافة فهما خدمتان إضافيتان يمولهما العميل. يُحدّد النطاق النهائي والمخرجات والخدمات الاختيارية في عرض مكتوب قبل بدء العمل.',
@@ -367,7 +367,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
     whatsappLinkLabel: 'تواصل عبر WhatsApp',
     details: [
       { label: 'الاستوديو', value: 'KERYTH LABS' },
-      { label: 'المؤسس', value: 'Aissa Mohammed' },
+      { label: 'المؤسس', value: 'عيسى محمد' },
       { label: 'الموقع', value: 'الجزائر · عملاء محليون ودوليون' },
       { label: 'اللغات', value: 'العربية · الإنجليزية · الفرنسية' },
     ],
@@ -400,7 +400,7 @@ export const ARABIC_DICTIONARY: SiteDictionary = {
       messagePlaceholder:
         'اشرح المشكلة التي تريد حلها، أو مسارات العمل الأساسية، أو الإطار الزمني المستهدف...',
       consentText:
-        'أؤكد أن هذا الطلب أُعدّ محلياً في متصفحي لإرساله بالبريد الإلكتروني أو نسخه أو تنزيله، وفقاً لـ',
+        'أؤكد أن هذا الطلب أُعدّ محلياً في متصفحي لإرساله بالبريد الإلكتروني أو نسخه أو تنزيله، وفقاً لما يوضحه ',
       consentLinkText: 'إشعار الخصوصية',
       submitLabel: 'إعداد موجز المشروع',
       resetLabel: 'مسح النموذج',
