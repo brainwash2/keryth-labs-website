@@ -222,7 +222,7 @@ export function ContactSection({
   };
 
   const inputBaseClass =
-    'w-full rounded-[12px] bg-[var(--black)]/75 border border-[var(--input-line)] px-4 py-3.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--gray)] focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/45 transition-colors';
+    'w-full rounded-[12px] bg-[var(--black)]/75 border border-[var(--input-line)] px-4 py-3.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--gray)] placeholder:opacity-100 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/45 transition-colors';
 
   return (
     <section id="contact" data-shape="0" className="sec wrap">
