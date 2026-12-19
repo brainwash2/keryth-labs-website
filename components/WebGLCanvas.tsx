@@ -486,15 +486,10 @@ export function WebGLCanvas() {
           dpy = hy;
           dInit = true;
         }
-        if (reduce) {
-          dpx = ttx;
-          dpy = tty;
-        } else {
-          dvx = (dvx + (ttx - dpx) * 0.07) * 0.8;
-          dvy = (dvy + (tty - dpy) * 0.07) * 0.8;
-          dpx += dvx;
-          dpy += dvy;
-        }
+        dvx = (dvx + (ttx - dpx) * 0.07) * 0.8;
+        dvy = (dvy + (tty - dpy) * 0.07) * 0.8;
+        dpx += dvx;
+        dpy += dvy;
         DB[12] = dpx * DPR;
         DB[13] = (H - dpy) * DPR;
         DB[14] = Rs * 0.19 * sz * DPR;
@@ -527,9 +522,9 @@ export function WebGLCanvas() {
 
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
-        if (!reduce) time += dt;
+        time += dt;
         if ((frameN++ & 7) === 0) pickShape();
-        m += (target - m) * (reduce ? 1 : 0.045);
+        m += (target - m) * 0.045;
 
         const heroK = Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
         const phone = window.innerWidth < 760;
