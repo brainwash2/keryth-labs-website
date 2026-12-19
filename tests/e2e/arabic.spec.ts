@@ -278,6 +278,8 @@ test('Arabic contact fields preserve RTL text and LTR email entry', async ({ pag
 
 test('Arabic language switching preserves contact preselection on desktop and mobile', async ({ page, isMobile }) => {
   await page.goto('/ar/contact?projectType=ecommerce&engagement=product', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 
   if (isMobile) {
     const menuButton = page.getByRole('button', { name: 'القائمة' });
@@ -308,7 +310,6 @@ test('Arabic skip link stays within the viewport while hidden and when focused',
   await skipLink.focus();
   await expect(skipLink).toBeInViewport();
 });
-
 
 test('Arabic typography, buttons and mixed-direction content preserve RTL layout', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
