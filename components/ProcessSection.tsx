@@ -64,7 +64,7 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
       </div>
 
       {/* Scroll-linked progress rail with one marker for each process step. */}
-      <div data-testid="process-progress-track" className="relative h-3 w-full" aria-hidden="true">
+      <div data-testid="process-progress-track" className="hidden md:block relative h-3 w-full" aria-hidden="true">
         <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[var(--line)]" />
         <div
           ref={barRef}

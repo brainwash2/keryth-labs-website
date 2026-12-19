@@ -282,21 +282,23 @@ footer {
   transition: transform 0.45s var(--ease);
 }
 
-.nav-links a:hover {
-  color: var(--accent-soft);
-}
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover {
+    color: var(--accent-soft);
+  }
 
-.nav-links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: right;
-}
+  .nav-links a:hover::after {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
 
-html[dir='rtl'] .nav-links a::after {
-  transform-origin: right;
-}
+  html[dir='rtl'] .nav-links a::after {
+    transform-origin: right;
+  }
 
-html[dir='rtl'] .nav-links a:hover::after {
-  transform-origin: left;
+  html[dir='rtl'] .nav-links a:hover::after {
+    transform-origin: left;
+  }
 }
 
 /* ---------- buttons ---------- */
@@ -388,12 +390,14 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: transform 0.55s var(--ease);
 }
 
-.k-btn-ghost:hover::after {
-  transform: translateY(0);
-}
+@media (hover: hover) and (pointer: fine) {
+  .k-btn-ghost:hover::after {
+    transform: translateY(0);
+  }
 
-.k-btn-ghost:hover {
-  color: var(--black);
+  .k-btn-ghost:hover {
+    color: var(--black);
+  }
 }
 
 .nav-cta-btn {
@@ -416,8 +420,10 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: filter 0.25s ease, transform 0.25s ease;
 }
 
-.nav-cta-btn:hover {
-  filter: brightness(1.12);
+@media (hover: hover) and (pointer: fine) {
+  .nav-cta-btn:hover {
+    filter: brightness(1.12);
+  }
 }
 
 .nav-cta-btn:active {
@@ -634,8 +640,10 @@ html[dir='rtl'] .nav-links a:hover::after {
   filter: grayscale(0.85) contrast(1.06) brightness(0.92);
 }
 
-.proj-media:hover img {
-  filter: grayscale(0) contrast(1) brightness(1);
+@media (hover: hover) and (pointer: fine) {
+  .proj-media:hover img {
+    filter: grayscale(0) contrast(1) brightness(1);
+  }
 }
 
 .proj-media::after {
@@ -649,8 +657,10 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: opacity 0.9s var(--ease);
 }
 
-.proj-media:hover::after {
-  opacity: 0;
+@media (hover: hover) and (pointer: fine) {
+  .proj-media:hover::after {
+    opacity: 0;
+  }
 }
 
 /* ---------- services sweep row ---------- */
@@ -683,16 +693,35 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: transform 0.55s var(--ease);
 }
 
-.svc-row:hover {
-  color: var(--black);
+.svc-row-arrow {
+  transition: color 0.3s ease, transform 0.3s var(--ease);
 }
 
-.svc-row:hover::before {
-  transform: scaleY(1);
+@media (hover: hover) and (pointer: fine) {
+  .svc-row:hover {
+    color: var(--black);
+  }
+
+  .svc-row:hover::before {
+    transform: scaleY(1);
+  }
+
+  .svc-row:hover .svc-desc {
+    color: #3a3936;
+  }
+
+  .svc-row:hover .svc-row-arrow {
+    color: var(--black);
+    transform: translateX(4px);
+  }
+
+  html[dir='rtl'] .svc-row:hover .svc-row-arrow {
+    transform: translateX(-4px);
+  }
 }
 
-.svc-row:hover .svc-desc {
-  color: #3a3936;
+.svc-row:active {
+  background-color: rgba(238, 236, 229, 0.06);
 }
 
 /* ---------- featured engagement card animated edge ---------- */

@@ -344,22 +344,61 @@ test('selected work category cards jump to the matching case studies', async ({ 
   await expect(page.locator('#project-01')).toBeVisible();
 });
 
-test('project cards link to localized case-study pages', async ({ page }) => {
+test('project cards expose one case-study link and one live-project action per card', async ({ page }) => {
   test.setTimeout(90_000);
   const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'];
+  const liveUrls = [
+    'https://radia-store.vercel.app/',
+    'https://abc-store-seven.vercel.app/',
+    'https://dzwire-news.vercel.app/',
+    'https://cryptobrainnews.vercel.app/',
+  ];
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const locale of ['en', 'fr'] as const) {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#work article')).toHaveCount(4);
+    const cards = page.locator('#work article[id^="project-"]');
+    await expect(cards).toHaveCount(4);
 
-    const links = page.locator('#work [data-testid="case-study-link"]');
-    await expect(links).toHaveCount(4);
-    const hrefs = await links.evaluateAll((elements) =>
-      elements.map((element) => (element as HTMLAnchorElement).getAttribute('href'))
-    );
-    expect(hrefs).toEqual(slugs.map((slug) => `/${locale}/work/${slug}`));
+    for (let index = 0; index < slugs.length; index += 1) {
+      const card = cards.nth(index);
+      const caseStudyLink = card.locator('[data-testid="case-study-link"]');
+      const liveProjectLink = card.locator('a[target="_blank"]');
+
+      await expect(caseStudyLink).toHaveCount(1);
+      await expect(caseStudyLink).toHaveAttribute('href', `/${locale}/work/${slugs[index]}`);
+      await expect(liveProjectLink).toHaveCount(1);
+      await expect(liveProjectLink).toHaveAttribute('href', liveUrls[index]);
+      await expect(card.locator('a')).toHaveCount(2);
+    }
   }
+});
+
+test('touch layouts do not retain hover-only service styling after a tap', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch hover behavior is only relevant to the mobile project.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const fineHover = await page.evaluate(() =>
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+  expect(fineHover).toBe(false);
+
+  const firstService = page.locator('#services .svc-row').first();
+  const readStyles = () =>
+    firstService.evaluate((element) => {
+      const arrow = element.querySelector<HTMLElement>('.svc-row-arrow');
+      return {
+        color: getComputedStyle(element).color,
+        sweep: getComputedStyle(element, '::before').transform,
+        arrowColor: arrow ? getComputedStyle(arrow).color : null,
+        arrowTransform: arrow ? getComputedStyle(arrow).transform : null,
+      };
+    });
+
+  const beforeTap = await readStyles();
+  await firstService.tap();
+  await expect.poll(readStyles).toEqual(beforeTap);
 });
 
 // The PR merge-ref run exercises these routes together with the latest main (Phase 1) changes.
@@ -426,11 +465,26 @@ test('case studies show distinct engineering workflows and verified technologies
   }
 });
 
-test('Process progress markers align to the four columns and all steps remain visible', async ({ page }) => {
+test('desktop process rail aligns to four columns while mobile process cards stack cleanly', async ({ page, isMobile }) => {
   await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
   const track = page.getByTestId('process-progress-track');
-  const markers = track.getByTestId('process-step-marker');
+  const steps = page.getByTestId('process-step');
+  await expect(steps).toHaveCount(4);
+  for (let index = 0; index < await steps.count(); index += 1) {
+    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
+  }
+
+  if (isMobile) {
+    await expect(track).toBeHidden();
+    const first = await steps.nth(0).boundingBox();
+    const second = await steps.nth(1).boundingBox();
+    if (!first || !second) throw new Error('Mobile process cards must be measurable.');
+    expect(second.y).toBeGreaterThanOrEqual(first.y + first.height - 1);
+    return;
+  }
+
   await expect(track).toBeVisible();
+  const markers = track.getByTestId('process-step-marker');
   await expect(markers).toHaveCount(4);
 
   const trackBox = await track.boundingBox();
@@ -440,16 +494,10 @@ test('Process progress markers align to the four columns and all steps remain vi
       return box.left + box.width / 2;
     })
   );
-  if (!trackBox) throw new Error('Process progress track must be measurable.');
+  if (!trackBox) throw new Error('Desktop process progress track must be measurable.');
   for (let index = 0; index < 4; index += 1) {
     const expected = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
     expect(Math.abs(centers[index] - expected)).toBeLessThanOrEqual(2);
-  }
-
-  const steps = page.getByTestId('process-step');
-  await expect(steps).toHaveCount(4);
-  for (let index = 0; index < await steps.count(); index += 1) {
-    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
   }
 });
 

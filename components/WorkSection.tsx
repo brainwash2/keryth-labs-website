@@ -91,13 +91,22 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   isEven ? 'lg:col-span-8 lg:col-start-5 lg:order-2' : 'lg:col-span-8 lg:col-start-1'
                 }`}
               >
-                <a
-                  href={project.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${project.ctaLabel} — ${project.title}`}
-                  className="absolute inset-0 z-[2]"
-                />
+                {caseStudy ? (
+                  <Link
+                    href={`/${dict.lang}/work/${caseStudy.slug}`}
+                    data-testid="case-study-link"
+                    aria-label={`${dict.work.caseStudyCta}: ${project.title}`}
+                    className="absolute inset-0 z-[2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-soft)]"
+                  />
+                ) : (
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${project.ctaLabel} — ${project.title}`}
+                    className="absolute inset-0 z-[2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-soft)]"
+                  />
+                )}
                 <Image
                   src={project.image}
                   alt={project.imageAlt}
@@ -105,7 +114,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   sizes="(max-width: 1024px) 100vw, 66vw"
                   referrerPolicy="no-referrer"
                   data-testid="project-media-image"
-                  className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top scale-[1.02] group-hover:scale-[1.04]'}
+                  className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top scale-[1.02]'}
                 />
               </div>
 
@@ -146,30 +155,18 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   {project.description}
                 </p>
 
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-[var(--silver)]">
-                  {project.capabilities.map((cap, capIdx) => (
-                    <span key={cap} className="inline-flex items-center gap-2">
-                      {capIdx > 0 && (
-                        <span aria-hidden="true" className="text-[var(--dim)]">
-                          ·
-                        </span>
-                      )}
-                      <span>{cap}</span>
-                    </span>
+                <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[12px] text-[var(--silver)]">
+                  {project.capabilities.map((capability) => (
+                    <li
+                      key={capability}
+                      className="rounded-full border border-[var(--line)] bg-white/[0.025] px-2.5 py-1 leading-[1.4]"
+                    >
+                      {capability}
+                    </li>
                   ))}
-                </div>
+                </ul>
 
                 <div className="mt-1 flex flex-wrap items-center gap-3">
-                  {caseStudy && (
-                    <Link
-                      href={`/${dict.lang}/work/${caseStudy.slug}`}
-                      data-testid="case-study-link"
-                      className="k-btn k-btn-ghost glass-surface"
-                    >
-                      <span>{dict.work.caseStudyCta}</span>
-                      <ArrowRight className="w-4 h-4" aria-hidden="true" />
-                    </Link>
-                  )}
                   <a
                     href={project.url}
                     target="_blank"
@@ -178,7 +175,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   >
                     <span>{project.ctaLabel}</span>
                     <ArrowUpRight
-                      className="w-4 h-4 text-white transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                      className="w-4 h-4 text-current"
                       aria-hidden="true"
                     />
                   </a>
