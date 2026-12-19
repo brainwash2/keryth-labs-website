@@ -139,6 +139,15 @@ test('work index exposes one case-study link and one live project link per card'
 });
 
 
+test('services marquee exposes one accessible copy and hides its visual duplicate', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const marquee = page.locator('.marquee-band');
+  await expect(marquee).toHaveAttribute('role', 'region');
+  await expect(marquee.locator('.mq-track > div')).toHaveCount(2);
+  await expect(marquee.locator('.mq-track > div[aria-hidden="true"]')).toHaveCount(1);
+  await expect(marquee.locator('.mq-track > div:not([aria-hidden])')).toHaveCount(1);
+});
+
 test('desktop hero actions align directly beneath the supporting copy', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
