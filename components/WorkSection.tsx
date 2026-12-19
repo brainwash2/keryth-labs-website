@@ -91,19 +91,11 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                   isEven ? 'lg:col-span-8 lg:col-start-5 lg:order-2' : 'lg:col-span-8 lg:col-start-1'
                 }`}
               >
-                {caseStudy ? (
+                {caseStudy && (
                   <Link
                     href={`/${dict.lang}/work/${caseStudy.slug}`}
                     data-testid="case-study-link"
                     aria-label={`${dict.work.caseStudyCta}: ${project.title}`}
-                    className="absolute inset-0 z-[2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-soft)]"
-                  />
-                ) : (
-                  <a
-                    href={project.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`${project.ctaLabel} — ${project.title}`}
                     className="absolute inset-0 z-[2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-soft)]"
                   />
                 )}
