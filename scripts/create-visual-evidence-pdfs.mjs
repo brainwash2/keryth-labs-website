@@ -142,17 +142,17 @@ async function buildPdf(files, { title, outputPath, landscape }) {
 }
 
 await mkdir(outputDir, { recursive: true });
-const pngs = await findJpegs(inputDir);
+const images = await findJpegs(inputDir);
 
 const desktopFiles = uniqueByFilename(
-  pngs.filter((file) => /(desktop-|laptop-|tablet-)/.test(basename(file)))
+  images.filter((file) => /(desktop-|laptop-|tablet-)/.test(basename(file)))
 );
 const mobileFiles = uniqueByFilename(
-  pngs.filter((file) => /(mobile-360|contact-email-unconfigured|contact-submission-success)/.test(basename(file)))
+  images.filter((file) => /(mobile-360|contact-email-unconfigured|contact-submission-success)/.test(basename(file)))
 );
 
 if (desktopFiles.length === 0 || mobileFiles.length === 0) {
-  throw new Error(`Expected desktop/tablet and mobile screenshots; found desktop=${desktopFiles.length}, mobile=${mobileFiles.length}, total JPEG=${pngs.length}.`);
+  throw new Error(`Expected desktop/tablet and mobile screenshots; found desktop=${desktopFiles.length}, mobile=${mobileFiles.length}, total JPEG=${images.length}.`);
 }
 
 const desktop = await buildPdf(desktopFiles, {
@@ -169,7 +169,7 @@ const mobile = await buildPdf(mobileFiles, {
 console.log(JSON.stringify({
   previewUrl,
   commitSha,
-  totalPngScreenshots: pngs.length,
+  totalJpegScreenshots: images.length,
   desktop,
   mobile,
 }, null, 2));
