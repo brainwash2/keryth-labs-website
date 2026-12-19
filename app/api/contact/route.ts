@@ -14,7 +14,14 @@ export const dynamic = 'force-dynamic';
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX = 4;
+const RATE_LIMIT_MAX_ENTRIES = 2_048;
+const RATE_LIMIT_PRUNE_INTERVAL_MS = 60 * 1000;
+
+// This in-memory limiter is bounded and applies only within one running
+// serverless instance. It is not a distributed abuse-control mechanism;
+// use a shared store or edge/WAF rate limiting for cross-instance protection.
 const requestWindows = new Map<string, { count: number; resetAt: number }>();
+let lastRequestWindowPruneAt = 0;
 
 const projectTypes = new Set<ProjectTypeKey>([
   'custom-software',
@@ -40,22 +47,38 @@ function getRateLimitKey(request: NextRequest): string {
   );
 }
 
+function pruneExpiredRequestWindows(now: number): void {
+  for (const [entryKey, entry] of requestWindows) {
+    if (entry.resetAt <= now) requestWindows.delete(entryKey);
+  }
+  lastRequestWindowPruneAt = now;
+}
+
 function isRateLimited(key: string): boolean {
   const now = Date.now();
   const current = requestWindows.get(key);
 
-  if (!current || current.resetAt <= now) {
-    requestWindows.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+  if (current && current.resetAt > now) {
+    if (current.count >= RATE_LIMIT_MAX) return true;
+    current.count += 1;
     return false;
   }
-  if (current.count >= RATE_LIMIT_MAX) return true;
-  current.count += 1;
 
-  if (requestWindows.size > 1000) {
-    for (const [entryKey, entry] of requestWindows) {
-      if (entry.resetAt <= now) requestWindows.delete(entryKey);
-    }
+  if (current) requestWindows.delete(key);
+
+  if (
+    now - lastRequestWindowPruneAt >= RATE_LIMIT_PRUNE_INTERVAL_MS ||
+    requestWindows.size >= RATE_LIMIT_MAX_ENTRIES
+  ) {
+    pruneExpiredRequestWindows(now);
   }
+
+  // Do not evict active clients' counters to make room for new identities.
+  // When the bounded table is full, fail closed for unseen/expired identities
+  // until an existing entry expires and is pruned.
+  if (requestWindows.size >= RATE_LIMIT_MAX_ENTRIES) return true;
+
+  requestWindows.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
   return false;
 }
 
