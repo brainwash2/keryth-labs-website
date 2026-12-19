@@ -40,7 +40,7 @@ export function FaqSection({ dict }: FaqSectionProps) {
                     onClick={() => setOpenIndex(isOpen ? null : idx)}
                     className="w-full py-[clamp(20px,2.4vw,30px)] flex items-center justify-between gap-6 text-start bg-transparent border-0 cursor-pointer group"
                   >
-                    <span className="flex items-baseline gap-5 min-w-0">
+                    <span className="flex flex-1 items-baseline gap-5 min-w-0">
                       <span className="font-mono-code text-[11px] tracking-[0.14em] text-[var(--accent-soft)] tabular-nums shrink-0">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
@@ -51,7 +51,15 @@ export function FaqSection({ dict }: FaqSectionProps) {
                             : 'text-[var(--ink)]/90 group-hover:text-[var(--accent-soft)]'
                         }`}
                       >
-                        {item.question}
+                        {dict.lang === 'ar' && item.question.includes('KERYTH LABS')
+                          ? item.question.split(/(KERYTH LABS)/).map((part, partIndex) =>
+                              part === 'KERYTH LABS' ? (
+                                <bdi key={partIndex} dir="ltr">KERYTH LABS</bdi>
+                              ) : (
+                                <span key={partIndex}>{part}</span>
+                              )
+                            )
+                          : item.question}
                       </span>
                     </span>
 

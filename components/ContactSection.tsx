@@ -231,7 +231,7 @@ export function ContactSection({
                 <Mail className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
                 <span className="text-[14px]">{dict.contact.emailLinkLabel}</span>
                 <span className="ms-auto break-all text-[13px] text-[var(--silver)] group-hover:text-[var(--ink)]">
-                  {BUSINESS_EMAIL}
+                  <bdi dir="ltr">{BUSINESS_EMAIL}</bdi>
                 </span>
               </a>
             )}
@@ -245,7 +245,7 @@ export function ContactSection({
                 <MessageCircle className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
                 <span className="text-[14px]">{dict.contact.whatsappLinkLabel}</span>
                 <span className="ms-auto text-[13px] text-[var(--silver)] group-hover:text-[var(--ink)]">
-                  {WHATSAPP_DISPLAY}
+                  <bdi dir="ltr" className="tabular-nums">{WHATSAPP_DISPLAY}</bdi>
                 </span>
               </a>
             )}
@@ -483,7 +483,7 @@ export function ContactSection({
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -505,7 +505,7 @@ export function ContactSection({
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
                   </div>
                 </div>
               </div>

@@ -89,7 +89,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                     : 'text-[var(--ink)]'
                 }`}
               >
-                {market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}
+                <bdi dir="auto">{market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}</bdi>
               </strong>
             </div>
 
@@ -151,9 +151,9 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
             data-testid="ecommerce-offer-price"
             className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-normal sm:whitespace-nowrap max-[400px]:text-[22px]"
           >
-            {market === 'algeria'
-              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من 150,000 DZD' : 'Quoted from 150,000 DZD')
-              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')}
+            <bdi dir="auto">{market === 'algeria'
+              ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من 150,000\u00A0DZD' : 'Quoted from 150,000 DZD')
+              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')}</bdi>
           </strong>
           <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
             <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : dict.lang === 'ar' ? 'لنتحدث عن متجرك' : 'Discuss your store'}</span>
@@ -179,7 +179,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
               >
                 <dt className="text-[var(--ink)] text-[15px]">{opt.term}</dt>
                 <dd className="m-0 text-[var(--accent-soft)] text-[14px] sm:text-end whitespace-nowrap">
-                  {market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}
+                  <bdi dir="auto">{market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}</bdi>
                 </dd>
               </div>
             ))}
