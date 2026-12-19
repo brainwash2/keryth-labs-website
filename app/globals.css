@@ -282,21 +282,23 @@ footer {
   transition: transform 0.45s var(--ease);
 }
 
-.nav-links a:hover {
-  color: var(--accent-soft);
-}
-
-.nav-links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: right;
-}
-
 html[dir='rtl'] .nav-links a::after {
   transform-origin: right;
 }
 
-html[dir='rtl'] .nav-links a:hover::after {
-  transform-origin: left;
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover {
+    color: var(--accent-soft);
+  }
+
+  .nav-links a:hover::after {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+
+  html[dir='rtl'] .nav-links a:hover::after {
+    transform-origin: left;
+  }
 }
 
 /* ---------- buttons ---------- */
@@ -388,12 +390,14 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: transform 0.55s var(--ease);
 }
 
-.k-btn-ghost:hover::after {
-  transform: translateY(0);
-}
+@media (hover: hover) and (pointer: fine) {
+  .k-btn-ghost:hover::after {
+    transform: translateY(0);
+  }
 
-.k-btn-ghost:hover {
-  color: var(--black);
+  .k-btn-ghost:hover {
+    color: var(--black);
+  }
 }
 
 .nav-cta-btn {
@@ -634,10 +638,6 @@ html[dir='rtl'] .nav-links a:hover::after {
   filter: grayscale(0.85) contrast(1.06) brightness(0.92);
 }
 
-.proj-media:hover img {
-  filter: grayscale(0) contrast(1) brightness(1);
-}
-
 .proj-media::after {
   content: "";
   position: absolute;
@@ -649,8 +649,22 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: opacity 0.9s var(--ease);
 }
 
-.proj-media:hover::after {
-  opacity: 0;
+.work-index-media-image {
+  transition: transform 0.7s var(--ease);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .proj-media:hover img {
+    filter: grayscale(0) contrast(1) brightness(1);
+  }
+
+  .proj-media:hover::after {
+    opacity: 0;
+  }
+
+  .work-index-media:hover .work-index-media-image {
+    transform: scale(1.025);
+  }
 }
 
 /* ---------- services sweep row ---------- */
@@ -683,16 +697,18 @@ html[dir='rtl'] .nav-links a:hover::after {
   transition: transform 0.55s var(--ease);
 }
 
-.svc-row:hover {
-  color: var(--black);
-}
+@media (hover: hover) and (pointer: fine) {
+  .svc-row:hover {
+    color: var(--black);
+  }
 
-.svc-row:hover::before {
-  transform: scaleY(1);
-}
+  .svc-row:hover::before {
+    transform: scaleY(1);
+  }
 
-.svc-row:hover .svc-desc {
-  color: #3a3936;
+  .svc-row:hover .svc-desc {
+    color: #3a3936;
+  }
 }
 
 /* ---------- featured engagement card animated edge ---------- */

@@ -355,6 +355,9 @@ test('project cards link to localized case-study pages', async ({ page }) => {
 
     const links = page.locator('#work [data-testid="case-study-link"]');
     await expect(links).toHaveCount(4);
+    for (const card of await page.locator('#work article').all()) {
+      await expect(card.getByRole('link')).toHaveCount(2);
+    }
     const hrefs = await links.evaluateAll((elements) =>
       elements.map((element) => (element as HTMLAnchorElement).getAttribute('href'))
     );
@@ -426,13 +429,26 @@ test('case studies show distinct engineering workflows and verified technologies
   }
 });
 
-test('Process progress markers align to the four columns and all steps remain visible', async ({ page }) => {
+test('Process progress rail matches the four-column layout and all steps remain visible', async ({ page }) => {
   await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
   const track = page.getByTestId('process-progress-track');
   const markers = track.getByTestId('process-step-marker');
+  const steps = page.getByTestId('process-step');
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+
+  await expect(steps).toHaveCount(4);
+  for (let index = 0; index < await steps.count(); index += 1) {
+    await expect(steps.nth(index)).toBeVisible();
+    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
+  }
+
+  if (viewportWidth < 1024) {
+    await expect(track).toBeHidden();
+    return;
+  }
+
   await expect(track).toBeVisible();
   await expect(markers).toHaveCount(4);
-
   const trackBox = await track.boundingBox();
   const centers = await markers.evaluateAll((elements) =>
     elements.map((element) => {
@@ -440,16 +456,10 @@ test('Process progress markers align to the four columns and all steps remain vi
       return box.left + box.width / 2;
     })
   );
-  if (!trackBox) throw new Error('Process progress track must be measurable.');
+  if (!trackBox) throw new Error('Desktop process progress track must be measurable.');
   for (let index = 0; index < 4; index += 1) {
     const expected = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
     expect(Math.abs(centers[index] - expected)).toBeLessThanOrEqual(2);
-  }
-
-  const steps = page.getByTestId('process-step');
-  await expect(steps).toHaveCount(4);
-  for (let index = 0; index < await steps.count(); index += 1) {
-    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
   }
 });
 
@@ -600,6 +610,14 @@ test('case-study links use a clear high-contrast action style', async ({ page })
 
   await expect(visitLink).toHaveClass(/k-btn-solid/);
   await expect(visitLink).toHaveAttribute('href', 'https://radia-store.vercel.app/');
+  const icon = visitLink.locator('svg');
+  await expect.poll(async () => {
+    const [buttonColor, iconColor] = await Promise.all([
+      visitLink.evaluate((element) => getComputedStyle(element).color),
+      icon.evaluate((element) => getComputedStyle(element).color),
+    ]);
+    return iconColor === buttonColor;
+  }).toBe(true);
 });
 
 test('French e-commerce offer keeps its localized price and call to action', async ({ page }) => {

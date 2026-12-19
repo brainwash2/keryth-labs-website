@@ -124,6 +124,7 @@ test('work index exposes all four case studies and live project links', async ({
     'href',
     '/en/work/radia-store'
   );
+  await expect(cards.first().getByRole('link')).toHaveCount(2);
   await expect(cards.nth(3).getByRole('link', { name: 'View prototype' })).toHaveAttribute(
     'href',
     'https://cryptobrainnews.vercel.app/'

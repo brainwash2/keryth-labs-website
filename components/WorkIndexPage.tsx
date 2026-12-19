@@ -48,7 +48,7 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                 <Link
                   href={`/${dict.lang}/work/${caseStudy.slug}`}
                   aria-label={`${dict.work.caseStudyCta}: ${project.title}`}
-                  className={`group relative block aspect-[16/10] overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)] min-w-0 lg:col-span-7 ${
+                  className={`group work-index-media relative block aspect-[16/10] overflow-hidden rounded-[var(--r-g)] border border-[var(--line-2)] bg-[var(--coal)] min-w-0 lg:col-span-7 ${
                     reversed ? 'lg:col-start-6 lg:order-2' : 'lg:col-start-1'
                   }`}
                 >
@@ -58,7 +58,7 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                     fill
                     sizes="(max-width: 1024px) 100vw, 64vw"
                     data-testid="project-media-image"
-                    className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top transition-transform duration-700 group-hover:scale-[1.025]'}
+                    className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top work-index-media-image'}
                   />
                   <span className="absolute bottom-4 start-4 rounded-full border border-white/20 bg-[rgba(23,25,29,0.82)] px-3 py-2 font-mono-code text-[10px] tracking-[0.12em] text-[var(--limestone)] backdrop-blur">
                     {project.num} / 04
@@ -86,21 +86,17 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                   <p className="mt-2 mb-0 font-mono-code text-[11px] uppercase tracking-[0.12em] text-[var(--gray)]">{project.kind}</p>
                 </div>
                 <p className="m-0 max-w-[58ch] text-[15px] leading-[1.7] text-[var(--silver)]">{project.description}</p>
-                <div className="flex flex-wrap gap-x-2 gap-y-1 text-[12px] leading-[1.6] text-[var(--silver)]">
-                  {project.capabilities.map((capability, capIndex) => (
-                    <span key={capability} className="inline-flex items-center gap-2">
-                      {capIndex > 0 && <span aria-hidden="true" className="text-[var(--dim)]">·</span>}
+                <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[12px] leading-[1.6] text-[var(--silver)]">
+                  {project.capabilities.map((capability) => (
+                    <li
+                      key={capability}
+                      className="rounded-full border border-[var(--line)] bg-white/[0.025] px-2.5 py-1 leading-tight"
+                    >
                       {capability}
-                    </span>
+                    </li>
                   ))}
-                </div>
+                </ul>
                 <div className="mt-1 flex flex-wrap items-center gap-3">
-                  {caseStudy && (
-                    <Link href={`/${dict.lang}/work/${caseStudy.slug}`} className="k-btn k-btn-ghost glass-surface">
-                      <span>{dict.work.caseStudyCta}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  )}
                   <a href={project.url} target="_blank" rel="noopener noreferrer" className="k-btn k-btn-solid">
                     <span>{project.ctaLabel}</span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
