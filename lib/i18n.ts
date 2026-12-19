@@ -195,6 +195,9 @@ export interface SiteDictionary {
       sendSuccessNotice: string;
       sendErrorNotice: string;
       sendSetupNotice: string;
+      sendRateLimitNotice: string;
+      sendPayloadTooLargeNotice: string;
+      sendValidationNotice: string;
       copyButton: string;
       copiedButton: string;
       downloadButton: string;
