@@ -1,5 +1,6 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -9,12 +10,17 @@ import type { SiteDictionary } from '@/lib/i18n';
 
 export function ServicesPageClient({ dict }: { dict: SiteDictionary }) {
   const router = useRouter();
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
   const selectService = (projectType: ProjectTypeKey) => {
     router.push(`/${dict.lang}/contact?projectType=${encodeURIComponent(projectType)}`);
   };
 
   return (
-    <>
+    <div data-testid="services-page-ready" data-ready={isHydrated ? 'true' : 'false'}>
       <ServicesSection dict={dict} headingLevel="h1" onSelectService={selectService} />
       <div className="wrap flex flex-wrap items-center justify-between gap-5 border-t border-[var(--line)] py-8">
         <p className="m-0 max-w-[48ch] text-[14px] leading-[1.65] text-[var(--silver)]">
@@ -29,6 +35,6 @@ export function ServicesPageClient({ dict }: { dict: SiteDictionary }) {
           <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
-    </>
+    </div>
   );
 }

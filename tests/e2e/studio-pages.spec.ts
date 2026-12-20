@@ -104,9 +104,30 @@ test('language switching preserves homepage section anchors', async ({ page, isM
 
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
-  await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
+  // The service rows use a client-side router handler. Wait for route scripts to load
+  // before clicking so this test measures navigation, not an early-hydration race.
+  await expect(page.getByTestId('services-page-ready')).toHaveAttribute('data-ready', 'true');
+  const ecommerceService = page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' });
+  await expect(ecommerceService).toBeVisible();
+  await ecommerceService.click();
   await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+});
+
+test('custom engineering enquiries default to undecided while explicit engagement queries are preserved', async ({ page }) => {
+  const projectTypes = ['custom-software', 'ai-engineering', 'automation', 'digital-product'];
+
+  for (const projectType of projectTypes) {
+    await page.goto(`/en/contact?projectType=${projectType}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#enquiry-project-type')).toHaveValue(projectType);
+    await expect(page.locator('#enquiry-engagement')).toHaveValue('undecided');
+  }
+
+  await page.goto('/en/contact?projectType=custom-software&engagement=product', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 });
 
 test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {

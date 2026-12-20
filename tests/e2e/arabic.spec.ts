@@ -278,6 +278,8 @@ test('Arabic contact fields preserve RTL text and LTR email entry', async ({ pag
 
 test('Arabic language switching preserves contact preselection on desktop and mobile', async ({ page, isMobile }) => {
   await page.goto('/ar/contact?projectType=ecommerce&engagement=product', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 
   if (isMobile) {
     const menuButton = page.getByRole('button', { name: 'القائمة' });
@@ -307,4 +309,63 @@ test('Arabic skip link stays within the viewport while hidden and when focused',
 
   await skipLink.focus();
   await expect(skipLink).toBeInViewport();
+});
+
+test('Arabic typography, buttons and mixed-direction content preserve RTL layout', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+
+  const typography = await page.evaluate(() => {
+    const label = document.querySelector<HTMLElement>('.studio-label');
+    const emphasis = document.querySelector<HTMLElement>('.h-hero em');
+    const faqButton = document.querySelector<HTMLElement>('#faq button');
+    const serviceTitle = document.querySelector<HTMLElement>('#services .svc-row > span');
+    const brand = document.querySelector<HTMLElement>('header a[aria-label="KERYTH LABS"] > span');
+    const progress = document.querySelector<HTMLElement>('#process [data-testid="process-progress-track"] > div:nth-child(2)');
+    const progressWidth = progress?.getBoundingClientRect().width ?? 0;
+    const progressOrigin = progress ? Number.parseFloat(getComputedStyle(progress).transformOrigin) : 0;
+
+    return {
+      labelLetterSpacing: label ? getComputedStyle(label).letterSpacing : null,
+      labelTextTransform: label ? getComputedStyle(label).textTransform : null,
+      emphasisFontStyle: emphasis ? getComputedStyle(emphasis).fontStyle : null,
+      faqTextAlign: faqButton ? getComputedStyle(faqButton).textAlign : null,
+      serviceTextAlign: serviceTitle ? getComputedStyle(serviceTitle).textAlign : null,
+      brandDirection: brand ? getComputedStyle(brand).direction : null,
+      progressOrigin,
+      progressWidth,
+    };
+  });
+
+  // Chromium serializes a zero letter-spacing reset as "normal".
+  expect(typography.labelLetterSpacing).toBe('normal');
+  expect(typography.labelTextTransform).toBe('none');
+  expect(typography.emphasisFontStyle).toBe('normal');
+  expect(typography.faqTextAlign).toBe('right');
+  expect(typography.serviceTextAlign).toBe('right');
+  expect(typography.brandDirection).toBe('ltr');
+  expect(typography.progressOrigin).toBeGreaterThan(typography.progressWidth * 0.9);
+
+  await expect(page.locator('#faq button bdi[dir="ltr"]')).toHaveCount(1);
+  await expect(page.locator('footer a[href^="mailto:"] bdi[dir="ltr"]')).toBeVisible();
+  await expect(page.locator('footer a[href^="https://wa.me/"] bdi[dir="ltr"]')).toBeVisible();
+  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toBeVisible();
+  const firstPackagePrice = page.locator('#engagement article strong bdi[dir="auto"]').first();
+  const rawPackagePrice = await firstPackagePrice.evaluate((element) => element.textContent ?? '');
+  expect(rawPackagePrice).toContain('\u00A0DZD');
+  await expect(page.locator('#engagement dl dd bdi[dir="auto"]').first()).toBeVisible();
+
+  await page.locator('#engagement').getByRole('button', { name: 'دولياً · USD' }).click();
+  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('$450');
+});
+
+test('Arabic FAQ isolates the Latin studio name from Arabic question punctuation', async ({ page }) => {
+  await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+  const firstQuestion = page.locator('#faq button').first();
+  const isolatedBrand = firstQuestion.locator('bdi[dir="ltr"]');
+
+  await expect(isolatedBrand).toHaveText('KERYTH LABS');
+  await expect(firstQuestion).toContainText('؟');
+  await expect(isolatedBrand).toHaveAttribute('dir', 'ltr');
 });

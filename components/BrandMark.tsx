@@ -1,6 +1,6 @@
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-3 whitespace-nowrap shrink-0">
+    <span dir="ltr" className="ltr-isolate inline-flex items-center gap-3 whitespace-nowrap shrink-0">
       <svg
         width="28"
         height="28"

@@ -40,7 +40,7 @@ export function HeroSection({ dict }: HeroSectionProps) {
         </span>
       </span>
       <ArrowUpRight
-        className="w-4 h-4 ms-auto sm:ms-1 shrink-0 text-[var(--accent-soft)] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+        className="w-4 h-4 ms-auto sm:ms-1 shrink-0 text-[var(--accent-soft)] transition-transform duration-300 ltr:group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5 group-hover:-translate-y-0.5"
         aria-hidden="true"
       />
     </a>

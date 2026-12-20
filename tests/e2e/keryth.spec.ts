@@ -536,9 +536,24 @@ test('e-commerce price keeps balanced card padding at narrow mobile width', asyn
 
 test('muted copy, form fields and footer wordmark meet contrast targets', async ({ page }) => {
   await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
+  // Contact now uses a Suspense boundary for static rendering; wait for the real form
+  // rather than measuring the loading fallback before the client component hydrates.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
   const measured = await page.evaluate(() => {
     const parse = (value: string) => {
-      const channels = (value.match(/[0-9.]+/g) ?? []).map(Number);
+      // Chromium can serialize computed colors as color(srgb ...), where
+      // channel values are normalized floats rather than 0–255 integers.
+      const srgb = value.match(
+        /color\(\s*srgb\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)\s+([-+]?\d*\.?\d+)(?:\s*\/\s*([-+]?\d*\.?\d+))?\s*\)/i
+      );
+      if (srgb) {
+        return {
+          rgb: [Number(srgb[1]), Number(srgb[2]), Number(srgb[3])].map((channel) => channel * 255),
+          alpha: srgb[4] === undefined ? 1 : Number(srgb[4]),
+        };
+      }
+
+      const channels = (value.match(/[-+]?\d*\.?\d+/g) ?? []).map(Number);
       return {
         rgb: channels.slice(0, 3),
         alpha: channels.length > 3 ? channels[3] : 1,
