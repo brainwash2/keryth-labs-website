@@ -125,7 +125,9 @@ test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
 });
 
 test('work index exposes one case-study link and one live project link per card', async ({ page }) => {
-  await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
+  // This test checks link semantics, not entrance-animation geometry.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/work', { waitUntil: 'networkidle' });
   const cards = page.locator('#work article');
   await expect(cards).toHaveCount(4);
 

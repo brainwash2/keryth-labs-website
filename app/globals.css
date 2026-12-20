@@ -551,6 +551,11 @@ footer {
   will-change: transform;
 }
 
+.mq-group {
+  display: flex;
+  flex: 0 0 auto;
+}
+
 .mq-item {
   display: flex;
   align-items: center;

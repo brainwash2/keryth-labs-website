@@ -18,6 +18,8 @@ export function Navbar({ dict }: NavbarProps) {
   const menuButtonRef = useRef<HTMLButtonElement | null>(null);
   const drawerRef = useRef<HTMLDivElement | null>(null);
   const hadOpenMenu = useRef(false);
+  const closedByNavigation = useRef(false);
+  const restoreFocusAfterClose = useRef(true);
   const enHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/en');
   const frHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/fr');
   const arHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/ar');
@@ -45,23 +47,36 @@ export function Navbar({ dict }: NavbarProps) {
   }, [menuOpen]);
 
   useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const background = Array.from(document.querySelectorAll<HTMLElement>('main, footer'));
+    const previousInert = background.map((element) => element.inert);
+
     document.documentElement.classList.toggle('menu-open', menuOpen);
     document.body.style.overflow = menuOpen ? 'hidden' : '';
+    background.forEach((element) => {
+      element.inert = menuOpen;
+    });
+
     return () => {
       document.documentElement.classList.remove('menu-open');
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
+      background.forEach((element, index) => {
+        element.inert = previousInert[index];
+      });
     };
   }, [menuOpen]);
 
   useEffect(() => {
     if (menuOpen) {
       hadOpenMenu.current = true;
-      drawerRef.current
-        ?.querySelector<HTMLElement>('a[href], button:not([disabled])')
-        ?.focus();
+      drawerRef.current?.querySelector<HTMLElement>('[data-drawer-close]')?.focus();
     } else if (hadOpenMenu.current) {
-      menuButtonRef.current?.focus();
+      if (!closedByNavigation.current && restoreFocusAfterClose.current) {
+        menuButtonRef.current?.focus({ preventScroll: true });
+      }
       hadOpenMenu.current = false;
+      closedByNavigation.current = false;
+      restoreFocusAfterClose.current = true;
     }
   }, [menuOpen]);
 
@@ -83,14 +98,15 @@ export function Navbar({ dict }: NavbarProps) {
         event.preventDefault();
         return;
       }
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (event.shiftKey && document.activeElement === first) {
+
+      const activeIndex = focusable.indexOf(document.activeElement as HTMLElement);
+      const lastIndex = focusable.length - 1;
+      if (event.shiftKey && activeIndex <= 0) {
         event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
+        focusable[lastIndex].focus();
+      } else if (!event.shiftKey && (activeIndex === -1 || activeIndex === lastIndex)) {
         event.preventDefault();
-        first.focus();
+        focusable[0].focus();
       }
     };
 
@@ -98,7 +114,11 @@ export function Navbar({ dict }: NavbarProps) {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [menuOpen]);
 
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = (navigating = false, restoreFocus = true) => {
+    closedByNavigation.current = navigating;
+    restoreFocusAfterClose.current = restoreFocus;
+    setMenuOpen(false);
+  };
 
   const handleLocaleSwitch = (
     event: MouseEvent<HTMLAnchorElement>,
@@ -114,7 +134,7 @@ export function Navbar({ dict }: NavbarProps) {
     ) return;
 
     event.preventDefault();
-    closeMenu();
+    closeMenu(true);
     router.push(`${targetPath}${window.location.search}${window.location.hash}`);
   };
 
@@ -122,6 +142,8 @@ export function Navbar({ dict }: NavbarProps) {
     <>
       <header
         id="nav"
+        inert={menuOpen}
+        aria-hidden={menuOpen}
         className={`site-nav wrap ${scrolled ? 'scrolled' : ''} ${
           hidden && !menuOpen ? '-translate-y-full' : 'translate-y-0'
         }`}
@@ -175,11 +197,11 @@ export function Navbar({ dict }: NavbarProps) {
           onClick={() => setMenuOpen((previous) => !previous)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu-drawer"
-          aria-label={menuOpen ? dict.nav.close : dict.nav.menu}
-          className="mobile-menu-trigger hidden ms-auto min-h-11 items-center gap-2.5 px-3 rounded-lg text-[13px] font-medium text-[var(--ink)] bg-transparent hover:bg-white/[0.045] transition-colors cursor-pointer whitespace-nowrap shrink-0"
+          aria-label={dict.nav.menu}
+          className={`mobile-menu-trigger hidden ms-auto min-h-11 items-center gap-2.5 px-3 rounded-lg text-[13px] font-medium text-[var(--ink)] bg-transparent hover:bg-white/[0.045] transition-colors cursor-pointer whitespace-nowrap shrink-0 ${menuOpen ? 'invisible pointer-events-none' : ''}`}
         >
-          <span>{menuOpen ? dict.nav.close : dict.nav.menu}</span>
-          {menuOpen ? <X className="w-4 h-4" aria-hidden="true" /> : <Menu className="w-4 h-4" aria-hidden="true" />}
+          <span>{dict.nav.menu}</span>
+          <Menu className="w-4 h-4" aria-hidden="true" />
         </button>
       </header>
 
@@ -193,12 +215,23 @@ export function Navbar({ dict }: NavbarProps) {
         inert={!menuOpen}
         className={`mobile-menu-drawer ${menuOpen ? 'open' : ''}`}
       >
+        <div className="flex justify-end">
+          <button
+            type="button"
+            data-drawer-close
+            onClick={(event) => closeMenu(false, event.detail === 0)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-[13px] font-medium text-[var(--ink)] transition-colors hover:bg-white/[0.06]"
+          >
+            <span>{dict.nav.close}</span>
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
         <nav aria-label={dict.nav.mainLabel} className="flex flex-col mt-2">
           {navItems.map((item, index) => (
             <Link
               key={item.href}
               href={item.href}
-              onClick={closeMenu}
+              onClick={() => closeMenu(true)}
               aria-current={pathname === item.href ? 'page' : undefined}
               style={{ transitionDelay: menuOpen ? `${index * 45}ms` : '0ms' }}
               className={`font-display text-[clamp(34px,9.5vw,56px)] leading-[1.16] py-2 border-b border-[var(--line)] flex items-baseline justify-between transition-transform duration-700 ${menuOpen ? 'translate-y-0 opacity-100' : 'translate-y-4 opacity-0'}`}
@@ -215,7 +248,7 @@ export function Navbar({ dict }: NavbarProps) {
             <Link href={frHref} hrefLang="fr" lang="fr" onClick={(event) => handleLocaleSwitch(event, frHref)} aria-current={dict.lang === 'fr' ? 'page' : undefined} className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${dict.lang === 'fr' ? 'text-[var(--black)] bg-[var(--accent)]' : 'text-[var(--silver)]'}`}>Français</Link>
             <Link href={arHref} hrefLang="ar" lang="ar" onClick={(event) => handleLocaleSwitch(event, arHref)} aria-current={dict.lang === 'ar' ? 'page' : undefined} className={`relative z-[2] text-xs px-3.5 py-2 rounded-full leading-none transition-colors ${dict.lang === 'ar' ? 'text-[var(--black)] bg-[var(--accent)]' : 'text-[var(--silver)]'}`}>العربية</Link>
           </nav>
-          <Link href={`/${dict.lang}/contact`} onClick={closeMenu} className="k-btn k-btn-solid w-full">
+          <Link href={`/${dict.lang}/contact`} onClick={() => closeMenu(true)} className="k-btn k-btn-solid w-full">
             <span>{dict.nav.cta}</span><ArrowRight className="w-4 h-4" aria-hidden="true" />
           </Link>
         </div>

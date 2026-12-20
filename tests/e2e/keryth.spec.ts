@@ -245,6 +245,49 @@ test('mobile layout has no document-level horizontal overflow', async ({ page, i
 });
 
 
+test('contact API rate limit allows four attempts and rejects the fifth for one client', async ({ request }, testInfo) => {
+  const identity = `${testInfo.project.name}:${testInfo.testId}:${testInfo.retry}:${testInfo.workerIndex}`;
+  const hash = [...identity].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 7);
+  const ip = `198.51.100.${1 + (hash % 254)}`;
+  const payload = {
+    name: 'Test Client',
+    email: 'client@example.com',
+    company: '',
+    projectType: 'invalid-project-type',
+    engagementModel: 'invalid-model',
+    message: 'This request is deliberately invalid and must not send an email.',
+    consent: true,
+    lang: 'en',
+  };
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const response = await request.post('/api/contact', {
+      headers: { 'x-real-ip': ip },
+      data: payload,
+    });
+    expect(response.status()).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
+  }
+
+  const limited = await request.post('/api/contact', {
+    headers: { 'x-real-ip': ip },
+    data: payload,
+  });
+  expect(limited.status()).toBe(429);
+  await expect(limited.json()).resolves.toMatchObject({ code: 'rate_limited' });
+});
+
+test('site responses include baseline security headers', async ({ request }) => {
+  const response = await request.get('/en');
+  expect(response.ok()).toBe(true);
+  expect(response.headers()).toMatchObject({
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'DENY',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  });
+});
+
 test('contact API rejects invalid project and engagement values', async ({ request }) => {
   const response = await request.post('/api/contact', {
     headers: { 'x-real-ip': '198.51.100.10' },
@@ -477,13 +520,11 @@ test('desktop process rail aligns to four columns while mobile process cards sta
 
   if (viewportWidth < 1024) {
     await expect(track).toBeHidden();
-    if (isMobile) {
-      const columnCount = await steps.first().evaluate((element) => {
-        const grid = element.parentElement;
-        return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
-      });
-      expect(columnCount).toBe(1);
-    }
+    const columnCount = await steps.first().evaluate((element) => {
+      const grid = element.parentElement;
+      return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+    });
+    expect(columnCount).toBe(viewportWidth < 768 ? 1 : 2);
     return;
   }
 
@@ -521,8 +562,7 @@ test('tablet process cards use two columns without a four-marker progress rail',
   });
   expect(columnCount).toBe(2);
 
-  // The computed two-column grid above is the responsive layout contract.
-  // Avoid measuring cards while their Motion entrance transforms are settling.
+// The computed two-column grid is the responsive layout contract; avoid measuring in-flight Motion transforms.
 });
 
 
@@ -608,6 +648,12 @@ test('e-commerce price keeps balanced card padding at narrow mobile width', asyn
 
 test('muted copy, form fields and footer wordmark meet contrast targets', async ({ page }) => {
   await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
   // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
   await expect(page.locator('#enquiry-name')).toBeVisible();
   // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
@@ -714,28 +760,100 @@ test('mobile menu trigger is a simple control with a 44px touch target', async (
   expect(bounds.width).toBeGreaterThanOrEqual(44);
 });
 
-test('mobile navigation traps keyboard focus and restores it after Escape', async ({ page, isMobile }) => {
+test('mobile navigation traps focus inside the dialog and restores it after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  // The accessible name intentionally changes from "Menu" to "Close" after opening;
-  // keep a stable locator for state and focus assertions.
+
   const menuButton = page.locator('#nav .mobile-menu-trigger');
   const drawer = page.getByRole('dialog', { name: 'Main navigation' });
   await expect(menuButton).toHaveAccessibleName('Menu');
   await menuButton.click();
   await expect(drawer).toBeVisible();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(menuButton).toHaveAccessibleName('Close');
-  const firstLink = drawer.getByRole('link', { name: 'Work' });
-  await expect(firstLink).toBeFocused();
+  await expect(menuButton).toBeHidden();
+
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  const lastAction = drawer.getByRole('link', { name: 'Start a project' });
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Shift+Tab');
-  await expect(drawer.getByRole('link', { name: 'Start a project' })).toBeFocused();
+  await expect(lastAction).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(firstLink).toBeFocused();
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toHaveAccessibleName('Menu');
   await expect(menuButton).toBeFocused();
+});
+
+test('WebGL background follows reduced-motion changes while the page is open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const canvas = page.locator('#gl');
+  const supportsWebGL = await canvas.evaluate((element) =>
+    Boolean((element as HTMLCanvasElement).getContext('webgl'))
+  );
+  test.skip(!supportsWebGL, 'This browser context does not provide WebGL.');
+
+  await expect(canvas).toHaveClass(/on/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(canvas).not.toHaveClass(/on/);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(canvas).toHaveClass(/on/);
+});
+
+test('touch-closing the mobile drawer does not force focus onto the menu trigger', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch focus behavior is specific to mobile navigation.');
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const menuButton = page.locator('#nav .mobile-menu-trigger');
+  await menuButton.tap();
+  const drawer = page.getByRole('dialog', { name: 'Main navigation' });
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  await expect(closeButton).toBeFocused();
+
+  await closeButton.tap();
+  await expect(drawer).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).not.toBeFocused();
+  expect(await menuButton.evaluate((element) => element.matches(':focus-visible'))).toBe(false);
+});
+
+
+test('services marquee exposes one accessible copy and stops when reduced motion is enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const track = page.locator('.mq-track');
+  const initialState = await track.evaluate((element) => {
+    const groups = Array.from(element.querySelectorAll<HTMLElement>('.mq-group'));
+    return {
+      groupCount: groups.length,
+      accessibleGroupHidden: groups[0]?.getAttribute('aria-hidden'),
+      duplicateGroupHidden: groups[1]?.getAttribute('aria-hidden'),
+      accessibleItemCount: groups[0]?.querySelectorAll('.mq-item').length ?? 0,
+    };
+  });
+  expect(initialState).toEqual({
+    groupCount: 2,
+    accessibleGroupHidden: null,
+    duplicateGroupHidden: 'true',
+    accessibleItemCount: 5,
+  });
+  await page.locator('.marquee-band').evaluate((element) => {
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top - window.innerHeight * 0.6), behavior: 'instant' });
+  });
+  await expect.poll(() => track.evaluate((element) => element.style.transform)).not.toBe('');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const stoppedTransform = await track.evaluate((element) => element.style.transform);
+  await page.waitForTimeout(160);
+  await expect.poll(() => track.evaluate((element) => element.style.transform)).toBe(stoppedTransform);
 });
 
 test('WebGL background follows reduced-motion changes while the page is open', async ({ page }) => {
@@ -820,47 +938,4 @@ test('CryptoBrainNews title fits the standalone Work index at 360px in both loca
     expect(titleBox.x).toBeGreaterThanOrEqual(articleBox.x - 1);
     expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(articleBox.x + articleBox.width + 1);
   }
-});
-
-test('contact API rate limit allows four attempts and rejects the fifth for one client', async ({ request }, testInfo) => {
-  const identity = `${testInfo.project.name}:${testInfo.testId}:${testInfo.retry}:${testInfo.workerIndex}`;
-  const hash = [...identity].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 7);
-  const ip = `198.51.100.${1 + (hash % 254)}`;
-  const payload = {
-    name: 'Test Client',
-    email: 'client@example.com',
-    company: '',
-    projectType: 'invalid-project-type',
-    engagementModel: 'invalid-model',
-    message: 'This request is deliberately invalid and must not send an email.',
-    consent: true,
-    lang: 'en',
-  };
-
-  for (let attempt = 0; attempt < 4; attempt += 1) {
-    const response = await request.post('/api/contact', {
-      headers: { 'x-real-ip': ip },
-      data: payload,
-    });
-    expect(response.status()).toBe(400);
-    await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
-  }
-
-  const limited = await request.post('/api/contact', {
-    headers: { 'x-real-ip': ip },
-    data: payload,
-  });
-  expect(limited.status()).toBe(429);
-  await expect(limited.json()).resolves.toMatchObject({ code: 'rate_limited' });
-});
-
-test('site responses include baseline security headers', async ({ request }) => {
-  const response = await request.get('/en');
-  expect(response.ok()).toBe(true);
-  expect(response.headers()).toMatchObject({
-    'x-content-type-options': 'nosniff',
-    'referrer-policy': 'strict-origin-when-cross-origin',
-    'x-frame-options': 'DENY',
-    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
-  });
 });
