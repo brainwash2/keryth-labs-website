@@ -648,6 +648,8 @@ test('e-commerce price keeps balanced card padding at narrow mobile width', asyn
 
 test('muted copy, form fields and footer wordmark meet contrast targets', async ({ page }) => {
   await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
   const measured = await page.evaluate(() => {
     const parse = (value: string) => {
       // Chromium can serialize computed colors as color(srgb ...), where
