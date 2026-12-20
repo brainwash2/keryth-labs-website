@@ -104,30 +104,15 @@ test('language switching preserves homepage section anchors', async ({ page, isM
 
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
-  // The service rows use a client-side router handler. Wait for route scripts to load
-  // before clicking so this test measures navigation, not an early-hydration race.
+  // Wait for the service page's client interaction layer to finish hydration.
   await expect(page.getByTestId('services-page-ready')).toHaveAttribute('data-ready', 'true');
-  const ecommerceService = page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' });
+  const ecommerceService = page.locator('#services .svc-row').filter({
+    hasText: 'E-commerce development',
+  });
   await expect(ecommerceService).toBeVisible();
   await ecommerceService.click();
   await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
-});
-
-test('custom engineering enquiries default to undecided while explicit engagement queries are preserved', async ({ page }) => {
-  const projectTypes = ['custom-software', 'ai-engineering', 'automation', 'digital-product'];
-
-  for (const projectType of projectTypes) {
-    await page.goto(`/en/contact?projectType=${projectType}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#enquiry-project-type')).toHaveValue(projectType);
-    await expect(page.locator('#enquiry-engagement')).toHaveValue('undecided');
-  }
-
-  await page.goto('/en/contact?projectType=custom-software&engagement=product', {
-    waitUntil: 'domcontentloaded',
-  });
-  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
-  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 });
 
 test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
@@ -137,10 +122,11 @@ test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
 });
 
-test('work index exposes all four case studies and live project links', async ({ page }) => {
+test('work index exposes one case-study link and one live project link per card', async ({ page }) => {
   await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
   const cards = page.locator('#work article');
   await expect(cards).toHaveCount(4);
+
   await expect(cards.first().getByRole('link', { name: 'Read case study: RADIA STORE' })).toHaveAttribute(
     'href',
     '/en/work/radia-store'
@@ -149,6 +135,13 @@ test('work index exposes all four case studies and live project links', async ({
     'href',
     'https://cryptobrainnews.vercel.app/'
   );
+
+  for (let index = 0; index < await cards.count(); index += 1) {
+    const card = cards.nth(index);
+    await expect(card.locator('[data-testid="case-study-link"]')).toHaveCount(1);
+    await expect(card.locator('a[target="_blank"]')).toHaveCount(1);
+    await expect(card.locator('a')).toHaveCount(2);
+  }
 });
 
 
@@ -273,4 +266,20 @@ test('homepage publishes the generated KERYTH LABS social-card image', async ({ 
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /opengraph-image/);
+});
+
+test('custom engineering enquiries default to undecided while explicit engagement queries are preserved', async ({ page }) => {
+  const projectTypes = ['custom-software', 'ai-engineering', 'automation', 'digital-product'];
+
+  for (const projectType of projectTypes) {
+    await page.goto(`/en/contact?projectType=${projectType}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#enquiry-project-type')).toHaveValue(projectType);
+    await expect(page.locator('#enquiry-engagement')).toHaveValue('undecided');
+  }
+
+  await page.goto('/en/contact?projectType=custom-software&engagement=product', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 });
