@@ -15,11 +15,6 @@ export function ServicesPageClient({ dict }: { dict: SiteDictionary }) {
   useEffect(() => {
     setIsHydrated(true);
   }, []);
-  const [isHydrated, setIsHydrated] = useState(false);
-
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
   const selectService = (projectType: ProjectTypeKey) => {
     router.push(`/${dict.lang}/contact?projectType=${encodeURIComponent(projectType)}`);
   };
