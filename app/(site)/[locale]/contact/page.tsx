@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ContactPageClient } from '@/components/ContactPageClient';
 import { StudioPageShell } from '@/components/StudioPageShell';
 import { getDictionary } from '@/lib/i18n';
-import { SITE_URL } from '@/lib/site';
+import { buildLocalizedMetadata } from '@/lib/metadata';
 
 interface ContactRouteProps {
   params: Promise<{ locale: string }>;
@@ -17,19 +17,12 @@ export async function generateMetadata({ params }: ContactRouteProps): Promise<M
   const dict = getDictionary(locale);
   const title = locale === 'fr' ? 'Démarrer un projet' : locale === 'ar' ? 'ابدأ مشروعاً' : 'Start a project';
 
-  return {
-    metadataBase: SITE_URL,
+  return buildLocalizedMetadata({
+    locale,
+    routePath: '/contact',
     title: `${title} — KERYTH LABS`,
     description: dict.contact.intro,
-    alternates: {
-      canonical: `/${locale}/contact`,
-      languages: {
-        en: '/en/contact',
-        fr: '/fr/contact',
-        ar: '/ar/contact',
-      },
-    },
-  };
+  });
 }
 
 function ContactPageFallback({ locale }: { locale: string }) {

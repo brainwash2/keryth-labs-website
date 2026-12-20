@@ -116,6 +116,7 @@ test('service selection preselects the enquiry on the standalone contact page', 
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
 });
 
+
 test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
   await page.goto('/fr/pricing', { waitUntil: 'domcontentloaded' });
   await page.getByTestId('ecommerce-offer').getByRole('button', { name: 'Parlons de votre boutique' }).click();
@@ -225,6 +226,9 @@ test('sitemap and robots expose the localized routes and production canonical ho
     expect(sitemapXml).toContain(`https://keryth-labs-website.vercel.app${route}`);
   }
 
+  expect(sitemapXml).toContain('hreflang="x-default"');
+  expect(sitemapXml).toContain('https://keryth-labs-website.vercel.app/en/work');
+
   const robotsResponse = await page.request.get('/robots.txt');
   expect(robotsResponse.status()).toBe(200);
   const robotsText = await robotsResponse.text();
@@ -232,31 +236,58 @@ test('sitemap and robots expose the localized routes and production canonical ho
 });
 
 
-test('localized pages and case studies publish canonical and language-alternate metadata', async ({ page }) => {
-  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+test('localized routes publish localized social metadata, canonicals and x-default alternates', async ({ page }) => {
+  await page.goto('/ar/pricing', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://keryth-labs-website.vercel.app/fr'
+    'https://keryth-labs-website.vercel.app/ar/pricing'
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'الأسعار والباقات — KERYTH LABS'
+  );
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    'الأسعار والباقات — KERYTH LABS'
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ar_DZ');
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/pricing'
   );
 
   await page.goto('/fr/work', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    'href',
-    'https://keryth-labs-website.vercel.app/fr/work'
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'Réalisations — KERYTH LABS'
   );
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    'Réalisations — KERYTH LABS'
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'fr_FR');
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
     'https://keryth-labs-website.vercel.app/en/work'
   );
 
-  await page.goto('/en/work/radia-store', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+  await page.goto('/ar/work/abc-store', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'ABC STORE — KERYTH LABS'
+  );
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    'ABC STORE — KERYTH LABS'
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ar_DZ');
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
-    'https://keryth-labs-website.vercel.app/en/work/radia-store'
+    'https://keryth-labs-website.vercel.app/en/work/abc-store'
   );
 
   await page.goto('/fr/legal', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
     'https://keryth-labs-website.vercel.app/en/legal'
   );

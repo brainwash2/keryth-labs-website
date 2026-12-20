@@ -9,7 +9,12 @@ import '@fontsource-variable/plus-jakarta-sans/wght.css';
 import '../../globals.css';
 import { SITE_URL } from '@/lib/site';
 
-const arabicFont = Noto_Sans_Arabic({ subsets: ['arabic', 'latin'], display: 'swap', variable: '--font-arabic' });
+const arabicFont = Noto_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  display: 'swap',
+  preload: false,
+  variable: '--font-arabic',
+});
 
 export const metadata: Metadata = {
   metadataBase: SITE_URL,

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { SITE_URL } from '@/lib/site';
+import { buildLocalizedMetadata } from '@/lib/metadata';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -14,15 +14,12 @@ export async function generateMetadata({ params }: LegalPageProps): Promise<Meta
   const { locale } = await params;
   if (locale !== 'en' && locale !== 'fr' && locale !== 'ar') return {};
   const dict = getDictionary(locale);
-  return {
-    metadataBase: SITE_URL,
+  return buildLocalizedMetadata({
+    locale,
+    routePath: '/legal',
     title: `${dict.legalPages.legalTitle} — KERYTH LABS`,
     description: dict.meta.description,
-    alternates: {
-      canonical: `/${locale}/legal`,
-      languages: { en: '/en/legal', fr: '/fr/legal', ar: '/ar/legal' },
-    },
-  };
+  });
 }
 
 export default async function LegalNoticePage({ params }: LegalPageProps) {
