@@ -1,16 +1,34 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useSyncExternalStore } from 'react';
+
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
+
+function subscribeToMotionPreference(onChange: () => void) {
+  const mediaQuery = window.matchMedia(REDUCED_MOTION_QUERY);
+  mediaQuery.addEventListener('change', onChange);
+  return () => mediaQuery.removeEventListener('change', onChange);
+}
+
+function getMotionPreferenceSnapshot() {
+  return !window.matchMedia(REDUCED_MOTION_QUERY).matches;
+}
+
+function getServerMotionPreferenceSnapshot() {
+  return false;
+}
 
 export function WebGLCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const motionAllowed = useSyncExternalStore(
+    subscribeToMotionPreference,
+    getMotionPreferenceSnapshot,
+    getServerMotionPreferenceSnapshot
+  );
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
+    if (!canvas || !motionAllowed) return;
     let gl: WebGLRenderingContext | null = null;
     try {
       gl = canvas.getContext('webgl', {
@@ -39,10 +57,51 @@ export function WebGLCanvas() {
 
     let rafId = 0;
     let disposed = false;
+    const buffers: WebGLBuffer[] = [];
+    const shaders: WebGLShader[] = [];
+    const programs: WebGLProgram[] = [];
+    const textures: WebGLTexture[] = [];
+    const framebuffers: WebGLFramebuffer[] = [];
+    let resizeHandler: (() => void) | null = null;
+    let pointerMoveHandler: ((event: PointerEvent) => void) | null = null;
+    let pointerLeaveHandler: (() => void) | null = null;
+    let visibilityChangeHandler: (() => void) | null = null;
+
+    const cleanup = () => {
+      if (disposed) return;
+      disposed = true;
+
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+
+      if (resizeHandler) window.removeEventListener('resize', resizeHandler);
+      if (pointerMoveHandler) window.removeEventListener('pointermove', pointerMoveHandler);
+      if (pointerLeaveHandler) document.removeEventListener('pointerleave', pointerLeaveHandler);
+      if (visibilityChangeHandler) document.removeEventListener('visibilitychange', visibilityChangeHandler);
+
+      if (gl) {
+        // Unbind first so deleted objects are not left as active WebGL state.
+        gl.bindBuffer(gl.ARRAY_BUFFER, null);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+        gl.useProgram(null);
+
+        for (const buffer of buffers) gl.deleteBuffer(buffer);
+        for (const framebuffer of framebuffers) gl.deleteFramebuffer(framebuffer);
+        for (const texture of textures) gl.deleteTexture(texture);
+        for (const program of programs) gl.deleteProgram(program);
+        for (const shader of shaders) gl.deleteShader(shader);
+      }
+
+      canvas.classList.remove('on');
+    };
 
     try {
       const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-      const N = isSoftwareGl ? 3600 : small ? 10000 : 18000;
+      // Keep the particle field expressive while scaling the frame budget for smaller screens and software GPUs.
+      const N = isSoftwareGl ? 2800 : small ? 6500 : 14000;
+      const minimumFrameInterval = isSoftwareGl ? 48 : small ? 1000 / 30 : 1000 / 48;
 
       const S = new Float32Array(N * 3);
       const T = new Float32Array(N * 3);
@@ -127,6 +186,7 @@ export function WebGLCanvas() {
       const compileShader = (type: number, src: string) => {
         const shader = gl!.createShader(type);
         if (!shader) throw new Error('Shader creation failed');
+        shaders.push(shader);
         gl!.shaderSource(shader, src);
         gl!.compileShader(shader);
         if (!gl!.getShaderParameter(shader, gl!.COMPILE_STATUS)) {
@@ -135,7 +195,9 @@ export function WebGLCanvas() {
         return shader;
       };
 
-      const prog = gl.createProgram()!;
+      const prog = gl.createProgram();
+      if (!prog) throw new Error('Program creation failed');
+      programs.push(prog);
       gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, VS));
       gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, FS));
       gl.linkProgram(prog);
@@ -146,6 +208,8 @@ export function WebGLCanvas() {
 
       const bindAttr = (name: string, data: Float32Array, size: number, usage?: number) => {
         const b = gl!.createBuffer();
+        if (!b) throw new Error(`Buffer creation failed for ${name}`);
+        buffers.push(b);
         gl!.bindBuffer(gl!.ARRAY_BUFFER, b);
         gl!.bufferData(gl!.ARRAY_BUFFER, data, usage || gl!.STATIC_DRAW);
         const loc = gl!.getAttribLocation(prog, name);
@@ -232,7 +296,9 @@ export function WebGLCanvas() {
       const qU: Record<string, WebGLUniformLocation | null> = {};
 
       try {
-        qprog = gl.createProgram()!;
+        qprog = gl.createProgram();
+        if (!qprog) throw new Error('Metaball program creation failed');
+        programs.push(qprog);
         gl.attachShader(
           qprog,
           compileShader(gl.VERTEX_SHADER, 'attribute vec2 aP;void main(){gl_Position=vec4(aP,0.,1.);}')
@@ -245,12 +311,16 @@ export function WebGLCanvas() {
             qU[n] = gl.getUniformLocation(qprog, n);
           }
           const qb = gl.createBuffer();
+          if (!qb) throw new Error('Metaball quad buffer creation failed');
+          buffers.push(qb);
           gl.bindBuffer(gl.ARRAY_BUFFER, qb);
           gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
           gl.enableVertexAttribArray(7);
           gl.vertexAttribPointer(7, 2, gl.FLOAT, false, 0, 0);
           tex = gl.createTexture();
+          if (tex) textures.push(tex);
           fb = gl.createFramebuffer();
+          if (fb) framebuffers.push(fb);
         } else {
           qprog = null;
         }
@@ -287,7 +357,7 @@ export function WebGLCanvas() {
         W = window.innerWidth;
         H = window.innerHeight;
         aspect = W / Math.max(1, H);
-        DPR = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.75);
+        DPR = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, small ? 1.25 : 1.5);
         canvas.width = Math.round(W * DPR);
         canvas.height = Math.round(H * DPR);
         gl!.viewport(0, 0, canvas.width, canvas.height);
@@ -305,6 +375,7 @@ export function WebGLCanvas() {
         allocFB();
       };
 
+      resizeHandler = layout;
       window.addEventListener('resize', layout);
       layout();
 
@@ -331,6 +402,7 @@ export function WebGLCanvas() {
       let mvx = 0;
       let mvy = 0;
       let on = false;
+      let lastPointerMoveAt = 0;
       let tx = 0;
       let ty = 0;
 
@@ -338,6 +410,7 @@ export function WebGLCanvas() {
         mx = e.clientX;
         my = e.clientY;
         on = true;
+        lastPointerMoveAt = performance.now();
         tx = mx / W - 0.5;
         ty = my / H - 0.5;
       };
@@ -345,6 +418,8 @@ export function WebGLCanvas() {
         on = false;
       };
 
+      pointerMoveHandler = onPointerMove;
+      pointerLeaveHandler = onPointerLeave;
       window.addEventListener('pointermove', onPointerMove, { passive: true });
       document.addEventListener('pointerleave', onPointerLeave);
 
@@ -372,7 +447,7 @@ export function WebGLCanvas() {
 
       const updateDrops = (now: number, heroK: number) => {
         if (!qprog || !fbOK) return 0;
-        const intro = reduce ? 1 : Math.min((now - introStart) / 1100, 1);
+        const intro = Math.min((now - introStart) / 1100, 1);
         let vis = 1 - Math.min(Math.max((heroK - 0.05) / 0.5, 0), 1);
         vis = vis * vis * (3 - 2 * vis);
         const amt = Math.min(intro * 2.5, 1) * vis;
@@ -411,15 +486,10 @@ export function WebGLCanvas() {
           dpy = hy;
           dInit = true;
         }
-        if (reduce) {
-          dpx = ttx;
-          dpy = tty;
-        } else {
-          dvx = (dvx + (ttx - dpx) * 0.07) * 0.8;
-          dvy = (dvy + (tty - dpy) * 0.07) * 0.8;
-          dpx += dvx;
-          dpy += dvy;
-        }
+        dvx = (dvx + (ttx - dpx) * 0.07) * 0.8;
+        dvy = (dvy + (tty - dpy) * 0.07) * 0.8;
+        dpx += dvx;
+        dpy += dvy;
         DB[12] = dpx * DPR;
         DB[13] = (H - dpy) * DPR;
         DB[14] = Rs * 0.19 * sz * DPR;
@@ -442,17 +512,19 @@ export function WebGLCanvas() {
       };
 
       const frame = (now: number) => {
-        if (disposed) return;
-        rafId = requestAnimationFrame(frame);
-        if (document.hidden) return;
-        if (isSoftwareGl && now - lastDraw < 48) return;
+        rafId = 0;
+        if (disposed || document.hidden) return;
+        if (now - lastDraw < minimumFrameInterval) {
+          rafId = requestAnimationFrame(frame);
+          return;
+        }
         lastDraw = now;
 
         const dt = Math.min((now - last) / 1000, 0.05);
         last = now;
-        if (!reduce) time += dt;
+        time += dt;
         if ((frameN++ & 7) === 0) pickShape();
-        m += (target - m) * (reduce ? 1 : 0.045);
+        m += (target - m) * 0.045;
 
         const heroK = Math.min(window.scrollY / (window.innerHeight * 0.9), 1);
         const phone = window.innerWidth < 760;
@@ -498,11 +570,13 @@ export function WebGLCanvas() {
         const k1 = Math.min(Math.max(m, 0), 1);
         const k2 = Math.min(Math.max(m - 1, 0), 1);
         let energy = 0;
+        const pointerMoving = on && now - lastPointerMoveAt < 160;
 
-        if (!isSoftwareGl) {
+        // Skip the N-particle CPU update while the pointer is idle and all offsets have settled.
+        if (!isSoftwareGl && (pointerMoving || dirty)) {
           for (let i = 0; i < N; i++) {
             const i3 = i * 3;
-            if (on) {
+            if (pointerMoving) {
               const r = RND[i];
               const a = stag(k1, r);
               const b = stag(k2, r);
@@ -583,25 +657,45 @@ export function WebGLCanvas() {
           gl!.uniform1f(qU.uPx, DPR);
           gl!.drawArrays(gl!.TRIANGLES, 0, 3);
         }
+
+        rafId = requestAnimationFrame(frame);
       };
+
+      const startAnimation = () => {
+        if (disposed || document.hidden || rafId) return;
+        rafId = requestAnimationFrame((t) => {
+          rafId = 0;
+          last = t;
+          frame(t);
+        });
+      };
+
+      const stopAnimation = () => {
+        if (!rafId) return;
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      };
+
+      visibilityChangeHandler = () => {
+        if (document.hidden) {
+          stopAnimation();
+        } else {
+          last = performance.now();
+          lastDraw = 0;
+          startAnimation();
+        }
+      };
+      document.addEventListener('visibilitychange', visibilityChangeHandler);
 
       canvas.classList.add('on');
-      rafId = requestAnimationFrame((t) => {
-        last = t;
-        frame(t);
-      });
+      startAnimation();
 
-      return () => {
-        disposed = true;
-        cancelAnimationFrame(rafId);
-        window.removeEventListener('resize', layout);
-        window.removeEventListener('pointermove', onPointerMove);
-        document.removeEventListener('pointerleave', onPointerLeave);
-      };
+      return cleanup;
     } catch {
+      cleanup();
       return undefined;
     }
-  }, []);
+  }, [motionAllowed]);
 
   return <canvas ref={canvasRef} id="gl" aria-hidden="true" />;
 }
