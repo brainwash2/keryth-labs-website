@@ -37,15 +37,13 @@ for (const locale of ['en', 'fr'] as const) {
     await expect(page.locator('#about')).toContainText(copy.aboutLanguages);
     await expect(page.locator('#contact')).toContainText(copy.contactLanguages);
 
-    await page.locator('#faq').getByRole('button', {
-      name: copy.pricingQuestion,
-      exact: true,
+    await page.locator('#faq').getByRole('button').filter({
+      hasText: copy.pricingQuestion,
     }).click();
     await expect(page.locator('#faq')).toContainText(copy.pricingAnswer);
 
-    await page.locator('#faq').getByRole('button', {
-      name: copy.internationalQuestion,
-      exact: true,
+    await page.locator('#faq').getByRole('button').filter({
+      hasText: copy.internationalQuestion,
     }).click();
     await expect(page.locator('#faq')).toContainText(copy.internationalAnswer);
   });
