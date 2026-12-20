@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -10,6 +11,11 @@ import type { SiteDictionary } from '@/lib/i18n';
 
 export function ServicesPageClient({ dict }: { dict: SiteDictionary }) {
   const router = useRouter();
+  const [isHydrated, setIsHydrated] = useState(false);
+
+  useEffect(() => {
+    setIsHydrated(true);
+  }, []);
   const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {

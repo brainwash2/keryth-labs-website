@@ -610,6 +610,8 @@ test('muted copy, form fields and footer wordmark meet contrast targets', async 
   await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
   // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
   await expect(page.locator('#enquiry-name')).toBeVisible();
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
   const measured = await page.evaluate(() => {
     const parse = (value: string) => {
       // Chromium can serialize computed colors as color(srgb ...), where
@@ -734,6 +736,24 @@ test('mobile navigation traps keyboard focus and restores it after Escape', asyn
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toHaveAccessibleName('Menu');
   await expect(menuButton).toBeFocused();
+});
+
+test('WebGL background follows reduced-motion changes while the page is open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const canvas = page.locator('#gl');
+  const supportsWebGL = await canvas.evaluate((element) =>
+    Boolean((element as HTMLCanvasElement).getContext('webgl'))
+  );
+  test.skip(!supportsWebGL, 'This browser context does not provide WebGL.');
+
+  await expect(canvas).toHaveClass(/on/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(canvas).not.toHaveClass(/on/);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(canvas).toHaveClass(/on/);
 });
 
 test('WebGL background does not initialize when reduced motion is requested', async ({ page }) => {
