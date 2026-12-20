@@ -29,34 +29,52 @@ export default async function LegalNoticePage({ params }: LegalPageProps) {
   }
 
   const dict = getDictionary(locale);
-  const altLocale = locale === 'en' ? 'fr' : locale === 'fr' ? 'ar' : 'en';
-  const altLabel = locale === 'en' ? 'Français' : locale === 'fr' ? 'العربية' : 'English';
-
   return (
     <div className="min-h-screen relative z-[2] wrap py-10 md:py-16">
+      <a href="#main" className="skip-link">
+        {dict.skipToContent}
+      </a>
       <header className="flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-[var(--line)]">
         <Link href={`/${locale}`} aria-label="KERYTH LABS">
           <BrandMark />
         </Link>
 
-        <div className="flex items-center gap-4">
-          <Link
-            href={`/${altLocale}/legal`}
-            className="text-[13px] text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors"
+        <div className="flex flex-wrap items-center gap-4">
+          <nav
+            dir="ltr"
+            aria-label={dict.nav.languageLabel}
+            className="glass-surface inline-flex items-center gap-1 rounded-full border border-transparent p-1"
           >
-            {altLabel}
-          </Link>
-          <Link
-            href={`/${locale}`}
-            className="inline-flex items-center gap-2 text-[14px] text-[var(--ink)] hover:text-[var(--accent-soft)] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-            <span>{dict.legalPages.backHome}</span>
-          </Link>
+            {(['en', 'fr', 'ar'] as const).map((language) => (
+              <Link
+                key={language}
+                href={`/${language}/legal`}
+                hrefLang={language}
+                lang={language}
+                aria-current={locale === language ? 'page' : undefined}
+                className={`rounded-full px-2.5 py-1.5 font-mono-code text-[10px] leading-none transition-colors ${
+                  locale === language
+                    ? 'bg-[var(--accent)] text-[var(--black)]'
+                    : 'text-[var(--silver)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {language.toUpperCase()}
+              </Link>
+            ))}
+          </nav>
+          <nav aria-label={dict.nav.mainLabel}>
+            <Link
+              href={`/${locale}`}
+              className="inline-flex items-center gap-2 text-[14px] text-[var(--ink)] transition-colors hover:text-[var(--accent-soft)]"
+            >
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+              <span>{dict.legalPages.backHome}</span>
+            </Link>
+          </nav>
         </div>
       </header>
 
-      <main className="max-w-[78ch] pt-14 pb-20">
+      <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'} className="max-w-[78ch] pt-14 pb-20">
         <span className="studio-label">{dict.legalPages.legalUpdated}</span>
         <h1 className="h-sec mt-4 mb-12">{dict.legalPages.legalTitle}</h1>
 
