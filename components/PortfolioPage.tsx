@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { MotionConfig } from 'motion/react';
 import type { EngagementModelKey, ProjectTypeKey } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
 import { WebGLCanvas } from './WebGLCanvas';
@@ -101,41 +102,43 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
   );
 
   return (
-    <>
-      <WebGLCanvas />
-      <div className="grain-layer" aria-hidden="true" />
+    <MotionConfig reducedMotion="user">
+      <>
+        <WebGLCanvas />
+        <div className="grain-layer" aria-hidden="true" />
 
-      <a href="#main" className="skip-link">
-        {dict.skipToContent}
-      </a>
+        <a href="#main" className="skip-link">
+          {dict.skipToContent}
+        </a>
 
-      <Navbar dict={dict} />
+        <Navbar dict={dict} />
 
-      <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'}>
-        <HeroSection dict={dict} />
-        <ServicesMarquee dict={dict} />
-        <WorkSection dict={dict} onStartProject={scrollToContact} />
-        <AboutSection dict={dict} />
-        <ServicesSection dict={dict} onSelectService={handleSelectService} />
-        <EngagementSection
-          dict={dict}
-          onSelectEngagement={handleSelectEngagement}
-          onSelectEcommerce={() => handleSelectService('ecommerce')}
-        />
-        <ProcessSection dict={dict} />
-        <FaqSection dict={dict} />
-        <ContactSection
-          dict={dict}
-          projectType={selectedProjectType}
-          engagementModel={selectedEngagementModel}
-          preparedBrief={preparedBrief}
-          onProjectTypeChange={setSelectedProjectType}
-          onEngagementModelChange={setSelectedEngagementModel}
-          onPreparedBriefChange={setPreparedBrief}
-        />
-      </main>
+        <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'}>
+          <HeroSection dict={dict} />
+          <ServicesMarquee dict={dict} />
+          <WorkSection dict={dict} onStartProject={scrollToContact} />
+          <AboutSection dict={dict} />
+          <ServicesSection dict={dict} onSelectService={handleSelectService} />
+          <EngagementSection
+            dict={dict}
+            onSelectEngagement={handleSelectEngagement}
+            onSelectEcommerce={() => handleSelectService('ecommerce')}
+          />
+          <ProcessSection dict={dict} />
+          <FaqSection dict={dict} />
+          <ContactSection
+            dict={dict}
+            projectType={selectedProjectType}
+            engagementModel={selectedEngagementModel}
+            preparedBrief={preparedBrief}
+            onProjectTypeChange={setSelectedProjectType}
+            onEngagementModelChange={setSelectedEngagementModel}
+            onPreparedBriefChange={setPreparedBrief}
+          />
+        </main>
 
-      <Footer dict={dict} />
-    </>
+        <Footer dict={dict} />
+      </>
+    </MotionConfig>
   );
 }
