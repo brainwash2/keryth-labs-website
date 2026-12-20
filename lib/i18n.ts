@@ -195,6 +195,9 @@ export interface SiteDictionary {
       sendSuccessNotice: string;
       sendErrorNotice: string;
       sendSetupNotice: string;
+      sendRateLimitNotice: string;
+      sendPayloadTooLargeNotice: string;
+      sendValidationNotice: string;
       copyButton: string;
       copiedButton: string;
       downloadButton: string;
@@ -371,7 +374,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { term: 'Founder', value: 'Aissa Mohammed' },
         { term: 'Location', value: 'Algeria · Remote worldwide' },
         { term: 'Focus', value: 'Software, E-commerce, AI & Automation' },
-        { term: 'Languages', value: 'English & French' },
+        { term: 'Languages', value: 'English, French & Arabic' },
       ],
     },
     services: {
@@ -553,7 +556,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'How do you scope and price a project?',
           answer:
-            'Because custom software, storefronts, and automation systems vary widely in complexity, we do not publish flat sticker prices. After a brief discovery conversation, we prepare a clear written proposal outlining scope, technical approach, milestones, and commercial terms.',
+            'Our website packages show starting prices to help you plan. Custom software, e-commerce platforms, and automation systems are scoped individually because their complexity and integrations vary. After discovery, we provide a written proposal outlining scope, technical approach, milestones, and commercial terms.',
         },
         {
           question: 'What technologies do you typically work with?',
@@ -568,7 +571,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'Do you work with clients outside Algeria?',
           answer:
-            'Yes. KERYTH LABS is based in Algeria and collaborates smoothly with both local businesses and international teams remotely in English and French.',
+            'Yes. KERYTH LABS is based in Algeria and collaborates remotely with local businesses and international teams in English, French, and Arabic.',
         },
         {
           question: 'How do we collaborate during development?',
@@ -590,10 +593,10 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Founder', value: 'Aissa Mohammed' },
         { label: 'Location', value: 'Algeria · Local and international clients' },
-        { label: 'Languages', value: 'English · French' },
+        { label: 'Languages', value: 'English · French · Arabic' },
       ],
       locationNote:
-        'Your details stay in this browser while you prepare the brief. After reviewing it, choose Send enquiry to submit it to KERYTH LABS. Copying or downloading the brief does not send it.',
+        'Your details stay in this browser while you prepare the brief. When you choose Send enquiry, the details are submitted to KERYTH LABS by email through Resend. Copying or downloading the brief does not send them.',
       form: {
         nameLabel: 'Your name',
         namePlaceholder: 'Full name',
@@ -621,7 +624,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Describe the problem you want to solve, key workflows, or target timeline...',
         consentText:
-          'I confirm this enquiry is prepared locally in my browser for emailing, copying or downloading, in line with the',
+          'I agree that selecting Send enquiry sends these details to KERYTH LABS by email through Resend, as explained in the',
         consentLinkText: 'privacy notice',
         submitLabel: 'Prepare project brief',
         resetLabel: 'Clear form',
@@ -644,6 +647,9 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         sendSuccessNotice: 'Your enquiry was submitted successfully. We will reply to the email address you provided.',
         sendErrorNotice: 'Your enquiry could not be submitted right now. Your brief is still available below—copy it, download it, or use another contact channel.',
         sendSetupNotice: 'Online email delivery is not configured yet. Your brief is still available; use the email draft or WhatsApp for now.',
+        sendRateLimitNotice: 'Too many attempts have been made. Please wait a few minutes before sending another enquiry. Your brief is still available.',
+        sendPayloadTooLargeNotice: 'This enquiry exceeds the server size limit. Edit the brief and shorten your message before sending it again.',
+        sendValidationNotice: 'The server could not validate this enquiry. Return to the form and review the required fields before trying again.',
         copyButton: 'Copy enquiry brief',
         copiedButton: 'Copied to clipboard',
         downloadButton: 'Download .txt',
@@ -858,7 +864,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { term: 'Fondateur', value: 'Aissa Mohammed' },
         { term: 'Implantation', value: 'Algérie · Collaboration à distance' },
         { term: 'Domaines', value: 'Logiciels, E-commerce, IA & Automatisation' },
-        { term: 'Langues', value: 'Français & Anglais' },
+        { term: 'Langues', value: 'Français, anglais & arabe' },
       ],
     },
     services: {
@@ -1040,7 +1046,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'Comment sont établies vos propositions et conditions ?',
           answer:
-            'Chaque logiciel, boutique ou workflow ayant un périmètre distinct, nous n’affichons pas de tarifs figés. Après un premier échange de cadrage, nous rédigeons une proposition claire détaillant le périmètre, les choix techniques et les modalités.',
+            'Nos formules de sites web affichent des prix de départ. Les logiciels sur mesure, boutiques e-commerce et automatisations sont cadrés individuellement, car leur complexité et leurs intégrations varient. Après un premier échange, nous fournissons une proposition écrite détaillant le périmètre, l’approche technique, les jalons et les conditions commerciales.',
         },
         {
           question: 'Quelles technologies utilisez-vous principalement ?',
@@ -1055,7 +1061,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         {
           question: 'Travaillez-vous avec des clients hors d’Algérie ?',
           answer:
-            'Oui. Basé en Algérie, le studio collabore à distance avec des entreprises locales comme avec des équipes internationales, en français et en anglais.',
+            'Oui. Basé en Algérie, le studio collabore à distance avec des entreprises locales et des équipes internationales, en français, en anglais et en arabe.',
         },
         {
           question: 'Comment se déroule le suivi pendant le développement ?',
@@ -1077,10 +1083,10 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         { label: 'Studio', value: 'KERYTH LABS' },
         { label: 'Fondateur', value: 'Aissa Mohammed' },
         { label: 'Localisation', value: 'Algérie · clientèle locale et internationale' },
-        { label: 'Langues', value: 'Français · Anglais' },
+        { label: 'Langues', value: 'Français · Anglais · Arabe' },
       ],
       locationNote:
-        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Après vérification, choisissez « Envoyer la demande » pour la transmettre à KERYTH LABS. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
+        'Vos informations restent dans ce navigateur pendant la préparation de votre demande. Lorsque vous choisissez « Envoyer la demande », elles sont transmises à KERYTH LABS par e-mail via Resend. Copier ou télécharger le récapitulatif ne transmet aucune donnée.',
       form: {
         nameLabel: 'Votre nom',
         namePlaceholder: 'Nom complet',
@@ -1108,7 +1114,7 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         messagePlaceholder:
           'Décrivez le problème à résoudre, les flux clés ou vos objectifs...',
         consentText:
-          'Je confirme que ma demande est préparée localement dans mon navigateur pour être envoyée par e-mail, copiée ou téléchargée, conformément à la',
+          'J’accepte que le choix de « Envoyer la demande » transmette ces informations à KERYTH LABS par e-mail via Resend, conformément à la',
         consentLinkText: 'notice de confidentialité',
         submitLabel: 'Préparer la demande',
         resetLabel: 'Réinitialiser',
@@ -1131,6 +1137,9 @@ export const DICTIONARY: Record<Locale, SiteDictionary> = {
         sendSuccessNotice: 'Votre demande a bien été transmise. Nous vous répondrons à l’adresse e-mail indiquée.',
         sendErrorNotice: 'Votre demande n’a pas pu être transmise pour le moment. Votre récapitulatif reste disponible pour être copié, téléchargé ou envoyé par un autre moyen.',
         sendSetupNotice: 'L’envoi d’e-mails n’est pas encore configuré. Vous pouvez utiliser l’e-mail prérempli ou WhatsApp pour le moment.',
+        sendRateLimitNotice: 'Trop de tentatives ont été effectuées. Veuillez patienter quelques minutes avant de réessayer. Votre demande reste disponible.',
+        sendPayloadTooLargeNotice: 'Cette demande dépasse la limite de taille du serveur. Modifiez-la et raccourcissez votre message avant de réessayer.',
+        sendValidationNotice: 'Le serveur n’a pas pu valider cette demande. Revenez au formulaire et vérifiez les champs obligatoires avant de réessayer.',
         copyButton: 'Copier la demande',
         copiedButton: 'Copié dans le presse-papiers',
         downloadButton: 'Télécharger (.txt)',
