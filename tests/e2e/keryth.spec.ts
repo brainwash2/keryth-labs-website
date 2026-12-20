@@ -819,3 +819,46 @@ test('CryptoBrainNews title fits the standalone Work index at 360px in both loca
     expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(articleBox.x + articleBox.width + 1);
   }
 });
+
+test('contact API rate limit allows four attempts and rejects the fifth for one client', async ({ request }, testInfo) => {
+  const identity = `${testInfo.project.name}:${testInfo.testId}:${testInfo.retry}:${testInfo.workerIndex}`;
+  const hash = [...identity].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 7);
+  const ip = `198.51.100.${1 + (hash % 254)}`;
+  const payload = {
+    name: 'Test Client',
+    email: 'client@example.com',
+    company: '',
+    projectType: 'invalid-project-type',
+    engagementModel: 'invalid-model',
+    message: 'This request is deliberately invalid and must not send an email.',
+    consent: true,
+    lang: 'en',
+  };
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const response = await request.post('/api/contact', {
+      headers: { 'x-real-ip': ip },
+      data: payload,
+    });
+    expect(response.status()).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
+  }
+
+  const limited = await request.post('/api/contact', {
+    headers: { 'x-real-ip': ip },
+    data: payload,
+  });
+  expect(limited.status()).toBe(429);
+  await expect(limited.json()).resolves.toMatchObject({ code: 'rate_limited' });
+});
+
+test('site responses include baseline security headers', async ({ request }) => {
+  const response = await request.get('/en');
+  expect(response.ok()).toBe(true);
+  expect(response.headers()).toMatchObject({
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'DENY',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  });
+});
