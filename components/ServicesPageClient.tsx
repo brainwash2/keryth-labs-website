@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -8,13 +8,18 @@ import { ServicesSection } from '@/components/ServicesSection';
 import type { ProjectTypeKey } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
 
+const subscribeToHydration = () => () => {};
+const getClientHydrationSnapshot = () => true;
+const getServerHydrationSnapshot = () => false;
+
 export function ServicesPageClient({ dict }: { dict: SiteDictionary }) {
   const router = useRouter();
-  const [isHydrated, setIsHydrated] = useState(false);
+  const isHydrated = useSyncExternalStore(
+    subscribeToHydration,
+    getClientHydrationSnapshot,
+    getServerHydrationSnapshot
+  );
 
-  useEffect(() => {
-    setIsHydrated(true);
-  }, []);
   const selectService = (projectType: ProjectTypeKey) => {
     router.push(`/${dict.lang}/contact?projectType=${encodeURIComponent(projectType)}`);
   };
