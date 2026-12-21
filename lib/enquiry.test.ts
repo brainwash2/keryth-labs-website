@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatEnquiryBrief, validateEnquiry, type EnquiryInput } from './enquiry';
+import { formatEnquiryBrief, validateEnquiry, type EnquiryInput } from './enquiry.ts';
 
 const MESSAGES = {
   nameRequired: 'Please enter your name.',

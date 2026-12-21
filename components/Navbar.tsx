@@ -41,9 +41,15 @@ export function Navbar({ dict }: NavbarProps) {
       else if (y < lastY - 6 || y < 120) setHidden(false);
       lastY = y;
     };
-    onScroll();
+
+    // Defer the initial state sync out of the effect body. Scroll events
+    // continue to update state directly from the event handler.
+    const initialFrame = window.requestAnimationFrame(onScroll);
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.cancelAnimationFrame(initialFrame);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [menuOpen]);
 
   useEffect(() => {

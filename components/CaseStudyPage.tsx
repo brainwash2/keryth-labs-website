@@ -154,7 +154,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
             src={project.image}
             alt={project.imageAlt}
             fill
-            priority
+            preload
             sizes="(max-width: 768px) 100vw, 92vw"
             data-testid="case-study-media-image"
             className={preserveScreenshot ? 'object-contain object-center' : 'object-cover object-top'}
