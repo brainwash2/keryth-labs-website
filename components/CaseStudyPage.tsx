@@ -81,28 +81,48 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
 
   return (
     <div className="min-h-screen">
+      <a href="#main" className="skip-link">
+        {dict.skipToContent}
+      </a>
       <header className="wrap border-b border-[var(--line)]">
         <div className="flex min-h-[76px] flex-wrap items-center justify-between gap-4 py-4">
           <Link href={`/${dict.lang}`} aria-label="KERYTH LABS home" className="shrink-0">
             <BrandMark />
           </Link>
 
-          <nav className="flex items-center gap-3 text-[12px] text-[var(--silver)] sm:gap-5 sm:text-[13px]">
-            <Link href={`/${dict.lang}#work`} className="transition-colors hover:text-[var(--ink)]">
-              {labels.back}
-            </Link>
-            <Link
-              href={`/${dict.lang === 'en' ? 'fr' : dict.lang === 'fr' ? 'ar' : 'en'}/work/${slug}`}
-              hrefLang={dict.lang === 'en' ? 'fr' : dict.lang === 'fr' ? 'ar' : 'en'}
-              className="font-mono-code text-[11px] tracking-[0.12em] text-[var(--accent-soft)] hover:text-[var(--ink)]"
+          <div className="flex flex-wrap items-center gap-4">
+            <nav aria-label={dict.nav.mainLabel}>
+              <Link href={`/${dict.lang}#work`} className="text-[12px] text-[var(--silver)] transition-colors hover:text-[var(--ink)] sm:text-[13px]">
+                {labels.back}
+              </Link>
+            </nav>
+            <nav
+              dir="ltr"
+              aria-label={dict.nav.languageLabel}
+              className="glass-surface inline-flex items-center gap-1 rounded-full border border-transparent p-1"
             >
-              {dict.lang === 'en' ? 'FR' : dict.lang === 'fr' ? 'AR' : 'EN'}
-            </Link>
-          </nav>
+              {(['en', 'fr', 'ar'] as const).map((locale) => (
+                <Link
+                  key={locale}
+                  href={`/${locale}/work/${slug}`}
+                  hrefLang={locale}
+                  lang={locale}
+                  aria-current={dict.lang === locale ? 'page' : undefined}
+                  className={`rounded-full px-2.5 py-1.5 font-mono-code text-[10px] leading-none transition-colors ${
+                    dict.lang === locale
+                      ? 'bg-[var(--accent)] text-[var(--black)]'
+                      : 'text-[var(--silver)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {locale.toUpperCase()}
+                </Link>
+              ))}
+            </nav>
+          </div>
         </div>
       </header>
 
-      <main className="wrap pb-20">
+      <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'} className="wrap pb-20">
         <div className="pt-7">
           <Link
             href={`/${dict.lang}#work`}

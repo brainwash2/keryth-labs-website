@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { SITE_URL } from '@/lib/site';
 
 export const alt = 'KERYTH LABS — Independent software engineering studio';
 export const size = { width: 1200, height: 630 };
@@ -55,7 +56,7 @@ export default function OpenGraphImage() {
         </div>
         <div style={{ display: 'flex', justifyContent: 'space-between', color: '#8D877F', fontSize: 18 }}>
           <span>ALGERIA · REMOTE WORLDWIDE</span>
-          <span>keryth-labs-website.vercel.app</span>
+          <span>{SITE_URL.host}</span>
         </div>
       </div>
     ),

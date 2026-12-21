@@ -104,11 +104,18 @@ test('language switching preserves homepage section anchors', async ({ page, isM
 
 test('service selection preselects the enquiry on the standalone contact page', async ({ page }) => {
   await page.goto('/en/services', { waitUntil: 'domcontentloaded' });
+  // The service rows use a client-side router handler. Wait for the service page's
+  // client interaction layer to finish hydration before clicking server-rendered UI.
   await expect(page.getByTestId('services-page-ready')).toHaveAttribute('data-ready', 'true');
-  await page.locator('#services .svc-row').filter({ hasText: 'E-commerce development' }).click();
+  const ecommerceService = page.locator('#services .svc-row').filter({
+    hasText: 'E-commerce development',
+  });
+  await expect(ecommerceService).toBeVisible();
+  await ecommerceService.click();
   await expect(page).toHaveURL(/\/en\/contact\?projectType=ecommerce$/);
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
 });
+
 
 test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
   await page.goto('/fr/pricing', { waitUntil: 'domcontentloaded' });
@@ -117,10 +124,13 @@ test('pricing ecommerce CTA preselects the enquiry type', async ({ page }) => {
   await expect(page.locator('#enquiry-project-type')).toHaveValue('ecommerce');
 });
 
-test('work index exposes all four case studies and live project links', async ({ page }) => {
-  await page.goto('/en/work', { waitUntil: 'domcontentloaded' });
+test('work index exposes one case-study link and one live project link per card', async ({ page }) => {
+  // This test checks link semantics, not entrance-animation geometry.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en/work', { waitUntil: 'networkidle' });
   const cards = page.locator('#work article');
   await expect(cards).toHaveCount(4);
+
   await expect(cards.first().getByRole('link', { name: 'Read case study: RADIA STORE' })).toHaveAttribute(
     'href',
     '/en/work/radia-store'
@@ -129,6 +139,13 @@ test('work index exposes all four case studies and live project links', async ({
     'href',
     'https://cryptobrainnews.vercel.app/'
   );
+
+  for (let index = 0; index < await cards.count(); index += 1) {
+    const card = cards.nth(index);
+    await expect(card.locator('[data-testid="case-study-link"]')).toHaveCount(1);
+    await expect(card.locator('a[target="_blank"]')).toHaveCount(1);
+    await expect(card.locator('a')).toHaveCount(2);
+  }
 });
 
 
@@ -211,6 +228,9 @@ test('sitemap and robots expose the localized routes and production canonical ho
     expect(sitemapXml).toContain(`https://keryth-labs-website.vercel.app${route}`);
   }
 
+  expect(sitemapXml).toContain('hreflang="x-default"');
+  expect(sitemapXml).toContain('https://keryth-labs-website.vercel.app/en/work');
+
   const robotsResponse = await page.request.get('/robots.txt');
   expect(robotsResponse.status()).toBe(200);
   const robotsText = await robotsResponse.text();
@@ -218,31 +238,58 @@ test('sitemap and robots expose the localized routes and production canonical ho
 });
 
 
-test('localized pages and case studies publish canonical and language-alternate metadata', async ({ page }) => {
-  await page.goto('/fr', { waitUntil: 'domcontentloaded' });
+test('localized routes publish localized social metadata, canonicals and x-default alternates', async ({ page }) => {
+  await page.goto('/ar/pricing', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
-    'https://keryth-labs-website.vercel.app/fr'
+    'https://keryth-labs-website.vercel.app/ar/pricing'
+  );
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'الأسعار والباقات — KERYTH LABS'
+  );
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    'الأسعار والباقات — KERYTH LABS'
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ar_DZ');
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
+    'href',
+    'https://keryth-labs-website.vercel.app/en/pricing'
   );
 
   await page.goto('/fr/work', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
-    'href',
-    'https://keryth-labs-website.vercel.app/fr/work'
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'Réalisations — KERYTH LABS'
   );
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    'Réalisations — KERYTH LABS'
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'fr_FR');
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
     'https://keryth-labs-website.vercel.app/en/work'
   );
 
-  await page.goto('/en/work/radia-store', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+  await page.goto('/ar/work/abc-store', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    'content',
+    'ABC STORE — KERYTH LABS'
+  );
+  await expect(page.locator('meta[name="twitter:title"]')).toHaveAttribute(
+    'content',
+    'ABC STORE — KERYTH LABS'
+  );
+  await expect(page.locator('meta[property="og:locale"]')).toHaveAttribute('content', 'ar_DZ');
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
-    'https://keryth-labs-website.vercel.app/en/work/radia-store'
+    'https://keryth-labs-website.vercel.app/en/work/abc-store'
   );
 
   await page.goto('/fr/legal', { waitUntil: 'domcontentloaded' });
-  await expect(page.locator('link[rel="alternate"][hreflang="en"]')).toHaveAttribute(
+  await expect(page.locator('link[rel="alternate"][hreflang="x-default"]')).toHaveAttribute(
     'href',
     'https://keryth-labs-website.vercel.app/en/legal'
   );
@@ -253,4 +300,20 @@ test('homepage publishes the generated KERYTH LABS social-card image', async ({ 
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', /opengraph-image/);
   await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', /opengraph-image/);
+});
+
+test('custom engineering enquiries default to undecided while explicit engagement queries are preserved', async ({ page }) => {
+  const projectTypes = ['custom-software', 'ai-engineering', 'automation', 'digital-product'];
+
+  for (const projectType of projectTypes) {
+    await page.goto(`/en/contact?projectType=${projectType}`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator('#enquiry-project-type')).toHaveValue(projectType);
+    await expect(page.locator('#enquiry-engagement')).toHaveValue('undecided');
+  }
+
+  await page.goto('/en/contact?projectType=custom-software&engagement=product', {
+    waitUntil: 'domcontentloaded',
+  });
+  await expect(page.locator('#enquiry-project-type')).toHaveValue('custom-software');
+  await expect(page.locator('#enquiry-engagement')).toHaveValue('product');
 });

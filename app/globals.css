@@ -278,17 +278,27 @@ footer {
   height: 1px;
   background: var(--accent);
   transform: scaleX(0);
-  transform-origin: right;
+  transform-origin: left;
   transition: transform 0.45s var(--ease);
 }
 
-.nav-links a:hover {
-  color: var(--accent-soft);
-}
+@media (hover: hover) and (pointer: fine) {
+  .nav-links a:hover {
+    color: var(--accent-soft);
+  }
 
-.nav-links a:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+  .nav-links a:hover::after {
+    transform: scaleX(1);
+    transform-origin: right;
+  }
+
+  html[dir='rtl'] .nav-links a::after {
+    transform-origin: right;
+  }
+
+  html[dir='rtl'] .nav-links a:hover::after {
+    transform-origin: left;
+  }
 }
 
 /* ---------- buttons ---------- */
@@ -380,12 +390,14 @@ footer {
   transition: transform 0.55s var(--ease);
 }
 
-.k-btn-ghost:hover::after {
-  transform: translateY(0);
-}
+@media (hover: hover) and (pointer: fine) {
+  .k-btn-ghost:hover::after {
+    transform: translateY(0);
+  }
 
-.k-btn-ghost:hover {
-  color: var(--black);
+  .k-btn-ghost:hover {
+    color: var(--black);
+  }
 }
 
 .nav-cta-btn {
@@ -408,8 +420,10 @@ footer {
   transition: filter 0.25s ease, transform 0.25s ease;
 }
 
-.nav-cta-btn:hover {
-  filter: brightness(1.12);
+@media (hover: hover) and (pointer: fine) {
+  .nav-cta-btn:hover {
+    filter: brightness(1.12);
+  }
 }
 
 .nav-cta-btn:active {
@@ -537,6 +551,11 @@ footer {
   will-change: transform;
 }
 
+.mq-group {
+  display: flex;
+  flex: 0 0 auto;
+}
+
 .mq-item {
   display: flex;
   align-items: center;
@@ -626,8 +645,10 @@ footer {
   filter: grayscale(0.85) contrast(1.06) brightness(0.92);
 }
 
-.proj-media:hover img {
-  filter: grayscale(0) contrast(1) brightness(1);
+@media (hover: hover) and (pointer: fine) {
+  .proj-media:hover img {
+    filter: grayscale(0) contrast(1) brightness(1);
+  }
 }
 
 .proj-media::after {
@@ -641,8 +662,10 @@ footer {
   transition: opacity 0.9s var(--ease);
 }
 
-.proj-media:hover::after {
-  opacity: 0;
+@media (hover: hover) and (pointer: fine) {
+  .proj-media:hover::after {
+    opacity: 0;
+  }
 }
 
 /* ---------- services sweep row ---------- */
@@ -675,16 +698,35 @@ footer {
   transition: transform 0.55s var(--ease);
 }
 
-.svc-row:hover {
-  color: var(--black);
+.svc-row-arrow {
+  transition: color 0.3s ease, transform 0.3s var(--ease);
 }
 
-.svc-row:hover::before {
-  transform: scaleY(1);
+@media (hover: hover) and (pointer: fine) {
+  .svc-row:hover {
+    color: var(--black);
+  }
+
+  .svc-row:hover::before {
+    transform: scaleY(1);
+  }
+
+  .svc-row:hover .svc-desc {
+    color: #3a3936;
+  }
+
+  .svc-row:hover .svc-row-arrow {
+    color: var(--black);
+    transform: translateX(4px);
+  }
+
+  html[dir='rtl'] .svc-row:hover .svc-row-arrow {
+    transform: translateX(-4px);
+  }
 }
 
-.svc-row:hover .svc-desc {
-  color: #3a3936;
+.svc-row:active {
+  background-color: rgba(238, 236, 229, 0.06);
 }
 
 /* ---------- featured engagement card animated edge ---------- */
@@ -859,6 +901,7 @@ html[dir='rtl'] body,
 html[dir='rtl'] main {
   direction: rtl;
   text-align: right;
+  word-spacing: normal;
 }
 
 html[dir='rtl'] .font-display {
@@ -873,10 +916,38 @@ html[dir='rtl'] .h-sec {
   line-height: 1.2;
 }
 
+html[dir='rtl'] :is(.h-hero, .h-sec) em {
+  font-style: normal;
+  padding-block: 0.04em;
+}
+
 html[dir='rtl'] .studio-label,
 html[dir='rtl'] .font-mono-code,
 html[dir='rtl'] .tabular-nums {
   unicode-bidi: isolate;
+}
+
+/* Arabic labels should use Arabic shaping, not tracked uppercase monospace. */
+html[dir='rtl'] .studio-label {
+  font-family: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Retain monospace numerals, but remove tracking from Arabic mixed-script code labels. */
+html[dir='rtl'] .font-mono-code:not(.tabular-nums):not(.ltr-isolate) {
+  letter-spacing: 0;
+}
+
+html[dir='rtl'] .ltr-isolate .font-mono-code:not(.tabular-nums) {
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+html[dir='rtl'] .svc-row,
+html[dir='rtl'] .svc-row > span,
+html[dir='rtl'] #faq button {
+  text-align: right;
 }
 
 html[dir='rtl'] :is(input[type='email'], input[type='url'], input[type='tel']) {

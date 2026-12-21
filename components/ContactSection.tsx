@@ -44,7 +44,9 @@ export function ContactSection({
   const [errors, setErrors] = useState<EnquiryErrors>({});
   const [copied, setCopied] = useState(false);
   const [sending, setSending] = useState(false);
-  const [sendState, setSendState] = useState<'idle' | 'success' | 'error' | 'setup'>('idle');
+  const [sendState, setSendState] = useState<
+    'idle' | 'success' | 'error' | 'setup' | 'rate-limited' | 'too-large' | 'invalid'
+  >('idle');
   const [website, setWebsite] = useState('');
   const preparedBriefRef = useRef<HTMLDivElement>(null);
 
@@ -74,6 +76,24 @@ export function ContactSection({
     if (!result.valid) {
       setErrors(result.errors);
       onPreparedBriefChange(null);
+
+      const firstInvalidField = [
+        ['name', 'enquiry-name'],
+        ['email', 'enquiry-email'],
+        ['message', 'enquiry-message'],
+        ['consent', 'enquiry-consent'],
+      ].find(([field]) => Boolean(result.errors[field as keyof EnquiryErrors]));
+
+      if (firstInvalidField) {
+        window.requestAnimationFrame(() => {
+          const element = document.getElementById(firstInvalidField[1]);
+          element?.focus({ preventScroll: true });
+          element?.scrollIntoView({
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+            block: 'center',
+          });
+        });
+      }
       return;
     }
 
@@ -131,6 +151,18 @@ export function ContactSection({
 
       if (response.status === 503 && payload.code === 'email_not_configured') {
         setSendState('setup');
+        return;
+      }
+      if (response.status === 429 && payload.code === 'rate_limited') {
+        setSendState('rate-limited');
+        return;
+      }
+      if (response.status === 413 && payload.code === 'payload_too_large') {
+        setSendState('too-large');
+        return;
+      }
+      if (response.status === 400) {
+        setSendState('invalid');
         return;
       }
       if (!response.ok) {
@@ -231,7 +263,7 @@ export function ContactSection({
                 <Mail className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
                 <span className="text-[14px]">{dict.contact.emailLinkLabel}</span>
                 <span className="ms-auto break-all text-[13px] text-[var(--silver)] group-hover:text-[var(--ink)]">
-                  {BUSINESS_EMAIL}
+                  <bdi dir="ltr">{BUSINESS_EMAIL}</bdi>
                 </span>
               </a>
             )}
@@ -245,7 +277,7 @@ export function ContactSection({
                 <MessageCircle className="w-4 h-4 text-[var(--accent-soft)]" aria-hidden="true" />
                 <span className="text-[14px]">{dict.contact.whatsappLinkLabel}</span>
                 <span className="ms-auto text-[13px] text-[var(--silver)] group-hover:text-[var(--ink)]">
-                  {WHATSAPP_DISPLAY}
+                  <bdi dir="ltr" className="tabular-nums">{WHATSAPP_DISPLAY}</bdi>
                 </span>
               </a>
             )}
@@ -291,9 +323,27 @@ export function ContactSection({
                   {dict.contact.form.sendSetupNotice}
                 </p>
               )}
+              {sendState === 'rate-limited' && (
+                <p role="alert" className="m-0 text-[14px] text-[#ffcf86]">
+                  {dict.contact.form.sendRateLimitNotice}
+                </p>
+              )}
+              {sendState === 'too-large' && (
+                <p role="alert" className="m-0 text-[14px] text-[#ffcf86]">
+                  {dict.contact.form.sendPayloadTooLargeNotice}
+                </p>
+              )}
+              {sendState === 'invalid' && (
+                <p role="alert" className="m-0 text-[14px] text-[#ffcf86]">
+                  {dict.contact.form.sendValidationNotice}
+                </p>
+              )}
 
               <div className="flex flex-wrap items-center gap-3">
-                {sendState !== 'success' && sendState !== 'setup' && (
+                {sendState !== 'success' &&
+                  sendState !== 'setup' &&
+                  sendState !== 'too-large' &&
+                  sendState !== 'invalid' && (
                   <button
                     type="button"
                     onClick={handleSend}
@@ -305,7 +355,7 @@ export function ContactSection({
                     <span>
                       {sending
                         ? dict.contact.form.sendingButton
-                        : sendState === 'error'
+                        : sendState !== 'idle'
                           ? dict.contact.form.retryButton
                           : dict.contact.form.sendEmailButton}
                     </span>
@@ -483,7 +533,7 @@ export function ContactSection({
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
                   </div>
                 </div>
 
@@ -505,7 +555,7 @@ export function ContactSection({
                         </option>
                       ))}
                     </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
+                    <ChevronDown className="pointer-events-none absolute end-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--gray)]" aria-hidden="true" />
                   </div>
                 </div>
               </div>
@@ -553,7 +603,7 @@ export function ContactSection({
                     }}
                     aria-invalid={Boolean(errors.consent)}
                     aria-describedby={errors.consent ? 'enquiry-consent-error' : undefined}
-                    className="mt-1 w-4 h-4 accent-[var(--accent)] shrink-0 cursor-pointer"
+                    className="mt-0.5 w-5 h-5 accent-[var(--accent)] shrink-0 cursor-pointer"
                   />
                   <span>
                     {dict.contact.form.consentText}{' '}

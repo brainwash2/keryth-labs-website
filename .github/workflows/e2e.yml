@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - 'feat/**'
+      - 'fix/**'
   push:
     branches:
       - main
       - feat/arabic-rtl-locale
+      - 'fix/**'
   workflow_dispatch:
     inputs:
       capture_visual_evidence:

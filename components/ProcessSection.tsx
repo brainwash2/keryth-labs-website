@@ -64,11 +64,11 @@ export function ProcessSection({ dict }: ProcessSectionProps) {
       </div>
 
       {/* Scroll-linked progress rail with one marker for each process step. */}
-      <div data-testid="process-progress-track" className="relative h-3 w-full" aria-hidden="true">
+      <div data-testid="process-progress-track" className="hidden lg:block relative h-3 w-full" aria-hidden="true">
         <div className="absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 bg-[var(--line)]" />
         <div
           ref={barRef}
-          className="absolute inset-x-0 top-1/2 h-[2px] w-full -translate-y-1/2 origin-left bg-gradient-to-r from-[var(--accent)] via-[var(--accent-pale)] to-[var(--accent-soft)] transition-transform duration-150 ease-out"
+          className="absolute inset-x-0 top-1/2 h-[2px] w-full -translate-y-1/2 origin-left rtl:origin-right bg-gradient-to-r rtl:bg-gradient-to-l from-[var(--accent)] via-[var(--accent-pale)] to-[var(--accent-soft)] transition-transform duration-150 ease-out"
           style={{ transform: 'scaleX(0.25)' }}
         />
         <div className="absolute inset-0 grid grid-cols-4">

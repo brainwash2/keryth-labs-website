@@ -79,11 +79,19 @@ test('enquiry form validates required fields and generates a structured brief', 
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
   await expect(page.getByRole('alert').filter({ hasText: 'Please enter your name.' })).toBeVisible();
   await expect(page.getByRole('alert').filter({ hasText: 'Please enter a reply email address.' })).toBeVisible();
+  await expect(page.locator('#enquiry-name')).toBeFocused();
 
   await page.locator('#enquiry-name').fill('Test Client');
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+  await expect(page.locator('#enquiry-email')).toBeFocused();
+
   await page.locator('#enquiry-email').fill('client@example.com');
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+  await expect(page.locator('#enquiry-message')).toBeFocused();
   await page.locator('#enquiry-company').fill('Example Ltd');
   await page.locator('#enquiry-message').fill('We need a responsive business website with a clear service catalogue.');
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+  await expect(page.locator('#enquiry-consent')).toBeFocused();
   await page.locator('#enquiry-consent').check();
   await form.getByRole('button', { name: 'Prepare project brief' }).click();
 
@@ -115,6 +123,7 @@ test('enquiry form validates required fields and generates a structured brief', 
     lang: 'en',
   });
 });
+
 
 test('mobile prepared enquiry brief clears the fixed navigation', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The fixed mobile navigation overlap is specific to the mobile layout.');
@@ -245,6 +254,49 @@ test('mobile layout has no document-level horizontal overflow', async ({ page, i
 });
 
 
+test('contact API rate limit allows four attempts and rejects the fifth for one client', async ({ request }, testInfo) => {
+  const identity = `${testInfo.project.name}:${testInfo.testId}:${testInfo.retry}:${testInfo.workerIndex}`;
+  const hash = [...identity].reduce((value, character) => (value * 31 + character.charCodeAt(0)) >>> 0, 7);
+  const ip = `198.51.100.${1 + (hash % 254)}`;
+  const payload = {
+    name: 'Test Client',
+    email: 'client@example.com',
+    company: '',
+    projectType: 'invalid-project-type',
+    engagementModel: 'invalid-model',
+    message: 'This request is deliberately invalid and must not send an email.',
+    consent: true,
+    lang: 'en',
+  };
+
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    const response = await request.post('/api/contact', {
+      headers: { 'x-real-ip': ip },
+      data: payload,
+    });
+    expect(response.status()).toBe(400);
+    await expect(response.json()).resolves.toMatchObject({ code: 'invalid_enquiry' });
+  }
+
+  const limited = await request.post('/api/contact', {
+    headers: { 'x-real-ip': ip },
+    data: payload,
+  });
+  expect(limited.status()).toBe(429);
+  await expect(limited.json()).resolves.toMatchObject({ code: 'rate_limited' });
+});
+
+test('site responses include baseline security headers', async ({ request }) => {
+  const response = await request.get('/en');
+  expect(response.ok()).toBe(true);
+  expect(response.headers()).toMatchObject({
+    'x-content-type-options': 'nosniff',
+    'referrer-policy': 'strict-origin-when-cross-origin',
+    'x-frame-options': 'DENY',
+    'permissions-policy': 'camera=(), microphone=(), geolocation=()',
+  });
+});
+
 test('contact API rejects invalid project and engagement values', async ({ request }) => {
   const response = await request.post('/api/contact', {
     headers: { 'x-real-ip': '198.51.100.10' },
@@ -344,22 +396,61 @@ test('selected work category cards jump to the matching case studies', async ({ 
   await expect(page.locator('#project-01')).toBeVisible();
 });
 
-test('project cards link to localized case-study pages', async ({ page }) => {
+test('project cards expose one case-study link and one live-project action per card', async ({ page }) => {
   test.setTimeout(90_000);
   const slugs = ['radia-store', 'abc-store', 'dzwire-news', 'cryptobrainnews'];
+  const liveUrls = [
+    'https://radia-store.vercel.app/',
+    'https://abc-store-seven.vercel.app/',
+    'https://dzwire-news.vercel.app/',
+    'https://cryptobrainnews.vercel.app/',
+  ];
 
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  for (const locale of ['en', 'fr'] as const) {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
     await page.goto(`/${locale}`, { waitUntil: 'domcontentloaded' });
-    await expect(page.locator('#work article')).toHaveCount(4);
+    const cards = page.locator('#work article[id^="project-"]');
+    await expect(cards).toHaveCount(4);
 
-    const links = page.locator('#work [data-testid="case-study-link"]');
-    await expect(links).toHaveCount(4);
-    const hrefs = await links.evaluateAll((elements) =>
-      elements.map((element) => (element as HTMLAnchorElement).getAttribute('href'))
-    );
-    expect(hrefs).toEqual(slugs.map((slug) => `/${locale}/work/${slug}`));
+    for (let index = 0; index < slugs.length; index += 1) {
+      const card = cards.nth(index);
+      const caseStudyLink = card.locator('[data-testid="case-study-link"]');
+      const liveProjectLink = card.locator('a[target="_blank"]');
+
+      await expect(caseStudyLink).toHaveCount(1);
+      await expect(caseStudyLink).toHaveAttribute('href', `/${locale}/work/${slugs[index]}`);
+      await expect(liveProjectLink).toHaveCount(1);
+      await expect(liveProjectLink).toHaveAttribute('href', liveUrls[index]);
+      await expect(card.locator('a')).toHaveCount(2);
+    }
   }
+});
+
+test('touch layouts do not retain hover-only service styling after a tap', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch hover behavior is only relevant to the mobile project.');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const fineHover = await page.evaluate(() =>
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  );
+  expect(fineHover).toBe(false);
+
+  const firstService = page.locator('#services .svc-row').first();
+  const readStyles = () =>
+    firstService.evaluate((element) => {
+      const arrow = element.querySelector<HTMLElement>('.svc-row-arrow');
+      return {
+        color: getComputedStyle(element).color,
+        sweep: getComputedStyle(element, '::before').transform,
+        arrowColor: arrow ? getComputedStyle(arrow).color : null,
+        arrowTransform: arrow ? getComputedStyle(arrow).transform : null,
+      };
+    });
+
+  const beforeTap = await readStyles();
+  await firstService.tap();
+  await expect.poll(readStyles).toEqual(beforeTap);
 });
 
 // The PR merge-ref run exercises these routes together with the latest main (Phase 1) changes.
@@ -426,11 +517,28 @@ test('case studies show distinct engineering workflows and verified technologies
   }
 });
 
-test('Process progress markers align to the four columns and all steps remain visible', async ({ page }) => {
+test('desktop process rail aligns to four columns while mobile process cards stack cleanly', async ({ page, isMobile }) => {
   await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
   const track = page.getByTestId('process-progress-track');
-  const markers = track.getByTestId('process-step-marker');
+  const steps = page.getByTestId('process-step');
+  const viewportWidth = await page.evaluate(() => window.innerWidth);
+  await expect(steps).toHaveCount(4);
+  for (let index = 0; index < await steps.count(); index += 1) {
+    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
+  }
+
+  if (viewportWidth < 1024) {
+    await expect(track).toBeHidden();
+    const columnCount = await steps.first().evaluate((element) => {
+      const grid = element.parentElement;
+      return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+    });
+    expect(columnCount).toBe(viewportWidth < 768 ? 1 : 2);
+    return;
+  }
+
   await expect(track).toBeVisible();
+  const markers = track.getByTestId('process-step-marker');
   await expect(markers).toHaveCount(4);
 
   const trackBox = await track.boundingBox();
@@ -440,17 +548,30 @@ test('Process progress markers align to the four columns and all steps remain vi
       return box.left + box.width / 2;
     })
   );
-  if (!trackBox) throw new Error('Process progress track must be measurable.');
+  if (!trackBox) throw new Error('Desktop process progress track must be measurable.');
   for (let index = 0; index < 4; index += 1) {
     const expected = trackBox.x + (trackBox.width * (index + 0.5)) / 4;
     expect(Math.abs(centers[index] - expected)).toBeLessThanOrEqual(2);
   }
+});
 
+test('tablet process cards use two columns without a four-marker progress rail', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'The tablet breakpoint is covered by the desktop browser project.');
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.goto('/en#process', { waitUntil: 'domcontentloaded' });
+
+  const track = page.getByTestId('process-progress-track');
   const steps = page.getByTestId('process-step');
+  await expect(track).toBeHidden();
   await expect(steps).toHaveCount(4);
-  for (let index = 0; index < await steps.count(); index += 1) {
-    await expect(steps.nth(index)).toHaveCSS('opacity', '1');
-  }
+
+  const columnCount = await steps.first().evaluate((element) => {
+    const grid = element.parentElement;
+    return grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length : 0;
+  });
+  expect(columnCount).toBe(2);
+
+// The computed two-column grid is the responsive layout contract; avoid measuring in-flight Motion transforms.
 });
 
 
@@ -536,6 +657,14 @@ test('e-commerce price keeps balanced card padding at narrow mobile width', asyn
 
 test('muted copy, form fields and footer wordmark meet contrast targets', async ({ page }) => {
   await page.goto('/en/contact', { waitUntil: 'domcontentloaded' });
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
+  // Contact is rendered behind Suspense for static routing; wait for the real form before measuring.
+  await expect(page.locator('#enquiry-name')).toBeVisible();
   const measured = await page.evaluate(() => {
     const parse = (value: string) => {
       // Chromium can serialize computed colors as color(srgb ...), where
@@ -638,28 +767,100 @@ test('mobile menu trigger is a simple control with a 44px touch target', async (
   expect(bounds.width).toBeGreaterThanOrEqual(44);
 });
 
-test('mobile navigation traps keyboard focus and restores it after Escape', async ({ page, isMobile }) => {
+test('mobile navigation traps focus inside the dialog and restores it after Escape', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'The focus-managed drawer is specific to mobile navigation.');
   await page.goto('/en', { waitUntil: 'domcontentloaded' });
-  // The accessible name intentionally changes from "Menu" to "Close" after opening;
-  // keep a stable locator for state and focus assertions.
+
   const menuButton = page.locator('#nav .mobile-menu-trigger');
   const drawer = page.getByRole('dialog', { name: 'Main navigation' });
   await expect(menuButton).toHaveAccessibleName('Menu');
   await menuButton.click();
   await expect(drawer).toBeVisible();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'true');
-  await expect(menuButton).toHaveAccessibleName('Close');
-  const firstLink = drawer.getByRole('link', { name: 'Work' });
-  await expect(firstLink).toBeFocused();
+  await expect(menuButton).toBeHidden();
+
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  const lastAction = drawer.getByRole('link', { name: 'Start a project' });
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Shift+Tab');
-  await expect(drawer.getByRole('link', { name: 'Start a project' })).toBeFocused();
+  await expect(lastAction).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(firstLink).toBeFocused();
+  await expect(closeButton).toBeFocused();
+
   await page.keyboard.press('Escape');
+  await expect(drawer).toBeHidden();
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
   await expect(menuButton).toHaveAccessibleName('Menu');
   await expect(menuButton).toBeFocused();
+});
+
+test('WebGL background follows reduced-motion changes while the page is open', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const canvas = page.locator('#gl');
+  const supportsWebGL = await canvas.evaluate((element) =>
+    Boolean((element as HTMLCanvasElement).getContext('webgl'))
+  );
+  test.skip(!supportsWebGL, 'This browser context does not provide WebGL.');
+
+  await expect(canvas).toHaveClass(/on/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(canvas).not.toHaveClass(/on/);
+
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await expect(canvas).toHaveClass(/on/);
+});
+
+test('touch-closing the mobile drawer does not force focus onto the menu trigger', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Touch focus behavior is specific to mobile navigation.');
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const menuButton = page.locator('#nav .mobile-menu-trigger');
+  await menuButton.tap();
+  const drawer = page.getByRole('dialog', { name: 'Main navigation' });
+  const closeButton = drawer.getByRole('button', { name: 'Close' });
+  await expect(closeButton).toBeFocused();
+
+  await closeButton.tap();
+  await expect(drawer).toBeHidden();
+  await expect(menuButton).toHaveAttribute('aria-expanded', 'false');
+  await expect(menuButton).not.toBeFocused();
+  expect(await menuButton.evaluate((element) => element.matches(':focus-visible'))).toBe(false);
+});
+
+
+test('services marquee exposes one accessible copy and stops when reduced motion is enabled', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+
+  const track = page.locator('.mq-track');
+  const initialState = await track.evaluate((element) => {
+    const groups = Array.from(element.querySelectorAll<HTMLElement>('.mq-group'));
+    return {
+      groupCount: groups.length,
+      accessibleGroupHidden: groups[0]?.getAttribute('aria-hidden'),
+      duplicateGroupHidden: groups[1]?.getAttribute('aria-hidden'),
+      accessibleItemCount: groups[0]?.querySelectorAll('.mq-item').length ?? 0,
+    };
+  });
+  expect(initialState).toEqual({
+    groupCount: 2,
+    accessibleGroupHidden: null,
+    duplicateGroupHidden: 'true',
+    accessibleItemCount: 5,
+  });
+  await page.locator('.marquee-band').evaluate((element) => {
+    const top = element.getBoundingClientRect().top + window.scrollY;
+    window.scrollTo({ top: Math.max(0, top - window.innerHeight * 0.6), behavior: 'instant' });
+  });
+  await expect.poll(() => track.evaluate((element) => element.style.transform)).not.toBe('');
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const stoppedTransform = await track.evaluate((element) => element.style.transform);
+  await page.waitForTimeout(160);
+  await expect.poll(() => track.evaluate((element) => element.style.transform)).toBe(stoppedTransform);
 });
 
 test('WebGL background does not initialize when reduced motion is requested', async ({ page }) => {
@@ -725,5 +926,65 @@ test('CryptoBrainNews title fits the standalone Work index at 360px in both loca
     if (!titleBox || !articleBox) throw new Error('CryptoBrainNews title must have measurable bounds.');
     expect(titleBox.x).toBeGreaterThanOrEqual(articleBox.x - 1);
     expect(titleBox.x + titleBox.width).toBeLessThanOrEqual(articleBox.x + articleBox.width + 1);
+  }
+});
+
+test('contact form presents actionable messages for API rate-limit, size and validation responses', async ({ page }) => {
+  await page.goto('/en');
+  const form = page.locator('#contact form');
+  await page.locator('#enquiry-name').fill('API Test Client');
+  await page.locator('#enquiry-email').fill('api@example.test');
+  await page.locator('#enquiry-message').fill('Please build a small internal workflow dashboard for our team.');
+  await page.locator('#enquiry-consent').check();
+  await form.getByRole('button', { name: 'Prepare project brief' }).click();
+
+  const result = page.locator('#contact-brief');
+  await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
+
+  const scenarios = [
+    {
+      status: 429,
+      code: 'rate_limited',
+      message: 'Too many attempts have been made.',
+      retryable: true,
+    },
+    {
+      status: 413,
+      code: 'payload_too_large',
+      message: 'This enquiry exceeds the server size limit.',
+      retryable: false,
+    },
+    {
+      status: 400,
+      code: 'invalid_enquiry',
+      message: 'The server could not validate this enquiry.',
+      retryable: false,
+    },
+  ];
+  let activeScenario = scenarios[0];
+  await page.route('**/api/contact', async (route) => {
+    await route.fulfill({
+      status: activeScenario.status,
+      contentType: 'application/json',
+      body: JSON.stringify({ ok: false, code: activeScenario.code }),
+    });
+  });
+
+  for (let index = 0; index < scenarios.length; index += 1) {
+    activeScenario = scenarios[index];
+    if (index > 0) {
+      await result.getByRole('button', { name: 'Edit enquiry' }).click();
+      await form.getByRole('button', { name: 'Prepare project brief' }).click();
+      await expect(result.getByRole('heading', { name: 'Your project brief is ready' })).toBeVisible();
+    }
+
+    await result.getByRole('button', { name: 'Send enquiry' }).click();
+    await expect(result.getByRole('alert')).toContainText(scenarios[index].message);
+
+    if (scenarios[index].retryable) {
+      await expect(result.getByRole('button', { name: 'Try again' })).toBeVisible();
+    } else {
+      await expect(result.getByRole('button', { name: 'Send enquiry' })).toHaveCount(0);
+    }
   }
 });
