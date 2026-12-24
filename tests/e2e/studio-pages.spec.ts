@@ -57,6 +57,72 @@ test('standalone case studies link back to the Work index and Contact route', as
   }
 });
 
+test('muted and copper text meet WCAG AA on raised surfaces and solid CTA gradient', async ({ page }) => {
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const measured = await page.evaluate(() => {
+    const root = getComputedStyle(document.documentElement);
+    const hex = (value: string) => {
+      const clean = value.trim().replace('#', '');
+      return [0, 2, 4].map((offset) => parseInt(clean.slice(offset, offset + 2), 16));
+    };
+    const linear = (value: number) => {
+      const channel = value / 255;
+      return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (rgb: number[]) =>
+      rgb.map(linear).reduce((sum, value, index) => sum + value * [0.2126, 0.7152, 0.0722][index], 0);
+    const contrast = (a: number[], b: number[]) => {
+      const first = luminance(a);
+      const second = luminance(b);
+      return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+    };
+    const raised = hex(root.getPropertyValue('--raise'));
+    const grayOnRaised = contrast(hex(root.getPropertyValue('--gray')), raised);
+    const copperOnRaised = contrast(hex(root.getPropertyValue('--copper')), raised);
+    const button = document.querySelector<HTMLElement>('.k-btn-solid');
+    const gradient = button ? getComputedStyle(button).backgroundImage : '';
+    const stops = Array.from(gradient.matchAll(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/g), (match) =>
+      [Number(match[1]), Number(match[2]), Number(match[3])]
+    );
+    const buttonText = hex(root.getPropertyValue('--black'));
+    return {
+      grayOnRaised,
+      copperOnRaised,
+      gradientStopCount: stops.length,
+      minimumButtonTextContrast: Math.min(...stops.map((stop) => contrast(buttonText, stop))),
+    };
+  });
+
+  expect(measured.grayOnRaised).toBeGreaterThanOrEqual(4.5);
+  expect(measured.copperOnRaised).toBeGreaterThanOrEqual(4.5);
+  expect(measured.gradientStopCount).toBeGreaterThanOrEqual(3);
+  expect(measured.minimumButtonTextContrast).toBeGreaterThanOrEqual(4.5);
+});
+
+test('WebGL canvas reinitializes after its context is restored', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const canvas = page.locator('#gl');
+  await expect(canvas).toHaveClass(/on/);
+
+  const canLoseContext = await canvas.evaluate((element) => {
+    const gl = (element as HTMLCanvasElement).getContext('webgl');
+    return Boolean(gl?.getExtension('WEBGL_lose_context'));
+  });
+  test.skip(!canLoseContext, 'This browser does not expose WEBGL_lose_context.');
+
+  await canvas.evaluate((element) => {
+    const gl = (element as HTMLCanvasElement).getContext('webgl');
+    const extension = gl?.getExtension('WEBGL_lose_context');
+    if (!extension) throw new Error('WEBGL_lose_context unexpectedly unavailable.');
+    extension.loseContext();
+    window.setTimeout(() => extension.restoreContext(), 120);
+  });
+
+  await expect(canvas).not.toHaveClass(/on/);
+  await expect(canvas).toHaveClass(/on/, { timeout: 10_000 });
+});
+
 test('Arabic legal and privacy notices isolate inline Latin studio and provider names', async ({ page }) => {
   await page.goto('/ar/legal', { waitUntil: 'domcontentloaded' });
   await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'KERYTH LABS' }).first()).toBeVisible();
