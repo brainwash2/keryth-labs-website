@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
 import { getCaseStudyByProjectNum } from '@/lib/case-studies';
+import { BidiText } from '@/components/BidiText';
 
 interface WorkIndexPageProps {
   dict: SiteDictionary;
@@ -17,7 +18,7 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
           <span>{dict.work.headingStart} </span>
           <em>{dict.work.headingEmphasis}</em>
         </h1>
-        <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.work.note}</p>
+        <p className="sec-head-note text-[15.5px] leading-[1.6]"><BidiText locale={dict.lang} value={dict.work.note} /></p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--line)] mb-8">
@@ -72,7 +73,7 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
               }`}>
                 <div className="flex items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
                   <span className="font-mono-code text-[11px] tracking-[0.14em] text-[var(--silver)] tabular-nums">{project.num}</span>
-                  <span className="font-mono-code text-[10px] tracking-[0.12em] text-[var(--gray)] uppercase text-end">{project.classification}</span>
+                  <span className="font-mono-code text-[10px] tracking-[0.12em] text-[var(--gray)] uppercase text-end"><BidiText locale={dict.lang} value={project.classification} /></span>
                 </div>
                 <div>
                   <h2
@@ -82,24 +83,24 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                         : ''
                     }`}
                   >
-                    {project.title}
+                    <BidiText locale={dict.lang} value={project.title} />
                   </h2>
-                  <p className="mt-2 mb-0 font-mono-code text-[11px] uppercase tracking-[0.12em] text-[var(--gray)]">{project.kind}</p>
+                  <p className="mt-2 mb-0 font-mono-code text-[11px] uppercase tracking-[0.12em] text-[var(--gray)]"><BidiText locale={dict.lang} value={project.kind} /></p>
                 </div>
-                <p className="m-0 max-w-[58ch] text-[15px] leading-[1.7] text-[var(--silver)]">{project.description}</p>
+                <p className="m-0 max-w-[58ch] text-[15px] leading-[1.7] text-[var(--silver)]"><BidiText locale={dict.lang} value={project.description} /></p>
                 <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[12px] leading-[1.4] text-[var(--silver)]">
                   {project.capabilities.map((capability) => (
                     <li
                       key={capability}
                       className="rounded-full border border-[var(--line)] bg-white/[0.025] px-2.5 py-1"
                     >
-                      {capability}
+                      <BidiText locale={dict.lang} value={capability} />
                     </li>
                   ))}
                 </ul>
                 <div className="mt-1 flex flex-wrap items-center gap-3">
                   <a href={project.url} target="_blank" rel="noopener noreferrer" className="k-btn k-btn-solid">
-                    <span>{project.ctaLabel}</span>
+                    <span><BidiText locale={dict.lang} value={project.ctaLabel} /></span>
                     <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                   </a>
                 </div>
