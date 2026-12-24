@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatEnquiryBrief, validateEnquiry, type EnquiryInput } from './enquiry.ts';
+import { formatEnquiryBrief, getDefaultEngagementModel, validateEnquiry, type EnquiryInput } from './enquiry.ts';
 
 const MESSAGES = {
   nameRequired: 'Please enter your name.',
@@ -82,8 +82,7 @@ test('formatEnquiryBrief builds structured brief with fallback for optional comp
   assert.match(brief, /Engagement model: Product Development/);
 });
 
-test('getDefaultEngagementModel keeps custom engineering enquiries undecided', async () => {
-  const { getDefaultEngagementModel } = await import('./enquiry.ts');
+test('getDefaultEngagementModel keeps custom engineering enquiries undecided', () => {
   for (const projectType of ['custom-software', 'ai-engineering', 'automation', 'digital-product'] as const) {
     assert.equal(getDefaultEngagementModel(projectType), 'undecided');
   }
