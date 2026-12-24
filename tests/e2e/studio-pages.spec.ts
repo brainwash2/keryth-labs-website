@@ -6,8 +6,14 @@ test('contact page heading and introduction are present in the initial server HT
     expect(response.ok()).toBeTruthy();
 
     const html = await response.text();
-    expect(html.match(/<h1\\b/g) ?? []).toHaveLength(1);
-    expect(html).toContain('Loading contact form');
+    expect(html.match(/<h1\b/g) ?? []).toHaveLength(1);
+    const loadingLabel =
+      locale === 'fr'
+        ? 'Chargement du formulaire de contact'
+        : locale === 'ar'
+          ? 'جارٍ تحميل نموذج التواصل'
+          : 'Loading contact form';
+    expect(html).toContain(loadingLabel);
   }
 });
 
