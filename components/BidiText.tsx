@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { Locale } from '@/lib/i18n';
+import type { Locale } from '@/lib/enquiry';
 
 interface BidiTextProps {
   locale: Locale;
