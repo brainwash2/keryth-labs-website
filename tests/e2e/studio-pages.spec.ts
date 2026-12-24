@@ -20,6 +20,30 @@ for (const locale of ['en', 'fr'] as const) {
   });
 }
 
+test('WebGL canvas reinitializes after its context is restored', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/en', { waitUntil: 'domcontentloaded' });
+  const canvas = page.locator('#gl');
+  await expect(canvas).toHaveClass(/on/);
+
+  const canLoseContext = await canvas.evaluate((element) => {
+    const gl = (element as HTMLCanvasElement).getContext('webgl');
+    return Boolean(gl?.getExtension('WEBGL_lose_context'));
+  });
+  test.skip(!canLoseContext, 'This browser does not expose WEBGL_lose_context.');
+
+  await canvas.evaluate((element) => {
+    const gl = (element as HTMLCanvasElement).getContext('webgl');
+    const extension = gl?.getExtension('WEBGL_lose_context');
+    if (!extension) throw new Error('WEBGL_lose_context unexpectedly unavailable.');
+    extension.loseContext();
+    window.setTimeout(() => extension.restoreContext(), 120);
+  });
+
+  await expect(canvas).not.toHaveClass(/on/);
+  await expect(canvas).toHaveClass(/on/, { timeout: 10_000 });
+});
+
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
   test.setTimeout(45_000);
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
