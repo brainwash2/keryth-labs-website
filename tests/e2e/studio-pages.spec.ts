@@ -20,6 +20,15 @@ for (const locale of ['en', 'fr'] as const) {
   });
 }
 
+test('Arabic legal and privacy notices isolate inline Latin studio and provider names', async ({ page }) => {
+  await page.goto('/ar/legal', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'KERYTH LABS' }).first()).toBeVisible();
+
+  await page.goto('/ar/privacy', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'KERYTH LABS' }).first()).toBeVisible();
+  await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'Resend' }).first()).toBeVisible();
+});
+
 test('Arabic mixed-script content isolates Latin names, technologies, and prices', async ({ page }) => {
   await page.goto('/ar', { waitUntil: 'domcontentloaded' });
 
