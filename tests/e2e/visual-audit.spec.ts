@@ -117,6 +117,7 @@ test('captures the homepage and every primary section in EN, FR and AR', async (
     ? [{ width: 360, height: 800, label: 'mobile-360' }]
     : [
         { width: 1440, height: 900, label: 'desktop-1440' },
+        { width: 1280, height: 900, label: 'desktop-1280' },
         { width: 1024, height: 900, label: 'laptop-1024' },
         { width: 768, height: 900, label: 'tablet-768' },
       ];
