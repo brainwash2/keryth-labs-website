@@ -59,7 +59,7 @@ test('primary navigation opens standalone pages and language switching preserves
     await expect(frenchLink).toHaveAttribute('href', '/fr/work');
     await frenchLink.click();
   } else {
-    const frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
+    const frenchLink = page.locator('#nav').getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
     await expect(frenchLink).toHaveAttribute('href', '/fr/work');
     await frenchLink.click();
   }
@@ -77,7 +77,7 @@ test('language switching preserves preselected contact query parameters', async 
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
   } else {
-    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+    await page.locator('#nav').getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
   }
 
   await page.waitForURL((url) =>
