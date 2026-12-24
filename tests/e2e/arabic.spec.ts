@@ -350,14 +350,14 @@ test('Arabic typography, buttons and mixed-direction content preserve RTL layout
   await expect(page.locator('#faq button bdi[dir="ltr"]')).toHaveCount(1);
   await expect(page.locator('footer a[href^="mailto:"] bdi[dir="ltr"]')).toBeVisible();
   await expect(page.locator('footer a[href^="https://wa.me/"] bdi[dir="ltr"]')).toBeVisible();
-  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toBeVisible();
-  const firstPackagePrice = page.locator('#engagement article strong bdi[dir="auto"]').first();
+  await expect(page.locator('#engagement article strong bdi[dir="ltr"]').first()).toBeVisible();
+  const firstPackagePrice = page.locator('#engagement article strong bdi[dir="ltr"]').first();
   const rawPackagePrice = await firstPackagePrice.evaluate((element) => element.textContent ?? '');
   expect(rawPackagePrice).toContain('\u00A0DZD');
-  await expect(page.locator('#engagement dl dd bdi[dir="auto"]').first()).toBeVisible();
+  await expect(page.locator('#engagement dl dd bdi[dir="ltr"]').first()).toBeVisible();
 
   await page.locator('#engagement').getByRole('button', { name: 'دولياً · USD' }).click();
-  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('$450');
+  await expect(page.locator('#engagement article strong bdi[dir="ltr"]').first()).toContainText('$450');
 });
 
 test('Arabic FAQ isolates the Latin studio name from Arabic question punctuation', async ({ page }) => {

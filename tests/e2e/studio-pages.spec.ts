@@ -31,7 +31,7 @@ test('Arabic mixed-script content isolates Latin names, technologies, and prices
   await expect(work.locator('h3 bdi[dir="ltr"]').filter({ hasText: 'RADIA STORE' })).toBeVisible();
 
   const engagement = page.locator('#engagement');
-  await expect(engagement.locator('bdi[dir="ltr"]').filter({ hasText: '5,000' })).toBeVisible();
+  await expect(engagement.locator('bdi[dir="ltr"]').filter({ hasText: /^5,000\sDZD$/ })).toBeVisible();
 
   const faq = page.locator('#faq');
   await faq.getByRole('button', { name: /التقنيات/ }).click();
