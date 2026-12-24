@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('contact page heading and introduction are present in the initial server HTML', async ({ request }) => {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    const response = await request.get(`/${locale}/contact`);
+    expect(response.ok()).toBeTruthy();
+
+    const html = await response.text();
+    expect(html.match(/<h1\\b/g) ?? []).toHaveLength(1);
+    expect(html).toContain('Loading contact form');
+  }
+});
+
 for (const locale of ['en', 'fr'] as const) {
   for (const route of ['work', 'services', 'pricing', 'about', 'contact'] as const) {
     test(`${locale}/${route} renders with the correct document language and one page heading`, async ({ page }) => {
