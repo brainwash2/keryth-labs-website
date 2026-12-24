@@ -25,7 +25,6 @@ try {
     const context = await browser.newContext({
       viewport,
       deviceScaleFactor: 1,
-      colorScheme: 'dark',
       reducedMotion: 'reduce',
     });
     const page = await context.newPage();
@@ -46,6 +45,10 @@ try {
       if (!response) throw new Error('Navigation returned no HTTP response.');
 
       await page.locator('body').waitFor({ state: 'visible', timeout: 15_000 });
+      // Allow client-rendered content and data requests to settle. Some projects
+      // keep sockets or polling requests open, so network-idle is best-effort.
+      await page.waitForLoadState('networkidle', { timeout: 15_000 }).catch(() => undefined);
+      await page.waitForTimeout(1_000);
       await page.evaluate(async () => {
         if (document.fonts) await document.fonts.ready;
         const visibleImages = Array.from(document.images).filter((image) => {
