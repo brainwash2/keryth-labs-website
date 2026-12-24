@@ -81,3 +81,13 @@ test('formatEnquiryBrief builds structured brief with fallback for optional comp
   assert.match(brief, /Project type: Custom software engineering/);
   assert.match(brief, /Engagement model: Product Development/);
 });
+
+test('getDefaultEngagementModel keeps custom engineering enquiries undecided', async () => {
+  const { getDefaultEngagementModel } = await import('./enquiry.ts');
+  for (const projectType of ['custom-software', 'ai-engineering', 'automation', 'digital-product'] as const) {
+    assert.equal(getDefaultEngagementModel(projectType), 'undecided');
+  }
+  for (const projectType of ['ecommerce', 'other'] as const) {
+    assert.equal(getDefaultEngagementModel(projectType), 'focused');
+  }
+});
