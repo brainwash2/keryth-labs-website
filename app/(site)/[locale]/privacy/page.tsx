@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { BrandMark } from '@/components/BrandMark';
 import { getDictionary } from '@/lib/i18n';
+import { BidiText } from '@/components/BidiText';
 
 interface PrivacyPageProps {
   params: Promise<{ locale: string }>;
@@ -68,7 +69,7 @@ export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
               className="inline-flex items-center gap-2 text-[14px] text-[var(--ink)] transition-colors hover:text-[var(--accent-soft)]"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
-              <span>{dict.legalPages.backHome}</span>
+              <span><BidiText locale={dict.lang} value={dict.legalPages.backHome} /></span>
             </Link>
           </nav>
         </div>
@@ -90,7 +91,7 @@ export default async function PrivacyNoticePage({ params }: PrivacyPageProps) {
               <div className="flex flex-col gap-3 text-[15px] leading-[1.7] text-[var(--silver)]">
                 {sec.paragraphs.map((p) => (
                   <p key={p} className="m-0">
-                    {p}
+                    <BidiText locale={dict.lang} value={p} />
                   </p>
                 ))}
               </div>
