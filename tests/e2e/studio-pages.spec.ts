@@ -20,6 +20,17 @@ for (const locale of ['en', 'fr'] as const) {
   });
 }
 
+test('footer language selector is LTR and preserves query and hash on locale switch', async ({ page }) => {
+  await page.goto('/en/contact?projectType=automation&engagement=undecided#contact', { waitUntil: 'domcontentloaded' });
+  const languageNav = page.locator('footer nav[dir="ltr"]');
+  await expect(languageNav).toBeVisible();
+  await expect(languageNav.locator('a[lang="en"]')).toHaveAttribute('aria-current', 'page');
+
+  await languageNav.locator('a[lang="fr"]').click();
+  await expect(page).toHaveURL(/\/fr\/contact\?projectType=automation&engagement=undecided#contact$/);
+  await expect(page.locator('footer nav[dir="ltr"] a[lang="fr"]')).toHaveAttribute('aria-current', 'page');
+});
+
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
   test.setTimeout(45_000);
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
