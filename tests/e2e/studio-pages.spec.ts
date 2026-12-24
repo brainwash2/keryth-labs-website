@@ -20,6 +20,15 @@ for (const locale of ['en', 'fr'] as const) {
   });
 }
 
+test('standalone case studies link back to the Work index and Contact route', async ({ page }) => {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    await page.goto(`/${locale}/work/radia-store`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator(`a[href="/${locale}/work"]`).first()).toBeVisible();
+    await expect(page.locator(`a[href="/${locale}/contact"]`)).toBeVisible();
+    await expect(page.locator('nav[aria-label]')).toHaveCount(2);
+  }
+});
+
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
   test.setTimeout(45_000);
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });
