@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test';
 
+test('contact page heading and introduction are present in the initial server HTML', async ({ request }) => {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    const response = await request.get(`/${locale}/contact`);
+    expect(response.ok()).toBeTruthy();
+
+    const html = await response.text();
+    expect(html.match(/<h1\b/g) ?? []).toHaveLength(1);
+    const loadingLabel =
+      locale === 'fr'
+        ? 'Chargement du formulaire de contact'
+        : locale === 'ar'
+          ? 'جارٍ تحميل نموذج التواصل'
+          : 'Loading contact form';
+    expect(html).toContain(loadingLabel);
+  }
+});
+
 for (const locale of ['en', 'fr'] as const) {
   for (const route of ['work', 'services', 'pricing', 'about', 'contact'] as const) {
     test(`${locale}/${route} renders with the correct document language and one page heading`, async ({ page }) => {
@@ -19,6 +36,26 @@ for (const locale of ['en', 'fr'] as const) {
     await expect(page.locator('html')).toHaveAttribute('lang', locale);
   });
 }
+
+test('footer language selector is LTR and preserves query and hash on locale switch', async ({ page }) => {
+  await page.goto('/en/contact?projectType=automation&engagement=undecided#contact', { waitUntil: 'domcontentloaded' });
+  const languageNav = page.locator('footer nav[dir="ltr"]');
+  await expect(languageNav).toBeVisible();
+  await expect(languageNav.locator('a[lang="en"]')).toHaveAttribute('aria-current', 'page');
+
+  await languageNav.locator('a[lang="fr"]').click();
+  await expect(page).toHaveURL(/\/fr\/contact\?projectType=automation&engagement=undecided#contact$/);
+  await expect(page.locator('footer nav[dir="ltr"] a[lang="fr"]')).toHaveAttribute('aria-current', 'page');
+});
+
+test('standalone case studies link back to the Work index and Contact route', async ({ page }) => {
+  for (const locale of ['en', 'fr', 'ar'] as const) {
+    await page.goto(`/${locale}/work/radia-store`, { waitUntil: 'domcontentloaded' });
+    await expect(page.locator(`a[href="/${locale}/work"]`).first()).toBeVisible();
+    await expect(page.locator(`a[href="/${locale}/contact"]`)).toBeVisible();
+    await expect(page.locator('nav[aria-label]')).toHaveCount(2);
+  }
+});
 
 test('Arabic legal and privacy notices isolate inline Latin studio and provider names', async ({ page }) => {
   await page.goto('/ar/legal', { waitUntil: 'domcontentloaded' });
@@ -75,7 +112,7 @@ test('primary navigation opens standalone pages and language switching preserves
     await expect(frenchLink).toHaveAttribute('href', '/fr/work');
     await frenchLink.click();
   } else {
-    const frenchLink = page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
+    const frenchLink = page.locator('#nav').getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' });
     await expect(frenchLink).toHaveAttribute('href', '/fr/work');
     await frenchLink.click();
   }
@@ -93,7 +130,7 @@ test('language switching preserves preselected contact query parameters', async 
     await page.getByRole('button', { name: 'Menu' }).click();
     await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'Français' }).click();
   } else {
-    await page.getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
+    await page.locator('#nav').getByRole('navigation', { name: 'Language' }).getByRole('link', { name: 'FR' }).click();
   }
 
   await page.waitForURL((url) =>
@@ -170,6 +207,7 @@ test('work index exposes one case-study link and one live project link per card'
   for (let index = 0; index < await cards.count(); index += 1) {
     const card = cards.nth(index);
     await expect(card.locator('[data-testid="case-study-link"]')).toHaveCount(1);
+    await expect(card.locator('[data-testid="case-study-link"]')).toContainText(/\S/);
     await expect(card.locator('a[target="_blank"]')).toHaveCount(1);
     await expect(card.locator('a')).toHaveCount(2);
   }

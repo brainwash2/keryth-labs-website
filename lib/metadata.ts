@@ -53,7 +53,12 @@ export function buildLocalizedMetadata({
       title,
       description,
       type: ogType,
+      url: new URL(`/${locale}${routePath}`, SITE_URL).toString(),
+      siteName: 'KERYTH LABS',
       locale: OG_LOCALE[locale],
+      alternateLocale: Object.entries(OG_LOCALE)
+        .filter(([key]) => key !== locale)
+        .map(([, value]) => value),
       images: [image],
     },
     twitter: {
