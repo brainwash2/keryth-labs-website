@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { Plus } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
+import { BidiText } from '@/components/BidiText';
 
 interface FaqSectionProps {
   dict: SiteDictionary;
@@ -51,15 +52,7 @@ export function FaqSection({ dict }: FaqSectionProps) {
                             : 'text-[var(--ink)]/90 group-hover:text-[var(--accent-soft)]'
                         }`}
                       >
-                        {dict.lang === 'ar' && item.question.includes('KERYTH LABS')
-                          ? item.question.split(/(KERYTH LABS)/).map((part, partIndex) =>
-                              part === 'KERYTH LABS' ? (
-                                <bdi key={partIndex} dir="ltr">KERYTH LABS</bdi>
-                              ) : (
-                                <span key={partIndex}>{part}</span>
-                              )
-                            )
-                          : item.question}
+                        <BidiText locale={dict.lang} value={item.question} />
                       </span>
                     </span>
 
@@ -89,7 +82,7 @@ export function FaqSection({ dict }: FaqSectionProps) {
                       className="overflow-hidden"
                     >
                       <p className="m-0 pb-[clamp(22px,2.6vw,32px)] ps-10 max-w-[68ch] text-[15.5px] leading-[1.7] text-[var(--silver)]">
-                        {item.answer}
+                        <BidiText locale={dict.lang} value={item.answer} />
                       </p>
                     </motion.div>
                   )}
