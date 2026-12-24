@@ -123,6 +123,33 @@ test('WebGL canvas reinitializes after its context is restored', async ({ page }
   await expect(canvas).toHaveClass(/on/, { timeout: 10_000 });
 });
 
+test('Arabic legal and privacy notices isolate inline Latin studio and provider names', async ({ page }) => {
+  await page.goto('/ar/legal', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'KERYTH LABS' }).first()).toBeVisible();
+
+  await page.goto('/ar/privacy', { waitUntil: 'domcontentloaded' });
+  await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'KERYTH LABS' }).first()).toBeVisible();
+  await expect(page.locator('#main bdi[dir="ltr"]').filter({ hasText: 'Resend' }).first()).toBeVisible();
+});
+
+test('Arabic mixed-script content isolates Latin names, technologies, and prices', async ({ page }) => {
+  await page.goto('/ar', { waitUntil: 'domcontentloaded' });
+
+  const about = page.locator('#about');
+  await expect(about.locator('bdi[dir="ltr"]').filter({ hasText: 'KERYTH LABS' }).first()).toBeVisible();
+
+  const work = page.locator('#work');
+  await expect(work.locator('small bdi[dir="ltr"]').filter({ hasText: 'Radia Store' })).toBeVisible();
+  await expect(work.locator('h3 bdi[dir="ltr"]').filter({ hasText: 'RADIA STORE' })).toBeVisible();
+
+  const engagement = page.locator('#engagement');
+  await expect(engagement.locator('bdi[dir="ltr"]').filter({ hasText: /^5,000\sDZD$/ })).toBeVisible();
+
+  const faq = page.locator('#faq');
+  await faq.getByRole('button', { name: /التقنيات/ }).click();
+  await expect(faq.locator('[role="region"] bdi[dir="ltr"]').filter({ hasText: 'TypeScript' })).toBeVisible();
+});
+
 test('primary navigation opens standalone pages and language switching preserves the page', async ({ page, isMobile }) => {
   test.setTimeout(45_000);
   await page.setViewportSize(isMobile ? { width: 390, height: 844 } : { width: 1440, height: 900 });

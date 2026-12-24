@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { ArrowRight, Check } from 'lucide-react';
 import type { EngagementModelKey } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
+import { BidiText } from '@/components/BidiText';
 
 interface EngagementSectionProps {
   dict: SiteDictionary;
@@ -25,7 +26,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
           <span>{dict.engagement.headingStart} </span>
           <em>{dict.engagement.headingEmphasis}</em>
         </Heading>
-        <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.engagement.note}</p>
+        <p className="sec-head-note text-[15.5px] leading-[1.6]"><BidiText locale={dict.lang} value={dict.engagement.note} /></p>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
@@ -69,14 +70,14 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex flex-col gap-1.5 min-w-0">
-                <span className="studio-label">{plan.category}</span>
+                <span className="studio-label"><BidiText locale={dict.lang} value={plan.category} /></span>
                 <h3 className="font-display font-normal text-[clamp(24px,2vw,32px)] leading-[1.12] text-[var(--ink)] m-0">
-                  {plan.name}
+                  <BidiText locale={dict.lang} value={plan.name} />
                 </h3>
               </div>
               {plan.badge && (
                 <span className="shrink-0 bg-[var(--accent)] text-[var(--black)] text-[11.5px] font-medium px-3 py-1 rounded-full shadow-md">
-                  {plan.badge}
+                  <BidiText locale={dict.lang} value={plan.badge} />
                 </span>
               )}
             </div>
@@ -89,13 +90,13 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                     : 'text-[var(--ink)]'
                 }`}
               >
-                <bdi dir="auto">{market === 'algeria' ? plan.priceAlgeria : plan.priceInternational}</bdi>
+                <BidiText locale={dict.lang} value={market === 'algeria' ? plan.priceAlgeria : plan.priceInternational} />
               </strong>
             </div>
 
             <p className="m-0 text-[13.5px] text-[var(--silver)] flex items-center gap-2.5 leading-[1.5]">
               <span className="w-4 h-px bg-[var(--silver)] shrink-0" aria-hidden="true" />
-              <span>{plan.summary}</span>
+              <span><BidiText locale={dict.lang} value={plan.summary} /></span>
             </p>
 
             <ul className="list-none m-0 p-0 flex flex-col gap-2.5 flex-1">
@@ -108,7 +109,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                     className="w-4 h-4 text-[var(--accent)] shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <span>{feat}</span>
+                  <span><BidiText locale={dict.lang} value={feat} /></span>
                 </li>
               ))}
             </ul>
@@ -120,7 +121,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                 plan.featured ? 'k-btn-solid' : 'k-btn-ghost glass-surface'
               }`}
             >
-              <span>{plan.ctaLabel}</span>
+              <span><BidiText locale={dict.lang} value={plan.ctaLabel} /></span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </motion.article>
@@ -151,9 +152,9 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
             data-testid="ecommerce-offer-price"
             className="font-display font-normal text-[clamp(24px,2.2vw,32px)] leading-tight text-[var(--ink)] whitespace-normal sm:whitespace-nowrap max-[400px]:text-[22px]"
           >
-            <bdi dir="auto">{market === 'algeria'
+            <BidiText locale={dict.lang} value={market === 'algeria'
               ? (dict.lang === 'fr' ? 'Sur devis, dès 150 000 DZD' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من 150,000\u00A0DZD' : 'Quoted from 150,000 DZD')
-              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')}</bdi>
+              : (dict.lang === 'fr' ? 'Sur devis, dès 1 200 $' : dict.lang === 'ar' ? 'حسب العرض، ابتداءً من $1,200' : 'Quoted from $1,200')} />
           </strong>
           <button type="button" onClick={onSelectEcommerce} className="k-btn k-btn-solid">
             <span>{dict.lang === 'fr' ? 'Parlons de votre boutique' : dict.lang === 'ar' ? 'لنتحدث عن متجرك' : 'Discuss your store'}</span>
@@ -165,7 +166,7 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
       {/* Scope & Capabilities + Collaboration Principles */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-[clamp(48px,6vw,88px)]">
         <h3 className="lg:col-span-3 font-display font-normal text-[clamp(26px,2.4vw,36px)] leading-[1.15] text-[var(--ink)] m-0">
-          {dict.engagement.optionsTitle}
+          <BidiText locale={dict.lang} value={dict.engagement.optionsTitle} />
         </h3>
 
         <div className="lg:col-span-9 flex flex-col gap-6">
@@ -177,9 +178,9 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                   idx === 0 ? 'border-t' : ''
                 }`}
               >
-                <dt className="text-[var(--ink)] text-[15px]">{opt.term}</dt>
+                <dt className="text-[var(--ink)] text-[15px]"><BidiText locale={dict.lang} value={opt.term} /></dt>
                 <dd className="m-0 text-[var(--accent-soft)] text-[14px] sm:text-end whitespace-nowrap">
-                  <bdi dir="auto">{market === 'algeria' ? opt.valueAlgeria : opt.valueInternational}</bdi>
+                  <BidiText locale={dict.lang} value={market === 'algeria' ? opt.valueAlgeria : opt.valueInternational} />
                 </dd>
               </div>
             ))}
@@ -187,16 +188,19 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
 
           <div data-testid="commercial-terms" className="grid grid-cols-1 md:grid-cols-2 gap-3">
             <p className="md:col-span-2 m-0 text-[13.5px] text-[var(--silver)] leading-[1.65]">
-              {dict.engagement.termsNote}
+              <BidiText locale={dict.lang} value={dict.engagement.termsNote} />
             </p>
             <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
               <span className="font-mono-code text-[10.5px] tracking-[0.14em] uppercase text-[var(--silver)]">
                 {dict.lang === 'fr' ? 'MODALITÉS DE PAIEMENT' : dict.lang === 'ar' ? 'شروط الدفع' : 'PAYMENT TERMS'}
               </span>
               <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
-                {market === 'algeria'
-                  ? dict.engagement.paymentTermsAlgeria
-                  : dict.engagement.paymentTermsInternational}
+                <BidiText
+                  locale={dict.lang}
+                  value={market === 'algeria'
+                    ? dict.engagement.paymentTermsAlgeria
+                    : dict.engagement.paymentTermsInternational}
+                />
               </p>
             </div>
             <div className="rounded-[16px] border border-[var(--line-2)] bg-white/[0.035] p-5">
@@ -204,14 +208,14 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                 {dict.lang === 'fr' ? 'FRAIS DE TIERS' : dict.lang === 'ar' ? 'تكاليف الخدمات الخارجية' : 'THIRD-PARTY COSTS'}
               </span>
               <p className="m-0 mt-2 text-[14px] leading-[1.65] text-[var(--ink)]">
-                {dict.engagement.thirdPartyNote}
+                <BidiText locale={dict.lang} value={dict.engagement.thirdPartyNote} />
               </p>
             </div>
           </div>
 
           <div className="mt-4">
             <h4 className="font-mono-code font-normal text-[11px] tracking-[0.14em] uppercase text-[var(--gray)] mb-3.5 m-0">
-              {dict.engagement.principlesTitle}
+              <BidiText locale={dict.lang} value={dict.engagement.principlesTitle} />
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {dict.engagement.principles.map((p) => (
@@ -220,10 +224,10 @@ export function EngagementSection({ dict, onSelectEngagement, onSelectEcommerce,
                   className="glass-surface rounded-[16px] p-5 border border-transparent flex flex-col gap-2 min-w-0"
                 >
                   <b className="font-display font-normal text-[24px] leading-[1.08] text-[var(--ink)]">
-                    {p.title}
+                    <BidiText locale={dict.lang} value={p.title} />
                   </b>
                   <span className="text-[13.5px] text-[var(--silver)] leading-[1.52]">
-                    {p.description}
+                    <BidiText locale={dict.lang} value={p.description} />
                   </span>
                 </div>
               ))}
