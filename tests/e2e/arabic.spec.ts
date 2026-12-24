@@ -40,7 +40,7 @@ test('Arabic homepage declares RTL and renders the full localized studio content
     await expect(languageNav.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr');
     await expect(languageNav.getByRole('link', { name: 'العربية' })).toHaveAttribute('aria-current', 'page');
   } else {
-    const languageNav = page.locator('#nav').getByRole('navigation', { name: 'اللغة' });
+    const languageNav = page.getByRole('navigation', { name: 'اللغة' });
     await expect(languageNav.getByRole('link', { name: 'EN' })).toHaveAttribute('href', '/en');
     await expect(languageNav.getByRole('link', { name: 'FR' })).toHaveAttribute('href', '/fr');
     await expect(languageNav.getByRole('link', { name: 'AR' })).toHaveAttribute('aria-current', 'page');
@@ -287,7 +287,7 @@ test('Arabic language switching preserves contact preselection on desktop and mo
     await menuButton.click();
     await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'English' }).click();
   } else {
-    await page.locator('#nav').getByRole('navigation', { name: 'اللغة' }).getByRole('link', { name: 'EN' }).click();
+    await page.getByRole('navigation', { name: 'اللغة' }).getByRole('link', { name: 'EN' }).click();
   }
 
   await page.waitForURL((url) =>
@@ -350,14 +350,14 @@ test('Arabic typography, buttons and mixed-direction content preserve RTL layout
   await expect(page.locator('#faq button bdi[dir="ltr"]')).toHaveCount(1);
   await expect(page.locator('footer a[href^="mailto:"] bdi[dir="ltr"]')).toBeVisible();
   await expect(page.locator('footer a[href^="https://wa.me/"] bdi[dir="ltr"]')).toBeVisible();
-  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toBeVisible();
-  const firstPackagePrice = page.locator('#engagement article strong bdi[dir="auto"]').first();
+  await expect(page.locator('#engagement article strong bdi[dir="ltr"]').first()).toBeVisible();
+  const firstPackagePrice = page.locator('#engagement article strong bdi[dir="ltr"]').first();
   const rawPackagePrice = await firstPackagePrice.evaluate((element) => element.textContent ?? '');
   expect(rawPackagePrice).toContain('\u00A0DZD');
-  await expect(page.locator('#engagement dl dd bdi[dir="auto"]').first()).toBeVisible();
+  await expect(page.locator('#engagement dl dd bdi[dir="ltr"]').first()).toBeVisible();
 
   await page.locator('#engagement').getByRole('button', { name: 'دولياً · USD' }).click();
-  await expect(page.locator('#engagement article strong bdi[dir="auto"]').first()).toContainText('$450');
+  await expect(page.locator('#engagement article strong bdi[dir="ltr"]').first()).toContainText('$450');
 });
 
 test('Arabic FAQ isolates the Latin studio name from Arabic question punctuation', async ({ page }) => {

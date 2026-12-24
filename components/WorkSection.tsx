@@ -6,6 +6,7 @@ import { getCaseStudyByProjectNum } from '@/lib/case-studies';
 import { motion } from 'motion/react';
 import { ArrowDown, ArrowRight, ArrowUpRight } from 'lucide-react';
 import type { SiteDictionary } from '@/lib/i18n';
+import { BidiText } from '@/components/BidiText';
 
 interface WorkSectionProps {
   dict: SiteDictionary;
@@ -24,7 +25,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
           <span>{dict.work.headingStart} </span>
           <em>{dict.work.headingEmphasis}</em>
         </h2>
-        <p className="sec-head-note text-[15.5px] leading-[1.6]">{dict.work.note}</p>
+        <p className="sec-head-note text-[15.5px] leading-[1.6]"><BidiText locale={dict.lang} value={dict.work.note} /></p>
       </div>
 
       {/* Compact project-category jump links: useful navigation, not decorative metrics. */}
@@ -41,7 +42,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
               {dict.work.summaryLeftLabel}
             </span>
             <small className="text-[13px] leading-[1.55] text-[var(--silver)]">
-              {dict.work.summaryLeftSub}
+              <BidiText locale={dict.lang} value={dict.work.summaryLeftSub} />
             </small>
           </div>
           <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[var(--accent-soft)] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[var(--ink)]" aria-hidden="true">
@@ -61,7 +62,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
               {dict.work.summaryRightLabel}
             </span>
             <small className="text-[13px] leading-[1.55] text-[var(--silver)]">
-              {dict.work.summaryRightSub}
+              <BidiText locale={dict.lang} value={dict.work.summaryRightSub} />
             </small>
           </div>
           <span className="w-10 h-10 rounded-full border border-[var(--line-2)] flex items-center justify-center shrink-0 text-[var(--accent-soft)] transition-transform duration-300 group-hover:translate-y-1 group-hover:text-[var(--ink)]" aria-hidden="true">
@@ -124,7 +125,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                       'text-[var(--silver)]'
                     }`}
                   >
-                    {project.classification}
+                    <BidiText locale={dict.lang} value={project.classification} />
                   </span>
                 </div>
 
@@ -136,15 +137,15 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                         : ''
                     }`}
                   >
-                    {project.title}
+                    <BidiText locale={dict.lang} value={project.title} />
                   </h3>
                   <p className="m-0 mt-1.5 font-mono-code text-[11.5px] tracking-[0.06em] uppercase text-[var(--gray)]">
-                    {project.kind}
+                    <BidiText locale={dict.lang} value={project.kind} />
                   </p>
                 </div>
 
                 <p className="m-0 text-[15px] leading-[1.65] text-[var(--silver)]">
-                  {project.description}
+                  <BidiText locale={dict.lang} value={project.description} />
                 </p>
 
                 <ul className="m-0 flex list-none flex-wrap gap-2 p-0 text-[12px] text-[var(--silver)]">
@@ -153,7 +154,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                       key={capability}
                       className="rounded-full border border-[var(--line)] bg-white/[0.025] px-2.5 py-1 leading-[1.4]"
                     >
-                      {capability}
+                      <BidiText locale={dict.lang} value={capability} />
                     </li>
                   ))}
                 </ul>
@@ -165,7 +166,7 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                     rel="noopener noreferrer"
                     className="k-btn k-btn-solid"
                   >
-                    <span>{project.ctaLabel}</span>
+                    <span><BidiText locale={dict.lang} value={project.ctaLabel} /></span>
                     <ArrowUpRight
                       className="w-4 h-4 text-current"
                       aria-hidden="true"
@@ -180,14 +181,14 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
         {/* Bottom CTA glass callout */}
         <div className="glass-surface rounded-[var(--r-g)] p-[clamp(28px,4.5vw,60px)] border border-transparent flex flex-wrap items-end justify-between gap-7">
           <p className="m-0 font-display text-[clamp(28px,3.2vw,48px)] leading-[1.08] tracking-[-0.02em] text-[var(--ink)] max-w-[20ch]">
-            {dict.work.bottomPrompt}
+            <BidiText locale={dict.lang} value={dict.work.bottomPrompt} />
           </p>
           <button
             type="button"
             onClick={onStartProject}
             className="k-btn k-btn-solid"
           >
-            <span>{dict.work.bottomCta}</span>
+            <span><BidiText locale={dict.lang} value={dict.work.bottomCta} /></span>
             <ArrowRight className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>

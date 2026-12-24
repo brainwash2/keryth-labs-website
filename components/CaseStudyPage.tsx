@@ -5,6 +5,7 @@ import { BrandMark } from '@/components/BrandMark';
 import { CASE_STUDIES, type CaseStudySlug } from '@/lib/case-studies';
 import { getCaseStudyDetail } from '@/lib/case-study-details';
 import type { SiteDictionary } from '@/lib/i18n';
+import { BidiText } from '@/components/BidiText';
 
 type WorkProject = SiteDictionary['work']['projects'][number];
 
@@ -135,17 +136,17 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
 
         <section className="grid grid-cols-1 items-end gap-7 pb-9 pt-10 lg:grid-cols-12 lg:gap-10 lg:pb-12 lg:pt-16">
           <div className="min-w-0 lg:col-span-8">
-            <span className="studio-label">{project.classification} · {labels.project} {project.num}</span>
+            <span className="studio-label"><BidiText locale={dict.lang} value={project.classification} /> · {labels.project} {project.num}</span>
             <h1 className="mt-4 mb-0 max-w-full break-words font-display text-[clamp(42px,8vw,112px)] font-normal leading-[0.94] tracking-[-0.035em] text-[var(--ink)]">
-              {project.title}
+              <BidiText locale={dict.lang} value={project.title} />
             </h1>
             <p className="mt-4 mb-0 font-mono-code text-[11px] uppercase tracking-[0.12em] text-[var(--gray)]">
-              {project.kind}
+              <BidiText locale={dict.lang} value={project.kind} />
             </p>
           </div>
 
           <p className="m-0 text-[16px] leading-[1.7] text-[var(--silver)] lg:col-span-4">
-            {project.description}
+            <BidiText locale={dict.lang} value={project.description} />
           </p>
         </section>
 
@@ -165,10 +166,10 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           <div className="lg:col-span-5">
             <span className="studio-label">{labels.overview}</span>
             <h2 className="mt-3 mb-4 max-w-[14ch] font-display text-[clamp(30px,4vw,52px)] font-normal leading-[1.05] text-[var(--ink)]">
-              {project.title}
+              <BidiText locale={dict.lang} value={project.title} />
             </h2>
             <p className="m-0 max-w-[54ch] text-[15px] leading-[1.75] text-[var(--silver)]">
-              {detail.overview}
+              <BidiText locale={dict.lang} value={detail.overview} />
             </p>
           </div>
 
@@ -176,7 +177,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
             <dl className="grid grid-cols-1 gap-4 border-y border-[var(--line)] py-5 sm:grid-cols-2">
               <div>
                 <dt className="studio-label">{labels.projectType}</dt>
-                <dd className="mt-2 mb-0 text-[14px] text-[var(--ink)]">{project.kind}</dd>
+                <dd className="mt-2 mb-0 text-[14px] text-[var(--ink)]"><BidiText locale={dict.lang} value={project.kind} /></dd>
               </div>
               <div>
                 <dt className="studio-label">{labels.ownership}</dt>
@@ -218,17 +219,17 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
                       {String(index + 1).padStart(2, '0')}
                     </span>
                     <h3 className="mt-2 mb-2 font-display text-[clamp(23px,2.3vw,30px)] font-normal leading-[1.12] text-[var(--ink)]">
-                      {workflow.title}
+                      <BidiText locale={dict.lang} value={workflow.title} />
                     </h3>
                     <p className="m-0 text-[14px] leading-[1.7] text-[var(--silver)]">
-                      {workflow.description}
+                      <BidiText locale={dict.lang} value={workflow.description} />
                     </p>
                   </div>
                   <ul className="m-0 flex list-none flex-col gap-2 self-center p-0">
                     {workflow.points.map((point) => (
                       <li key={point} className="flex items-start gap-3 text-[14px] leading-[1.6] text-[var(--ink)]">
                         <span aria-hidden="true" className="mt-[0.65em] h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
-                        <span>{point}</span>
+                        <span><BidiText locale={dict.lang} value={point} /></span>
                       </li>
                     ))}
                   </ul>
@@ -241,7 +242,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
               <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
                 {detail.technicalFoundation.map((technology) => (
                   <li key={technology} data-testid="case-study-stack-item" className="rounded-full border border-[var(--line-2)] bg-white/[0.025] px-3 py-1.5 font-mono-code text-[11px] text-[var(--silver)]">
-                    {technology}
+                    <BidiText locale={dict.lang} value={technology} />
                   </li>
                 ))}
               </ul>
@@ -253,12 +254,12 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           <div>
             <span className="studio-label">{labels.next}</span>
             <h2 className="mt-2 mb-0 font-display text-[clamp(28px,3.5vw,44px)] font-normal text-[var(--ink)]">
-              {nextProject?.title}
+              {nextProject ? <BidiText locale={dict.lang} value={nextProject.title} /> : null}
             </h2>
           </div>
           <div className="sm:justify-self-end">
             <Link href={`/${dict.lang}/work/${nextDefinition.slug}`} className="k-btn k-btn-ghost glass-surface">
-              <span>{nextProject?.title}</span>
+              <span>{nextProject ? <BidiText locale={dict.lang} value={nextProject.title} /> : null}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
