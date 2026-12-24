@@ -15,7 +15,7 @@
   /* Functional surface and type tokens */
   --black: var(--obsidian);
   --coal: #202328;
-  --raise: #292D32;
+  --raise: #24282D;
   --ink: var(--limestone);
   --silver: #BDB7AE;
   --gray: #969087;
@@ -328,7 +328,7 @@ footer {
 }
 
 .k-btn-solid {
-  background: linear-gradient(180deg, #D99A76 0%, var(--accent) 58%, var(--accent-deep) 100%);
+  background: linear-gradient(180deg, #D99A76 0%, var(--accent) 58%, #BF744E 100%);
   color: var(--black);
   box-shadow:
     inset 0 1px 0 rgba(255, 244, 235, 0.42),
@@ -410,7 +410,7 @@ footer {
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #D99A76 0%, var(--accent) 58%, var(--accent-deep) 100%);
+  background: linear-gradient(180deg, #D99A76 0%, var(--accent) 58%, #BF744E 100%);
   color: var(--black);
   border: 1px solid rgba(233, 200, 179, 0.62);
   box-shadow:
