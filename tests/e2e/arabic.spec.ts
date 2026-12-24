@@ -40,7 +40,7 @@ test('Arabic homepage declares RTL and renders the full localized studio content
     await expect(languageNav.getByRole('link', { name: 'Français' })).toHaveAttribute('href', '/fr');
     await expect(languageNav.getByRole('link', { name: 'العربية' })).toHaveAttribute('aria-current', 'page');
   } else {
-    const languageNav = page.getByRole('navigation', { name: 'اللغة' });
+    const languageNav = page.locator('#nav').getByRole('navigation', { name: 'اللغة' });
     await expect(languageNav.getByRole('link', { name: 'EN' })).toHaveAttribute('href', '/en');
     await expect(languageNav.getByRole('link', { name: 'FR' })).toHaveAttribute('href', '/fr');
     await expect(languageNav.getByRole('link', { name: 'AR' })).toHaveAttribute('aria-current', 'page');
@@ -287,7 +287,7 @@ test('Arabic language switching preserves contact preselection on desktop and mo
     await menuButton.click();
     await page.locator('#mobile-menu-drawer').getByRole('link', { name: 'English' }).click();
   } else {
-    await page.getByRole('navigation', { name: 'اللغة' }).getByRole('link', { name: 'EN' }).click();
+    await page.locator('#nav').getByRole('navigation', { name: 'اللغة' }).getByRole('link', { name: 'EN' }).click();
   }
 
   await page.waitForURL((url) =>

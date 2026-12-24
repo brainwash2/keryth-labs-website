@@ -40,11 +40,16 @@ const engagementModels = new Set<EngagementModelKey>([
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function getRateLimitKey(request: NextRequest): string {
-  return (
-    request.headers.get('x-real-ip') ||
-    request.headers.get('x-forwarded-for')?.split(',').at(-1)?.trim() ||
-    'unknown'
-  );
+  // Vercel overwrites x-real-ip / x-forwarded-for and documents both as the
+  // public client IP. Trust the platform header in Vercel deployments; do not
+  // fall back to a client-supplied forwarding chain if it is unexpectedly absent.
+  const vercelClientIp = request.headers.get('x-real-ip')?.trim();
+  if (vercelClientIp) return vercelClientIp;
+  if (process.env.VERCEL === '1') return 'unknown';
+
+  // Non-Vercel fallback for local development or a separately configured
+  // reverse proxy. Only use this when the runtime's proxy trust contract is known.
+  return request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
 }
 
 function pruneExpiredRequestWindows(now: number): void {
