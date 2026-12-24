@@ -92,7 +92,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
 
           <div className="flex flex-wrap items-center gap-4">
             <nav aria-label={dict.nav.mainLabel}>
-              <Link href={`/${dict.lang}#work`} className="text-[12px] text-[var(--silver)] transition-colors hover:text-[var(--ink)] sm:text-[13px]">
+              <Link href={`/${dict.lang}/work`} className="text-[12px] text-[var(--silver)] transition-colors hover:text-[var(--ink)] sm:text-[13px]">
                 {labels.back}
               </Link>
             </nav>
@@ -125,7 +125,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
       <main id="main" lang={dict.lang} dir={dict.lang === 'ar' ? 'rtl' : 'ltr'} className="wrap pb-20">
         <div className="pt-7">
           <Link
-            href={`/${dict.lang}#work`}
+            href={`/${dict.lang}/work`}
             className="inline-flex items-center gap-2 text-[13px] text-[var(--silver)] transition-colors hover:text-[var(--accent-soft)]"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -268,7 +268,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           <h2 className="m-0 max-w-[18ch] font-display text-[clamp(28px,3.4vw,46px)] font-normal leading-[1.08] text-[var(--ink)]">
             {labels.contactTitle}
           </h2>
-          <Link href={`/${dict.lang}#contact`} className="k-btn k-btn-solid shrink-0">
+          <Link href={`/${dict.lang}/contact`} className="k-btn k-btn-solid shrink-0">
             <span>{labels.contactCta}</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -283,7 +283,7 @@ export function CaseStudyPage({ dict, project, slug }: CaseStudyPageProps) {
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-[var(--silver)]">
             <Link href={`/${dict.lang}/legal`} className="hover:text-[var(--ink)]">{labels.legal}</Link>
             <Link href={`/${dict.lang}/privacy`} className="hover:text-[var(--ink)]">{labels.privacy}</Link>
-            <Link href={`/${dict.lang}#work`} className="hover:text-[var(--ink)]">{labels.back}</Link>
+            <Link href={`/${dict.lang}/work`} className="hover:text-[var(--ink)]">{labels.back}</Link>
           </div>
         </div>
       </footer>
