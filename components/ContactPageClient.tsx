@@ -54,7 +54,7 @@ function ContactPageForm({ dict, initialProjectType, initialEngagementModel }: C
   return (
     <ContactSection
       dict={dict}
-      headingLevel="h1"
+      formOnly
       projectType={projectType}
       engagementModel={engagementModel}
       preparedBrief={preparedBrief}

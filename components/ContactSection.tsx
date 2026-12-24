@@ -22,6 +22,7 @@ interface ContactSectionProps {
   onEngagementModelChange: (value: EngagementModelKey) => void;
   onPreparedBriefChange: (brief: string | null) => void;
   headingLevel?: 'h1' | 'h2';
+  formOnly?: boolean;
 }
 
 export function ContactSection({
@@ -33,6 +34,7 @@ export function ContactSection({
   onEngagementModelChange,
   onPreparedBriefChange,
   headingLevel = 'h2',
+  formOnly = false,
 }: ContactSectionProps) {
   const Heading = headingLevel === 'h1' ? 'h1' : 'h2';
   const [name, setName] = useState('');
@@ -225,17 +227,31 @@ export function ContactSection({
     'w-full rounded-[12px] bg-[var(--black)]/75 border border-[var(--input-line)] px-4 py-3.5 text-[15px] text-[var(--ink)] placeholder:text-[var(--gray)] placeholder:opacity-100 focus:outline-none focus:border-[var(--accent)] focus:ring-1 focus:ring-[var(--accent)]/45 transition-colors';
 
   return (
-    <section id="contact" data-shape="0" className="sec wrap">
-      <div className="sec-head">
-        <span className="sec-head-label studio-label">{dict.contact.label}</span>
-        <Heading className="h-sec">
-          <span>{dict.contact.headingStart} </span>
-          <em>{dict.contact.headingEmphasis}</em>
-        </Heading>
-      </div>
+    <section
+      id={formOnly ? undefined : 'contact'}
+      data-shape="0"
+      className={formOnly ? 'min-w-0' : 'sec wrap'}
+    >
+      {!formOnly && (
+        <div className="sec-head">
+          <span className="sec-head-label studio-label">{dict.contact.label}</span>
+          <Heading className="h-sec">
+            <span>{dict.contact.headingStart} </span>
+            <em>{dict.contact.headingEmphasis}</em>
+          </Heading>
+        </div>
+      )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-        {/* Left column: honest studio details */}
+      <div
+        className={
+          formOnly
+            ? 'grid grid-cols-1 items-start'
+            : 'grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start'
+        }
+      >
+        {!formOnly && (
+          <>
+            {/* Left column: honest studio details */}
         <div className="lg:col-span-5 flex flex-col gap-7 min-w-0">
           <p className="m-0 text-[clamp(16px,1.25vw,19px)] leading-[1.6] text-[var(--ink)] max-w-[44ch]">
             {dict.contact.intro}
@@ -289,9 +305,17 @@ export function ContactSection({
             </p>
           </div>
         </div>
+          </>
+        )}
 
         {/* Right column: validated enquiry form & honest brief fallback */}
-        <div className="lg:col-span-7 glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0">
+        <div
+          className={
+            formOnly
+              ? 'w-full glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0'
+              : 'lg:col-span-7 glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0'
+          }
+        >
           {preparedBrief ? (
             <div ref={preparedBriefRef} id="contact-brief" role="region" aria-live="polite" className="flex flex-col gap-5">
               <div className="flex flex-col gap-2 border-b border-[var(--line)] pb-4">
