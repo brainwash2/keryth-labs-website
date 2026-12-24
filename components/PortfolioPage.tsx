@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
-import type { EngagementModelKey, ProjectTypeKey } from '@/lib/enquiry';
+import { getDefaultEngagementModel, type EngagementModelKey, type ProjectTypeKey } from '@/lib/enquiry';
 import type { SiteDictionary } from '@/lib/i18n';
 import { WebGLCanvas } from './WebGLCanvas';
 import { Navbar } from './Navbar';
@@ -25,7 +25,7 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
   const [selectedProjectType, setSelectedProjectType] =
     useState<ProjectTypeKey>('custom-software');
   const [selectedEngagementModel, setSelectedEngagementModel] =
-    useState<EngagementModelKey>('focused');
+    useState<EngagementModelKey>(getDefaultEngagementModel('custom-software'));
   const [preparedBrief, setPreparedBrief] = useState<string | null>(null);
 
   useEffect(() => {
@@ -86,6 +86,7 @@ export function PortfolioPage({ dict }: PortfolioPageProps) {
   const handleSelectService = useCallback(
     (projectType: ProjectTypeKey) => {
       setSelectedProjectType(projectType);
+      setSelectedEngagementModel(getDefaultEngagementModel(projectType));
       setPreparedBrief(null);
       scrollToContact();
     },

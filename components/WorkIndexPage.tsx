@@ -64,6 +64,9 @@ export function WorkIndexPage({ dict }: WorkIndexPageProps) {
                   <span className="absolute bottom-4 start-4 rounded-full border border-white/20 bg-[rgba(23,25,29,0.82)] px-3 py-2 font-mono-code text-[10px] tracking-[0.12em] text-[var(--limestone)] backdrop-blur">
                     {project.num} / 04
                   </span>
+                  <span className="absolute bottom-4 end-4 rounded-full border border-white/20 bg-[rgba(23,25,29,0.88)] px-4 py-2.5 font-mono-code text-[11px] tracking-[0.08em] text-[var(--limestone)] backdrop-blur">
+                    {dict.work.caseStudyCta}
+                  </span>
                 </Link>
               )}
 

@@ -936,7 +936,9 @@ html[dir='rtl'] .studio-label {
 
 /* Retain monospace numerals, but remove tracking from Arabic mixed-script code labels. */
 html[dir='rtl'] .font-mono-code:not(.tabular-nums):not(.ltr-isolate) {
+  font-family: var(--font-arabic), 'Noto Sans Arabic', sans-serif;
   letter-spacing: 0;
+  text-transform: none;
 }
 
 html[dir='rtl'] .ltr-isolate .font-mono-code:not(.tabular-nums) {

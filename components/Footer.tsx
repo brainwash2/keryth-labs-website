@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type MouseEvent } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { ArrowUp, MessageCircle } from 'lucide-react';
 import { BUSINESS_EMAIL, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/lib/contact';
 import { BrandMark } from './BrandMark';
@@ -13,6 +13,13 @@ interface FooterProps { dict: SiteDictionary; }
 export function Footer({ dict }: FooterProps) {
   const wordRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
+  const router = useRouter();
+  const preserveLocaleLocation = (event: MouseEvent<HTMLAnchorElement>, href: string) => {
+    const { search, hash } = window.location;
+    if (!search && !hash) return;
+    event.preventDefault();
+    router.push(`${href}${search}${hash}`);
+  };
   const enHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/en');
   const frHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/fr');
   const arHref = pathname.replace(/^\/(en|fr|ar)(?=\/|$)/, '/ar');
@@ -98,9 +105,42 @@ export function Footer({ dict }: FooterProps) {
           <div className="flex flex-wrap gap-x-5 gap-y-2 text-[14px] text-[var(--silver)]">
             <Link href={`/${dict.lang}/legal`} className="hover:text-[var(--ink)] transition-colors">{dict.footer.legalNotice}</Link>
             <Link href={`/${dict.lang}/privacy`} className="hover:text-[var(--ink)] transition-colors">{dict.footer.privacyPolicy}</Link>
-            <Link href={enHref} hrefLang="en" aria-current={dict.lang === 'en' ? 'page' : undefined} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">EN</Link>
-            <Link href={frHref} hrefLang="fr" aria-current={dict.lang === 'fr' ? 'page' : undefined} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">FR</Link>
-            <Link href={arHref} hrefLang="ar" aria-current={dict.lang === 'ar' ? 'page' : undefined} className="text-[var(--accent-soft)] hover:text-[var(--ink)] transition-colors">AR</Link>
+            <nav
+              dir="ltr"
+              aria-label={dict.nav.languageLabel}
+              className="glass-surface inline-flex items-center gap-1 rounded-full border border-transparent p-1"
+            >
+              <Link
+                href={enHref}
+                hrefLang="en"
+                lang="en"
+                aria-current={dict.lang === 'en' ? 'page' : undefined}
+                onClick={(event) => preserveLocaleLocation(event, enHref)}
+                className={`rounded-full px-2.5 py-1.5 font-mono-code text-[10px] leading-none transition-colors ${dict.lang === 'en' ? 'bg-[var(--accent)] text-[var(--black)]' : 'text-[var(--silver)] hover:text-[var(--ink)]'}`}
+              >
+                EN
+              </Link>
+              <Link
+                href={frHref}
+                hrefLang="fr"
+                lang="fr"
+                aria-current={dict.lang === 'fr' ? 'page' : undefined}
+                onClick={(event) => preserveLocaleLocation(event, frHref)}
+                className={`rounded-full px-2.5 py-1.5 font-mono-code text-[10px] leading-none transition-colors ${dict.lang === 'fr' ? 'bg-[var(--accent)] text-[var(--black)]' : 'text-[var(--silver)] hover:text-[var(--ink)]'}`}
+              >
+                FR
+              </Link>
+              <Link
+                href={arHref}
+                hrefLang="ar"
+                lang="ar"
+                aria-current={dict.lang === 'ar' ? 'page' : undefined}
+                onClick={(event) => preserveLocaleLocation(event, arHref)}
+                className={`rounded-full px-2.5 py-1.5 font-mono-code text-[10px] leading-none transition-colors ${dict.lang === 'ar' ? 'bg-[var(--accent)] text-[var(--black)]' : 'text-[var(--silver)] hover:text-[var(--ink)]'}`}
+              >
+                AR
+              </Link>
+            </nav>
           </div>
         </div>
       </div>
