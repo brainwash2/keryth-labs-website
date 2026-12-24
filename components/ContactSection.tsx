@@ -304,6 +304,7 @@ export function ContactSection({
               {dict.contact.locationNote}
             </p>
           </div>
+        </div>
           </>
         )}
 
