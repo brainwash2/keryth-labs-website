@@ -96,8 +96,12 @@ export function WorkSection({ dict, onStartProject }: WorkSectionProps) {
                     href={`/${dict.lang}/work/${caseStudy.slug}`}
                     data-testid="case-study-link"
                     aria-label={`${dict.work.caseStudyCta}: ${project.title}`}
-                    className="absolute inset-0 z-[2] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-soft)]"
-                  />
+                    className="absolute inset-0 z-[2] flex items-end justify-end p-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[var(--accent-soft)]"
+                  >
+                    <span className="inline-flex items-center rounded-full border border-white/20 bg-[rgba(23,25,29,0.88)] px-4 py-2.5 font-mono-code text-[11px] tracking-[0.08em] text-[var(--limestone)] backdrop-blur transition-colors group-hover:border-[var(--accent)] group-hover:bg-[var(--accent)] group-hover:text-[var(--black)]">
+                      {dict.work.caseStudyCta}
+                    </span>
+                  </Link>
                 )}
                 <Image
                   src={project.image}

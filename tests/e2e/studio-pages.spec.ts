@@ -160,6 +160,7 @@ test('work index exposes one case-study link and one live project link per card'
   for (let index = 0; index < await cards.count(); index += 1) {
     const card = cards.nth(index);
     await expect(card.locator('[data-testid="case-study-link"]')).toHaveCount(1);
+    await expect(card.locator('[data-testid="case-study-link"]')).toContainText(/\S/);
     await expect(card.locator('a[target="_blank"]')).toHaveCount(1);
     await expect(card.locator('a')).toHaveCount(2);
   }
