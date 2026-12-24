@@ -14,6 +14,17 @@ export type EngagementModelKey =
   | 'ongoing'
   | 'undecided';
 
+const CUSTOM_ENGINEERING_TYPES: readonly ProjectTypeKey[] = [
+  'custom-software',
+  'ai-engineering',
+  'automation',
+  'digital-product',
+];
+
+export function getDefaultEngagementModel(projectType: ProjectTypeKey): EngagementModelKey {
+  return CUSTOM_ENGINEERING_TYPES.includes(projectType) ? 'undecided' : 'focused';
+}
+
 export interface EnquiryInput {
   name: string;
   email: string;
