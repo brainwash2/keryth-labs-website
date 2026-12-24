@@ -13,7 +13,7 @@ const projects = [
 ];
 
 const suspiciousStatePattern =
-  /\\b(?:loading|syncing|synchronizing|please wait|chargement|actualisation|initializing|initialising)\\b/gi;
+  /\b(?:loading|syncing|synchronizing|please wait|chargement|actualisation|initializing|initialising)\b/gi;
 
 await mkdir(outputDir, { recursive: true });
 
@@ -127,7 +127,7 @@ try {
 }
 
 const manifestPath = join(outputDir, 'manifest.json');
-await writeFile(manifestPath, JSON.stringify({ viewport, results }, null, 2) + '\\n', 'utf8');
+await writeFile(manifestPath, JSON.stringify({ viewport, results }, null, 2) + '\n', 'utf8');
 
 console.log(JSON.stringify({
   outputDir,
