@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 
@@ -20,6 +20,7 @@ function getServerMotionPreferenceSnapshot() {
 
 export function WebGLCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const [contextVersion, setContextVersion] = useState(0);
   const motionAllowed = useSyncExternalStore(
     subscribeToMotionPreference,
     getMotionPreferenceSnapshot,
@@ -66,6 +67,8 @@ export function WebGLCanvas() {
     let pointerMoveHandler: ((event: PointerEvent) => void) | null = null;
     let pointerLeaveHandler: (() => void) | null = null;
     let visibilityChangeHandler: (() => void) | null = null;
+    let contextLostHandler: ((event: Event) => void) | null = null;
+    let contextRestoredHandler: (() => void) | null = null;
 
     const cleanup = () => {
       if (disposed) return;
@@ -80,6 +83,8 @@ export function WebGLCanvas() {
       if (pointerMoveHandler) window.removeEventListener('pointermove', pointerMoveHandler);
       if (pointerLeaveHandler) document.removeEventListener('pointerleave', pointerLeaveHandler);
       if (visibilityChangeHandler) document.removeEventListener('visibilitychange', visibilityChangeHandler);
+      if (contextLostHandler) canvas.removeEventListener('webglcontextlost', contextLostHandler);
+      if (contextRestoredHandler) canvas.removeEventListener('webglcontextrestored', contextRestoredHandler);
 
       if (gl) {
         // Unbind first so deleted objects are not left as active WebGL state.
@@ -514,7 +519,11 @@ export function WebGLCanvas() {
       const frame = (now: number) => {
         rafId = 0;
         if (disposed || document.hidden) return;
-        if (now - lastDraw < minimumFrameInterval) {
+        // The canvas is decorative. When the user has moved beyond the hero,
+        // reduce redraw work while keeping the dim transition responsive.
+        const offHero = window.scrollY > window.innerHeight * 0.9;
+        const frameInterval = offHero ? Math.max(minimumFrameInterval, 1000 / 6) : minimumFrameInterval;
+        if (now - lastDraw < frameInterval) {
           rafId = requestAnimationFrame(frame);
           return;
         }
@@ -676,6 +685,21 @@ export function WebGLCanvas() {
         rafId = 0;
       };
 
+      contextLostHandler = (event: Event) => {
+        // Allow the browser to restore the context, and stop drawing immediately.
+        event.preventDefault();
+        stopAnimation();
+        canvas.classList.remove('on');
+      };
+      contextRestoredHandler = () => {
+        if (disposed) return;
+        // Every WebGL resource is invalid after restoration. Re-run this effect
+        // to compile shaders and recreate buffers, textures, and framebuffers.
+        setContextVersion((version) => version + 1);
+      };
+      canvas.addEventListener('webglcontextlost', contextLostHandler, false);
+      canvas.addEventListener('webglcontextrestored', contextRestoredHandler, false);
+
       visibilityChangeHandler = () => {
         if (document.hidden) {
           stopAnimation();
@@ -695,7 +719,7 @@ export function WebGLCanvas() {
       cleanup();
       return undefined;
     }
-  }, [motionAllowed]);
+  }, [motionAllowed, contextVersion]);
 
   return <canvas ref={canvasRef} id="gl" aria-hidden="true" />;
 }
