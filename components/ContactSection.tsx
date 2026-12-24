@@ -309,7 +309,12 @@ export function ContactSection({
 
         {/* Right column: validated enquiry form & honest brief fallback */}
         <div
-          className={`${formOnly ? 'w-full' : 'lg:col-span-7'} glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0`}>
+          className={
+            formOnly
+              ? 'w-full glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0'
+              : 'lg:col-span-7 glass-surface rounded-[var(--r-g)] p-[clamp(24px,3.2vw,44px)] border border-transparent min-w-0'
+          }
+        >
           {preparedBrief ? (
             <div ref={preparedBriefRef} id="contact-brief" role="region" aria-live="polite" className="flex flex-col gap-5">
               <div className="flex flex-col gap-2 border-b border-[var(--line)] pb-4">
